@@ -1,95 +1,204 @@
+'use strict';
+
+// Depo-Provera calendar: next dose is due 11 to 13 weeks after the last one
+const WINDOW_START_DAYS = 77; // 11 weeks
+const WINDOW_END_DAYS = 91;   // 13 weeks
+const TIMELINE_DAYS = 105;    // 15 weeks, leaves room to show overdue patients
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+// US date formats (Example: Mar 19, 2026)
+const longDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+
+/* --------------------------------------------------------------------------
+   Date helpers
+   All dates are local midnights. Days are added with setDate (not by adding
+   milliseconds) so results stay correct across daylight saving changes.
+   -------------------------------------------------------------------------- */
+function startOfToday() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return today;
+}
+
+function addDays(date, days) {
+    const result = new Date(date);
+    result.setDate(result.getDate() + days);
+    return result;
+}
+
+function daysBetween(from, to) {
+    // Rounding absorbs the 1-hour difference of days that cross a DST change
+    return Math.round((to - from) / MS_PER_DAY);
+}
+
+// Formats a date as the "YYYY-MM-DD" value used by <input type="date">, in local time
+function toInputValue(date) {
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${date.getFullYear()}-${month}-${day}`;
+}
+
+// Parses a "YYYY-MM-DD" value as a local date; returns null if it isn't a real date
+function parseInputValue(value) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (!match) return null;
+
+    const [year, month, day] = match.slice(1).map(Number);
+    const date = new Date(year, month - 1, day);
+    date.setFullYear(year); // new Date() maps years 0–99 to 1900–1999
+
+    return date.getMonth() === month - 1 && date.getDate() === day ? date : null;
+}
+
+function pluralize(count, word) {
+    return `${count} ${count === 1 ? word : `${word}s`}`;
+}
+
+/* --------------------------------------------------------------------------
+   Scheduling logic
+   -------------------------------------------------------------------------- */
+function getInjectionWindow(lastShotDate, today) {
+    const start = addDays(lastShotDate, WINDOW_START_DAYS);
+    const end = addDays(lastShotDate, WINDOW_END_DAYS);
+
+    let status = 'open';
+    if (today > end) status = 'expired';
+    else if (today < start) status = 'upcoming';
+
+    return {
+        start,
+        end,
+        status,
+        daysSinceShot: daysBetween(lastShotDate, today),
+        daysUntilStart: daysBetween(today, start),
+        daysUntilEnd: daysBetween(today, end),
+    };
+}
+
+function describeStatus(injectionWindow) {
+    switch (injectionWindow.status) {
+        case 'expired':
+            return `Expired ${pluralize(-injectionWindow.daysUntilEnd, 'day')} ago`;
+        case 'upcoming':
+            return `Opens in ${pluralize(injectionWindow.daysUntilStart, 'day')}`;
+        default:
+            return injectionWindow.daysUntilEnd === 0
+                ? 'Last day is today'
+                : `Open now · ${pluralize(injectionWindow.daysUntilEnd, 'day')} left`;
+    }
+}
+
+function validateLastShot(value, today) {
+    if (!value) return { error: 'Please select the date of the last injection.' };
+
+    const date = parseInputValue(value);
+    if (!date) return { error: 'Please enter a valid date.' };
+    if (date > today) return { error: 'The last injection date can’t be in the future.' };
+
+    return { date };
+}
+
+/* --------------------------------------------------------------------------
+   UI
+   -------------------------------------------------------------------------- */
 document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('depoForm');
     const inputElement = document.getElementById('lastShotDate');
-    const buttonElement = document.getElementById('calculateBtn');
+    const errorElement = document.getElementById('lastShotError');
     const resultContainer = document.getElementById('resultContainer');
+    const announcement = document.getElementById('resultAnnouncement');
+    const templates = {
+        onTime: document.getElementById('onTimeTemplate'),
+        expired: document.getElementById('expiredTemplate'),
+        timeline: document.getElementById('timelineTemplate'),
+    };
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    // Restrict date input to prevent future dates
-    const todayISO = new Date().toISOString().split('T')[0];
-    inputElement.setAttribute('max', todayISO);
+    // Restrict date picker to prevent future dates
+    inputElement.max = toInputValue(startOfToday());
 
-    // Allow pressing "Enter" instead of clicking the button
-    inputElement.addEventListener('keypress', function (e) {
-        if (e.key === 'Enter') {
-            calculateDepoDates();
-        }
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        calculateDepoDates();
     });
 
-    buttonElement.addEventListener('click', calculateDepoDates);
+    inputElement.addEventListener('input', () => showError(''));
 
     function calculateDepoDates() {
-        const dateValue = inputElement.value;
-        
-        // If user clears the input and presses Enter/Calculate, hide previous result
-        if (!dateValue) {
-            resultContainer.style.display = 'none';
-            alert("Please select the date of the last injection.");
+        const today = startOfToday();
+        const { date, error } = validateLastShot(inputElement.value, today);
+
+        if (error) {
+            showError(error);
+            hideResult();
+            inputElement.focus();
             return;
         }
 
-        // Use "T00:00:00" to avoid timezone offset issues
-        const lastShotDate = new Date(dateValue + 'T00:00:00');
-        
-        // Calculations based on Depo-Provera calendar (11 to 13 weeks flexibility)
-        const minDays = 77; // 11 weeks in days
-        const maxDays = 91; // 13 weeks in days
-        
-        const minDate = new Date(lastShotDate.getTime() + (minDays * 24 * 60 * 60 * 1000));
-        const maxDate = new Date(lastShotDate.getTime() + (maxDays * 24 * 60 * 60 * 1000));
-        
-        // Current date truncated to midnight for fair comparison
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
+        showError('');
+        renderResult(date, today);
+    }
 
-        // Date format (Example: Mar 19, 2026 - US Format: Month Day, Year)
-        const options = { month: 'short', day: 'numeric', year: 'numeric' };
-        const minDateStr = minDate.toLocaleDateString('en-US', options);
-        const maxDateStr = maxDate.toLocaleDateString('en-US', options);
+    function renderResult(lastShotDate, today) {
+        const injectionWindow = getInjectionWindow(lastShotDate, today);
+        const template = injectionWindow.status === 'expired' ? templates.expired : templates.onTime;
+        const content = template.content.cloneNode(true);
 
-        resultContainer.style.display = 'block';
+        fillFields(content, {
+            start: longDate.format(injectionWindow.start),
+            end: longDate.format(injectionWindow.end),
+            status: describeStatus(injectionWindow),
+        });
+        content.querySelector('[data-slot="timeline"]').replaceWith(buildTimeline(injectionWindow, lastShotDate));
 
-        // Scheduling logic
-        if (today > maxDate) {
-            // Window Time Expired
-            resultContainer.className = 'result-box error';
-            resultContainer.innerHTML = `
-                <h3>⚠️ Time Window Expired</h3>
-                <p>The patient missed their injection window (deadline was <strong>${maxDateStr}</strong>).</p>
-                <p><strong>💡 Treatment must be restarted.</strong></p>
-                <hr>
-                <p><strong>Instructions:</strong></p>
-                <ul class="instructions-list">
-                    <li><strong>Schedule with:</strong> PCP (Primary Care Provider).</li>
-                    <li><strong>Appointment Type:</strong> <span class="badge-appt badge-pcp">15M-OV/FU (Office/FU visit)</span></li>
-                    <li><strong>Reason:</strong> Initial Depo Shot</li>
-                </ul>
-            `;
-        } else {
-            // On time (or future valid window)
-            resultContainer.className = 'result-box success';
-            resultContainer.innerHTML = `
-                <h3>✅ Next Injection Window</h3>
-                <p>The next injection must be scheduled between:</p>
-                <p><strong>${minDateStr}</strong> and <strong>${maxDateStr}</strong></p>
-                <hr>
-                <p><strong>Instructions (Depo Follow-Up):</strong></p>
-                <ul class="instructions-list">
-                    <li><strong>Reason:</strong> Depo Follow-Up.</li>
-                    <li>
-                        <strong>Schedule with PCP:</strong> <span class="badge-appt badge-pcp">15M-OV/FU (Office/FU visit)</span>
-                        <div class="appt-img-wrapper">
-                            <img src="assets/ov-appt.png" alt="PCP Appointment Example" class="appt-img">
-                        </div>
-                    </li>
-                    <li>
-                        <strong>Schedule with Dalila:</strong> <span class="badge-appt badge-dalila">30M-FP (Family Planning Education)</span>
-                        <br><small><em>(Karen DOES NOT perform Depo follow-ups)</em></small>
-                        <div class="appt-img-wrapper">
-                            <img src="assets/dalila-appt.png" alt="Dalila Appointment Example" class="appt-img">
-                        </div>
-                    </li>
-                    <li><strong>Internal Note:</strong> Dalila will convert this appointment into a 15M-FP.</li>
-                </ul>
-            `;
+        resultContainer.replaceChildren(content);
+        resultContainer.dataset.status = injectionWindow.status;
+        resultContainer.hidden = false;
+
+        announcement.textContent = injectionWindow.status === 'expired'
+            ? `Time window expired. The deadline was ${longDate.format(injectionWindow.end)}. Treatment must be restarted.`
+            : `Next injection window: ${longDate.format(injectionWindow.start)} to ${longDate.format(injectionWindow.end)}. ${describeStatus(injectionWindow)}.`;
+
+        revealResult();
+    }
+
+    function buildTimeline(injectionWindow, lastShotDate) {
+        const timeline = templates.timeline.content.firstElementChild.cloneNode(true);
+        const toFraction = (days) => Math.min(Math.max(days / TIMELINE_DAYS, 0), 1);
+
+        timeline.style.setProperty('--window-start', toFraction(WINDOW_START_DAYS));
+        timeline.style.setProperty('--window-end', toFraction(WINDOW_END_DAYS));
+        timeline.style.setProperty('--today', toFraction(injectionWindow.daysSinceShot));
+        fillFields(timeline, { lastShot: shortDate.format(lastShotDate) });
+
+        return timeline;
+    }
+
+    function fillFields(root, values) {
+        root.querySelectorAll('[data-field]').forEach((element) => {
+            element.textContent = values[element.dataset.field];
+        });
+    }
+
+    function hideResult() {
+        resultContainer.hidden = true;
+        resultContainer.replaceChildren();
+        announcement.textContent = '';
+    }
+
+    // On small screens the result can render below the fold; bring it into view
+    function revealResult() {
+        const { top } = resultContainer.getBoundingClientRect();
+        if (top > window.innerHeight * 0.66) {
+            resultContainer.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
         }
+    }
+
+    function showError(message) {
+        errorElement.querySelector('[data-error-text]').textContent = message;
+        errorElement.hidden = !message;
+        if (message) inputElement.setAttribute('aria-invalid', 'true');
+        else inputElement.removeAttribute('aria-invalid');
     }
 });

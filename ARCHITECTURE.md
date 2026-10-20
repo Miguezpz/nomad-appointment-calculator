@@ -1,0 +1,156 @@
+# Architecture
+
+How the Depo Shot Scheduler is built. For *what* it must do, see [SPEC-DRIVEN.md](SPEC-DRIVEN.md).
+
+## Overview
+
+A static, single-page app: one HTML file, one stylesheet, one script, and a few images.
+There is no build step, no framework, no dependencies and no network calls. All work
+happens in the browser, and nothing is stored.
+
+```
+┌──────────────────────────── index.html ────────────────────────────┐
+│  <form #depoForm>  ──submit──▶  script.js                          │
+│    date input                    │                                 │
+│                                  ├─ validateLastShot()             │
+│                                  ├─ getInjectionWindow()  (pure)   │
+│                                  ├─ describeStatus()      (pure)   │
+│                                  │                                 │
+│  <template> × 3  ◀──clone/fill───┤  renderResult()                 │
+│                                  ▼                                 │
+│  <section #resultContainer data-status="upcoming|open|expired">    │
+│  <p #resultAnnouncement aria-live>  (screen reader summary)        │
+└────────────────────────────────────────────────────────────────────┘
+          styles.css reads data-status and the timeline CSS variables
+```
+
+## Files
+
+```
+.
+├── index.html          Markup: form, result container, icon sprite, result templates
+├── script.js           Date logic + UI wiring
+├── styles.css          Design tokens, layout, components, responsive and a11y rules
+├── assets/
+│   ├── logo.png            192×192, header logo and large favicon
+│   ├── favicon-32.png      32×32 favicon
+│   ├── apple-touch-icon.png 180×180, opaque background for iOS
+│   ├── ov-appt.png         Scheduler screenshot for the PCP appointment (203×125)
+│   └── dalila-appt.png     Visit-type screenshot for Dalila's appointment (597×381)
+├── SPEC-DRIVEN.md      Requirements and acceptance criteria (source of truth)
+├── ARCHITECTURE.md     This file
+├── CLAUDE.md           Guidance for AI coding agents
+└── README.md           User-facing overview
+```
+
+## `index.html`
+
+- **Icon sprite.** A hidden `<svg>` at the top of `<body>` holds Lucide icons as
+  `<symbol id="icon-…">`. Icons are used with `<svg class="icon"><use href="#icon-…"/></svg>`;
+  stroke and size come from the `.icon` class.
+- **Form.** `#depoForm` (with `novalidate`, since validation is custom) wraps the date
+  input `#lastShotDate`, the error `#lastShotError` and the hint `#lastShotHint`.
+  Using a real form makes Enter submit without extra key handlers.
+- **Result.** `#resultContainer` starts `hidden` and is filled from a template.
+  `#resultAnnouncement` is a visually hidden `aria-live="polite"` region.
+- **Templates.** All result markup, including the clinic instructions, lives in HTML:
+
+| Template | Used when | Placeholders |
+| --- | --- | --- |
+| `#onTimeTemplate` | status is `upcoming` or `open` | `data-field="status|start|end"`, `data-slot="timeline"` |
+| `#expiredTemplate` | status is `expired` | `data-field="status|end"`, `data-slot="timeline"` |
+| `#timelineTemplate` | inserted into each `data-slot="timeline"` | `data-field="lastShot"` |
+
+Keeping copy in templates means protocol wording can be edited without touching JS,
+and JS never builds HTML strings (no `innerHTML`).
+
+## `script.js`
+
+A classic script loaded with `defer` (not an ES module, because modules don't load
+over `file://`). It has two layers.
+
+### Pure logic (top level, no DOM)
+
+| Function | Responsibility |
+| --- | --- |
+| `startOfToday()` | Today at local midnight. |
+| `addDays(date, days)` | Adds calendar days with `setDate`, which is DST-safe. |
+| `daysBetween(from, to)` | Whole days between two midnights, rounded to absorb DST's ±1 h. |
+| `toInputValue(date)` | Local `YYYY-MM-DD` for the input's `max`. |
+| `parseInputValue(value)` | Parses `YYYY-MM-DD` as a local date, or returns `null` for impossible dates (e.g. Feb 30). |
+| `getInjectionWindow(lastShot, today)` | Returns `{ start, end, status, daysSinceShot, daysUntilStart, daysUntilEnd }`. |
+| `describeStatus(window)` | Status pill text (`Opens in…`, `Open now…`, `Expired…`). |
+| `validateLastShot(value, today)` | Returns `{ date }` or `{ error }`. |
+| `pluralize(count, word)` | `1 day` / `2 days`. |
+
+Constants: `WINDOW_START_DAYS = 77`, `WINDOW_END_DAYS = 91`, `TIMELINE_DAYS = 105`.
+Formatters: `longDate` (`Nov 5, 2026`) and `shortDate` (`Nov 5`), both `en-US`.
+
+### UI (inside `DOMContentLoaded`)
+
+```
+submit ─▶ calculateDepoDates()
+            ├─ validateLastShot()
+            │    └─ error ─▶ showError(), hideResult(), focus input
+            └─ ok ─▶ renderResult()
+                       ├─ getInjectionWindow()
+                       ├─ clone template, fillFields()
+                       ├─ buildTimeline() → sets --today / --window-start / --window-end
+                       ├─ resultContainer.replaceChildren(); data-status = status
+                       ├─ announcement text for screen readers
+                       └─ revealResult() → scroll into view if it rendered below the fold
+```
+
+`fillFields(root, values)` sets `textContent` on every `[data-field]` element, so
+values are never parsed as HTML.
+
+## Date handling
+
+These rules prevent the off-by-one bugs this app had before:
+
+1. **Parse locally.** `new Date('2026-08-20')` is UTC midnight and can be the previous
+   day locally. Use `parseInputValue()`.
+2. **Add calendar days, not milliseconds.** `date + 77 * 86400000` lands at 23:00 the day
+   before when a DST "fall back" is crossed. Use `addDays()`.
+3. **Format "today" locally.** `toISOString()` is UTC and returns tomorrow's date in the
+   US evening. Use `toInputValue()`.
+4. **Compare midnights.** Both today and the window dates are local midnights, so
+   `<` / `>` comparisons are exact.
+
+## `styles.css`
+
+Sections, in order: tokens and reset → card → form controls → result → timeline →
+instructions → badges → responsive and accessibility. Section headers are in Spanish.
+
+- **Tokens.** Everything themable is a custom property on `:root`: background and
+  surfaces, `--primary` (the logo's teal), text colors, radii, and status colors
+  (`--success`, `--info`, `--error`, `--warning`, each with `-bg` and `-border` variants).
+- **Status theming.** `.result-box` defines `--accent`, `--accent-bg` and
+  `--accent-border`. `[data-status="upcoming"]` and `[data-status="expired"]` remap them,
+  and every status-colored element (icon, pill, callout, timeline window, border) reads
+  `--accent`. A new status only needs a new remap.
+- **Timeline.** Positions come from three unitless fractions set by JS: `--today`,
+  `--window-start` and `--window-end`. The **Today** label uses
+  `translate: calc(var(--today) * -100%)` so it's left-aligned at the start, centered in
+  the middle and right-aligned at the end, and never overflows.
+- **Glass card.** `body::before` paints fixed radial glows so the card's
+  `backdrop-filter` has something to blur.
+- **Badges.** `.badge-pcp` (`#33CC33`) and `.badge-dalila` (`#FF009A`) match the colors
+  of the clinic's scheduling system, with dark text for contrast.
+- **Appointment screenshots** are never scaled above their natural size (stays sharp)
+  and link to the full-size image.
+- **Responsive.** One breakpoint at 480 px. The date tiles use
+  `repeat(auto-fit, minmax(150px, 1fr))` and stack on narrow screens.
+- **Accessibility.** `[hidden]` is forced to `display: none`, `:focus-visible` rings on
+  all controls, and `prefers-reduced-motion` turns off animations.
+
+## Constraints and trade-offs
+
+| Decision | Why |
+| --- | --- |
+| No framework or build | One screen and one input; plain files open anywhere, including from disk. |
+| Classic script, not modules | ES modules are blocked over `file://`. |
+| Copy in `<template>`, not JS | Clinic wording is edited in one place, and rendering stays safe. |
+| `Intl.DateTimeFormat('en-US')` | Fixed US output regardless of the browser's locale. |
+| No persistence or analytics | Avoids handling patient data entirely. |
+| No automated test suite yet | Logic is small; verification is manual against the acceptance criteria. The pure functions have no DOM access, so they can be tested in Node by loading `script.js` in a `vm` context. |
