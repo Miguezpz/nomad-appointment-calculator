@@ -10,13 +10,14 @@ happens in the browser, and nothing is stored.
 
 ```
 ┌──────────────────────────── index.html ────────────────────────────┐
-│  <form #depoForm>  ──submit──▶  script.js                          │
+│  <form #depoForm>  ──submit / live input──▶  script.js             │
 │    date input                    │                                 │
 │                                  ├─ validateLastShot()             │
 │                                  ├─ getInjectionWindow()  (pure)   │
-│                                  ├─ describeStatus()      (pure)   │
+│                                  ├─ describeStatus/Countdown (pure)│
+│                                  ├─ getWindowDays()       (pure)   │
 │                                  │                                 │
-│  <template> × 3  ◀──clone/fill───┤  renderResult()                 │
+│  <template> × 5  ◀──clone/fill───┤  renderResult()                 │
 │                                  ▼                                 │
 │  <section #resultContainer data-status="upcoming|open|expired">    │
 │  <p #resultAnnouncement aria-live>  (screen reader summary)        │
@@ -31,6 +32,7 @@ happens in the browser, and nothing is stored.
 ├── index.html          Markup: form, result container, icon sprite, result templates
 ├── script.js           Date logic + UI wiring
 ├── styles.css          Design tokens, layout, components, responsive and a11y rules
+├── tests/run.js        Node checks of the date logic (no dependencies)
 ├── assets/
 │   ├── logo.png            192×192, header logo and large favicon
 │   ├── favicon-32.png      32×32 favicon
@@ -57,9 +59,15 @@ happens in the browser, and nothing is stored.
 
 | Template | Used when | Placeholders |
 | --- | --- | --- |
-| `#onTimeTemplate` | status is `upcoming` or `open` | `data-field="status|start|end"`, `data-slot="timeline"` |
-| `#expiredTemplate` | status is `expired` | `data-field="status|end"`, `data-slot="timeline"` |
-| `#timelineTemplate` | inserted into each `data-slot="timeline"` | `data-field="lastShot"` |
+| `#onTimeTemplate` | status is `upcoming` or `open` | `data-field="status|start|end|startWeekday|endWeekday"`, summary fields, `data-slot="calendar|timeline"` |
+| `#expiredTemplate` | status is `expired` | `data-field="status|deadline"`, summary fields, `data-slot="timeline"` |
+| `#timelineTemplate` | inserted into each `data-slot="timeline"` | `data-field="lastShot|daysSinceShot"` |
+| `#calendarTemplate` | inserted into `data-slot="calendar"` | `data-slot="days"` (the grid) |
+| `#calendarDayTemplate` | one per window day, appended to the grid | `data-field="month|day|label"` |
+
+Summary fields (both result templates): `countdownValue|countdownUnit|countdownCaption`
+and `sinceShotValue|sinceShotUnit|sinceShotCaption`. New elements were only added around
+the protocol text; the protocol wording itself is untouched.
 
 Keeping copy in templates means protocol wording can be edited without touching JS,
 and JS never builds HTML strings (no `innerHTML`).
@@ -80,11 +88,17 @@ over `file://`). It has two layers.
 | `parseInputValue(value)` | Parses `YYYY-MM-DD` as a local date, or returns `null` for impossible dates (e.g. Feb 30). |
 | `getInjectionWindow(lastShot, today)` | Returns `{ start, end, status, daysSinceShot, daysUntilStart, daysUntilEnd }`. |
 | `describeStatus(window)` | Status pill text (`Opens in…`, `Open now…`, `Expired…`). |
+| `describeCountdown(window)` | Main summary figure: `{ value, unit, caption }`; `value` is `'Today'` on the last day. |
+| `describeSinceShot(window)` | Second summary figure: days since the shot, plus weeks when ≥ 7. |
+| `getWindowDays(window, today)` | The 15 window days with `isWeekend`, `isToday`, `isPast`, `isStart`, `isEnd`. |
+| `describeWindowDay(day)` | Screen reader label for a calendar day (`Thu, Nov 5, 2026, window opens`). |
 | `validateLastShot(value, today)` | Returns `{ date }` or `{ error }`. |
-| `pluralize(count, word)` | `1 day` / `2 days`. |
+| `pluralize(count, word)` / `dayUnit(count)` / `formatWeeks(days)` | `1 day` / `2 days`, `day`/`days`, `14 weeks, 1 day`. |
 
-Constants: `WINDOW_START_DAYS = 77`, `WINDOW_END_DAYS = 91`, `TIMELINE_DAYS = 105`.
-Formatters: `longDate` (`Nov 5, 2026`) and `shortDate` (`Nov 5`), both `en-US`.
+Constants: `WINDOW_START_DAYS = 77`, `WINDOW_END_DAYS = 91`, `TIMELINE_DAYS = 105`,
+`LIVE_UPDATE_DELAY_MS`, `COUNT_UP_MS`.
+Formatters (all `en-US`): `longDate` (`Nov 5, 2026`), `shortDate` (`Nov 5`),
+`weekdayDate` (`Thu, Nov 5, 2026`), `weekdayName` (`Thursday`), `monthName` (`Nov`).
 
 ### UI (inside `DOMContentLoaded`)
 
@@ -92,14 +106,23 @@ Formatters: `longDate` (`Nov 5, 2026`) and `shortDate` (`Nov 5`), both `en-US`.
 submit ─▶ calculateDepoDates()
             ├─ validateLastShot()
             │    └─ error ─▶ showError(), hideResult(), focus input
-            └─ ok ─▶ renderResult()
+            └─ ok ─▶ liveUpdates = true; renderResult() (skipped if already on screen)
                        ├─ getInjectionWindow()
-                       ├─ clone template, fillFields()
-                       ├─ buildTimeline() → sets --today / --window-start / --window-end
-                       ├─ resultContainer.replaceChildren(); data-status = status
+                       ├─ buildResult(): clone template, fillFields(),
+                       │    buildCalendar() and buildTimeline() into their slots
+                       ├─ apply: replaceChildren(), data-status, data-motion
+                       │    (inside document.startViewTransition() for later updates)
                        ├─ announcement text for screen readers
-                       └─ revealResult() → scroll into view if it rendered below the fold
+                       └─ first reveal only: countUp() + revealResult()
+
+input (debounced, after first valid result) ─▶ updateFromInput()   no focus change
+Esc in the form ─▶ resetForm()                 clears everything, live updates off
+visibilitychange ─▶ refresh input max, updateFromInput() if a result is shown
 ```
+
+`data-motion` on `#resultContainer` tells CSS how to animate: `enter` (first reveal:
+stagger, count-up, timeline slide, calendar cascade), `update` (quick fade where view
+transitions aren't supported) or `none` (the browser's view transition handles it).
 
 `fillFields(root, values)` sets `textContent` on every `[data-field]` element, so
 values are never parsed as HTML.
@@ -125,6 +148,11 @@ instructions → badges → responsive and accessibility. Section headers are in
 - **Tokens.** Everything themable is a custom property on `:root`: background and
   surfaces, `--primary` (the logo's teal), text colors, radii, and status colors
   (`--success`, `--info`, `--error`, `--warning`, each with `-bg` and `-border` variants).
+- **Themes.** Dark by default; a `prefers-color-scheme: light` block redefines the same
+  tokens, with darker status colors so text stays AA on white. Components never branch
+  on the theme.
+- **Registered properties.** `@property` registers `--today` (number) and `--accent*`
+  (colors) so the marker can slide from day 0 and status colors can transition.
 - **Status theming.** `.result-box` defines `--accent`, `--accent-bg` and
   `--accent-border`. `[data-status="upcoming"]` and `[data-status="expired"]` remap them,
   and every status-colored element (icon, pill, callout, timeline window, border) reads
@@ -139,10 +167,15 @@ instructions → badges → responsive and accessibility. Section headers are in
   of the clinic's scheduling system, with dark text for contrast.
 - **Appointment screenshots** are never scaled above their natural size (stays sharp)
   and link to the full-size image.
+- **Calendar.** Two 7-column grids (weekday header + days); JS sets
+  `grid-column-start` on the first day so it falls under its weekday, plus
+  `data-weekend|today|past|edge` flags and `--i` for the cascade delay.
 - **Responsive.** One breakpoint at 480 px. The date tiles use
-  `repeat(auto-fit, minmax(150px, 1fr))` and stack on narrow screens.
+  `repeat(auto-fit, minmax(150px, 1fr))` and stack on narrow screens; the summary strip
+  stacks too.
 - **Accessibility.** `[hidden]` is forced to `display: none`, `:focus-visible` rings on
-  all controls, and `prefers-reduced-motion` turns off animations.
+  all controls, and `prefers-reduced-motion` turns off animations, their delays and view
+  transitions (JS also skips the count-up and view transitions).
 
 ## Constraints and trade-offs
 
@@ -153,4 +186,5 @@ instructions → badges → responsive and accessibility. Section headers are in
 | Copy in `<template>`, not JS | Clinic wording is edited in one place, and rendering stays safe. |
 | `Intl.DateTimeFormat('en-US')` | Fixed US output regardless of the browser's locale. |
 | No persistence or analytics | Avoids handling patient data entirely. |
-| No automated test suite yet | Logic is small; verification is manual against the acceptance criteria. The pure functions have no DOM access, so they can be tested in Node by loading `script.js` in a `vm` context. |
+| Tests in plain Node | `tests/run.js` loads `script.js` in a `vm` context (the pure functions have no DOM access) and re-runs itself in several US time zones. No framework, so no dependencies. UI behavior is still checked by hand. |
+| Debounced live updates | Typing a year in a date input passes through values like `0002`; waiting 400 ms avoids flashing results for them. |

@@ -4,7 +4,7 @@ This is the source of truth for what the app does. Behavior changes start here:
 update the spec, then the code, then verify against the acceptance criteria below.
 
 - **Status:** Implemented
-- **Last updated:** 2026-10-20
+- **Last updated:** 2026-11-28
 - **Related:** [ARCHITECTURE.md](ARCHITECTURE.md) (how it's built), [README.md](README.md) (how to use it)
 
 ## 1. Purpose
@@ -46,6 +46,9 @@ exact booking instructions for that situation.
 - **REQ-1.3** Days are calendar days in the device's local time zone. Results must
   not shift by a day when the window crosses a daylight saving change.
 - **REQ-1.4** Dates are shown in US format: `Mon D, YYYY` (e.g. `Nov 5, 2026`).
+- **REQ-1.5** Window dates also show the day of the week, because the clinic does not
+  book on weekends: the date tiles show it as a line above the date (`Thursday`), and
+  inline text and announcements use `Thu, Nov 5, 2026`.
 
 ### REQ-2 — Status
 
@@ -61,6 +64,19 @@ Today is compared with the window to pick exactly one status:
 - **REQ-2.2** Counts use singular for 1 (`1 day`) and plural otherwise.
 - **REQ-2.3** Each status has its own color: `upcoming` = blue (info),
   `open` = green (success), `expired` = red (error).
+- **REQ-2.4** Under the heading, a summary strip shows two figures at a glance:
+
+| Status | Main figure | Caption |
+| --- | --- | --- |
+| `upcoming` | `N days` | `until the window opens` |
+| `open` | `N days` | `left in the window` |
+| `open`, today = end | `Today` | `is the last day of the window` |
+| `expired` | `N days` | `past the deadline` |
+
+  The second figure is `N days` `since the last shot`, followed by the same span in weeks
+  when it is 7 days or more (`since the last shot · 14 weeks, 1 day`).
+- **REQ-2.5** When the window is upcoming, the start date tile is highlighted; when it is
+  open, the end date tile is highlighted.
 
 ### REQ-3 — Instructions for `upcoming` and `open`
 
@@ -86,10 +102,13 @@ Heading **Time Window Expired**. Shows the missed deadline (window end), the cal
 
 ### REQ-5 — Timeline
 
-- **REQ-5.1** A horizontal track runs from the last shot (day 0) to day 105 (15 weeks).
-- **REQ-5.2** The window (days 77–91) is highlighted in the status color.
+- **REQ-5.1** A horizontal track runs from the last shot (day 0) to day 105 (15 weeks),
+  with a faint tick at every week.
+- **REQ-5.2** The window (days 77–91) is highlighted in the status color. Days 92–105
+  are marked as overdue with a red hatch.
 - **REQ-5.3** A **Today** marker shows days since the last shot, clamped to the track
-  when today is past day 105.
+  when today is past day 105. Its label reads `Today · day N` with the real N, even
+  when the marker is clamped.
 - **REQ-5.4** Labels: `Last shot · Mon D` at the start and `11–13 wks` under the window.
 - **REQ-5.5** The timeline is decorative for assistive tech; the same information is
   announced as text (see REQ-7.3).
@@ -109,6 +128,14 @@ Heading **Time Window Expired**. Shows the missed deadline (window end), the cal
 
 - **REQ-6.4** Editing the input clears the error.
 - **REQ-6.5** No browser dialogs (`alert`, `confirm`) are used.
+- **REQ-6.6** After the first valid calculation, editing the date recalculates on its own
+  (after a short pause, so typing a year doesn't flash results for year 0002). An empty
+  or incomplete date hides the result without a message; a complete date that fails
+  REQ-6.3 shows its error and hides the result, without moving focus.
+- **REQ-6.7** **Esc** in the form clears the date, the error and the result, and turns
+  automatic recalculation off until the next valid calculation.
+- **REQ-6.8** When the page becomes visible again (e.g. the tab was left open overnight),
+  the input maximum is moved to the new today and a shown result is recalculated.
 
 ### REQ-7 — Accessibility
 
@@ -116,8 +143,12 @@ Heading **Time Window Expired**. Shows the missed deadline (window end), the cal
 - **REQ-7.2** The input is marked `aria-invalid="true"` while an error is shown, and is
   described by the error and the hint text.
 - **REQ-7.3** A polite live region announces a one-line summary of each result.
-- **REQ-7.4** Animations are disabled when the user prefers reduced motion.
-- **REQ-7.5** Text meets WCAG AA contrast, including the appointment badges.
+- **REQ-7.4** Animations are disabled when the user prefers reduced motion, including
+  the count-up of the main figure, staggered delays and view transitions.
+- **REQ-7.5** Text meets WCAG AA contrast, including the appointment badges, in both
+  themes.
+- **REQ-7.6** The page follows the device theme: dark by default, light when
+  `prefers-color-scheme: light`.
 
 ### REQ-8 — Platform
 
@@ -126,9 +157,31 @@ Heading **Time Window Expired**. Shows the missed deadline (window end), the cal
 - **REQ-8.2** Layout works from 320 px wide phones to desktop without horizontal scroll.
 - **REQ-8.3** Date input text is at least 16 px so iOS doesn't zoom on focus.
 
+### REQ-9 — Window calendar
+
+- **REQ-9.1** For `upcoming` and `open`, a calendar shows the 15 days of the window in a
+  7-column grid (Sunday first), each day under its weekday.
+- **REQ-9.2** Weekends are dimmed. The first and last day are highlighted in the status
+  color. When the window is open, today has a ring and days already past are struck out.
+- **REQ-9.3** The month is shown on the first day and on the 1st of a month.
+- **REQ-9.4** Each day has a screen reader label, e.g. `Thu, Nov 5, 2026, window opens`.
+
+### REQ-10 — Motion
+
+Decorative only; every state is reachable without it (see REQ-7.4).
+
+- **REQ-10.1** The first result reveals its sections in a short stagger; the main figure
+  counts up; the timeline window grows and the Today marker slides into place; calendar
+  days appear in sequence.
+- **REQ-10.2** Later recalculations (REQ-6.6) cross-fade instead of replaying the
+  entrance, with the Today marker moving to its new position where the browser supports
+  view transitions.
+- **REQ-10.3** An error shakes the input briefly. The open status dot pulses.
+
 ## 4. Acceptance criteria
 
-Dates assume today = **Oct 20, 2026** unless stated.
+Dates assume today = **Oct 20, 2026** unless stated. `node tests/run.js` checks the
+date logic of every criterion in several US time zones.
 
 | ID | Given (last shot) | Expected |
 | --- | --- | --- |
@@ -142,6 +195,13 @@ Dates assume today = **Oct 20, 2026** unless stated.
 | AC-8 | (empty) | `Please select the date of the last injection.`, no result shown. |
 | AC-9 | Oct 21, 2026 | `The last injection date can’t be in the future.` |
 | AC-10 | Oct 20, 2026 (today) | Valid. Status `upcoming`, `Opens in 77 days`. |
+| AC-11 | Aug 20, 2026 | Tiles show `Thursday` / `Thursday`. Summary `16 days until the window opens`, `61 days since the last shot · 8 weeks, 5 days`. Calendar starts in the Thursday column, Nov 7–8 and 14–15 dimmed. |
+| AC-12 | Jul 25, 2026 | Summary `4 days left in the window`. Calendar: Oct 20 has the today ring, Oct 10–19 struck out. End tile highlighted. |
+| AC-13 | Jul 1, 2026 | Deadline reads `Wed, Sep 30, 2026`. Summary `20 days past the deadline`. No calendar. |
+| AC-14 | Jan 1, 2026; today = day 91 | Summary `Today is the last day of the window`. |
+| AC-15 | Jun 1, 2026 (day 141) | Marker at the right end, label `Today · day 141`. |
+| AC-16 | Calculate Aug 20, 2026, then change the date to Jul 25, 2026 | Result updates to `open` without pressing the button. Clearing the date hides it with no message. |
+| AC-17 | Result shown, press Esc | Date, error and result cleared; focus on the input. |
 
 ## 5. Change process
 
