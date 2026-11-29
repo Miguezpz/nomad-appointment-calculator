@@ -2,18 +2,26 @@
    Variables Globales & Reset
    ========================================================================== */
 :root {
+  color-scheme: dark;
+
   --bg: #0b1220;
   --bg-glow-1: rgba(50, 194, 171, 0.2);
   --bg-glow-2: rgba(99, 102, 241, 0.16);
   --card-bg: rgba(15, 23, 42, 0.55);
   --card-border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
   --surface: rgba(2, 6, 23, 0.55);
   --surface-raised: rgba(255, 255, 255, 0.035);
+  --track: rgba(255, 255, 255, 0.08);
+  --tick: rgba(255, 255, 255, 0.14);
+  --card-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+  --card-highlight: rgba(255, 255, 255, 0.06);
 
   /* Teal del logo */
   --primary: #32c2ab;
   --primary-hover: #52d6c1;
   --primary-ink: #04221e;
+  --primary-glow: rgba(50, 194, 171, 0.6);
   --focus-ring: rgba(50, 194, 171, 0.35);
 
   --text-main: #f1f5f9;
@@ -23,6 +31,8 @@
   --radius-lg: 24px;
   --radius-md: 14px;
   --radius-sm: 8px;
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   /* Colores de Estado */
   --success: #34d399;
@@ -38,6 +48,76 @@
   --error-border: rgba(239, 68, 68, 0.4);
 
   --warning: #fbbf24;
+  --warning-bg: rgba(251, 191, 36, 0.1);
+  --warning-border: rgba(251, 191, 36, 0.3);
+}
+
+/* Tema claro: mismos tokens, tonos de estado más oscuros para contraste AA sobre blanco */
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+
+    --bg: #eef3f7;
+    --bg-glow-1: rgba(50, 194, 171, 0.22);
+    --bg-glow-2: rgba(99, 102, 241, 0.14);
+    --card-bg: rgba(255, 255, 255, 0.72);
+    --card-border: rgba(15, 23, 42, 0.1);
+    --border-strong: rgba(15, 23, 42, 0.22);
+    --surface: rgba(255, 255, 255, 0.8);
+    --surface-raised: rgba(15, 23, 42, 0.03);
+    --track: rgba(15, 23, 42, 0.08);
+    --tick: rgba(15, 23, 42, 0.14);
+    --card-shadow: 0 30px 60px -24px rgba(15, 23, 42, 0.25);
+    --card-highlight: rgba(255, 255, 255, 0.8);
+
+    --primary-hover: #2bb09b;
+    --primary-glow: rgba(50, 194, 171, 0.45);
+    --focus-ring: rgba(50, 194, 171, 0.4);
+
+    --text-main: #0f172a;
+    --text-muted: #475569;
+
+    --success: #047857;
+    --success-bg: rgba(16, 185, 129, 0.12);
+    --success-border: rgba(4, 120, 87, 0.35);
+
+    --info: #0369a1;
+    --info-bg: rgba(14, 165, 233, 0.12);
+    --info-border: rgba(3, 105, 161, 0.35);
+
+    --error: #b91c1c;
+    --error-bg: rgba(239, 68, 68, 0.1);
+    --error-border: rgba(185, 28, 28, 0.35);
+
+    --warning: #b45309;
+    --warning-bg: rgba(245, 158, 11, 0.12);
+    --warning-border: rgba(180, 83, 9, 0.3);
+  }
+}
+
+/* Registradas para poder animarlas (marcador del timeline y color de estado) */
+@property --today {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --accent-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --accent-border {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
 }
 
 *, *::before, *::after {
@@ -106,7 +186,7 @@ body::before {
    ========================================================================== */
 .app-card {
   width: 100%;
-  max-width: 560px;
+  max-width: 600px;
   background: var(--card-bg);
   backdrop-filter: blur(20px) saturate(140%);
   -webkit-backdrop-filter: blur(20px) saturate(140%);
@@ -114,11 +194,12 @@ body::before {
   border-radius: var(--radius-lg);
   padding: 2.5rem;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 30px 60px -20px rgba(0, 0, 0, 0.6);
+    inset 0 1px 0 var(--card-highlight),
+    var(--card-shadow);
   display: flex;
   flex-direction: column;
   gap: 1.75rem;
+  animation: cardIn 0.5s var(--ease-out) both;
 }
 
 .app-header {
@@ -190,11 +271,10 @@ input[type="date"] {
   border-radius: var(--radius-md);
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
-  color-scheme: dark;
 }
 
 input[type="date"]:hover {
-  border-color: rgba(255, 255, 255, 0.18);
+  border-color: var(--border-strong);
 }
 
 input[type="date"]:focus-visible {
@@ -204,6 +284,7 @@ input[type="date"]:focus-visible {
 
 input[type="date"][aria-invalid="true"] {
   border-color: var(--error-border);
+  animation: shake 0.35s ease;
 }
 
 input[type="date"][aria-invalid="true"]:focus-visible {
@@ -224,6 +305,15 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 .field-hint {
   font-size: 0.85rem;
   color: var(--text-muted);
+}
+
+.field-hint kbd {
+  font-family: inherit;
+  font-size: 0.75rem;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--card-border);
+  border-radius: 4px;
+  background: var(--surface-raised);
 }
 
 .field-error {
@@ -251,23 +341,31 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   border: none;
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-  box-shadow: 0 8px 24px -8px rgba(50, 194, 171, 0.6);
+  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  box-shadow: 0 8px 24px -8px var(--primary-glow);
 }
 
 .btn:hover {
   background-color: var(--primary-hover);
   transform: translateY(-1px);
-  box-shadow: 0 12px 28px -8px rgba(50, 194, 171, 0.7);
+  box-shadow: 0 12px 28px -8px var(--primary-glow);
 }
 
 .btn:active {
-  transform: translateY(0);
+  transform: translateY(0) scale(0.98);
 }
 
 .btn:focus-visible {
   outline: 2px solid var(--primary-hover);
   outline-offset: 3px;
+}
+
+.btn .icon {
+  transition: transform 0.25s var(--ease-out);
+}
+
+.btn:hover .icon {
+  transform: rotate(-8deg) scale(1.1);
 }
 
 /* ==========================================================================
@@ -287,6 +385,8 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   font-size: 0.95rem;
   line-height: 1.6;
   scroll-margin-top: 1rem;
+  transition: --accent 0.4s ease, --accent-bg 0.4s ease, --accent-border 0.4s ease;
+  view-transition-name: result;
 }
 
 /* Estilos de Estado */
@@ -306,12 +406,6 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  animation: fadeIn 0.35s ease both;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 .result-header {
@@ -391,6 +485,14 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   background: var(--surface-raised);
   border: 1px solid var(--card-border);
   border-radius: 12px;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* La fecha que importa ahora: inicio si aún no abre, fin si está abierta */
+.result-box[data-status="upcoming"] .date-tile:first-child,
+.result-box[data-status="open"] .date-tile:last-child {
+  border-color: var(--accent-border);
+  box-shadow: inset 0 0 0 1px var(--accent-border), 0 8px 20px -12px var(--accent);
 }
 
 .date-label {
@@ -401,11 +503,18 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   color: var(--text-muted);
 }
 
+.date-weekday {
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
 .date-value {
   font-size: 1.2rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
+  line-height: 1.3;
 }
 
 .result-content hr {
@@ -430,6 +539,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   border-radius: 12px;
   line-height: 1.4;
   background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
 }
 
 .result-content > .callout,
@@ -438,12 +548,206 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 }
 
 /* ==========================================================================
+   Resumen (cifra principal + días desde la última dosis)
+   ========================================================================== */
+.summary {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 0.75rem;
+}
+
+.summary-stat {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.625rem;
+  align-items: baseline;
+  padding: 0.875rem 1rem;
+  border-radius: 12px;
+  background: var(--surface-raised);
+  border: 1px solid var(--card-border);
+}
+
+.summary-stat .icon {
+  grid-row: 1 / span 2;
+  align-self: start;
+  margin-top: 0.35rem;
+  color: var(--text-muted);
+}
+
+.summary-stat > p {
+  grid-column: 2;
+}
+
+.summary-main {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+}
+
+.summary-main .icon,
+.summary-main .summary-value {
+  color: var(--accent);
+}
+
+.summary-value {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-main .summary-value {
+  font-size: 2.25rem;
+  view-transition-name: countdown;
+}
+
+.summary-unit {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.summary-caption {
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Calendario de la Ventana
+   ========================================================================== */
+.window-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.calendar-legend {
+  display: flex;
+  gap: 0.875rem;
+  list-style: none;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.calendar-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.calendar-legend li::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.legend-weekend::before {
+  background: repeating-linear-gradient(135deg, var(--tick) 0 2px, transparent 2px 4px);
+  border: 1px solid var(--card-border);
+}
+
+.legend-today::before {
+  box-shadow: inset 0 0 0 2px var(--text-main);
+}
+
+.result-box:not([data-status="open"]) .legend-today {
+  display: none;
+}
+
+.calendar-weekdays,
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+
+.calendar-weekdays {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.calendar-grid {
+  list-style: none;
+}
+
+.calendar-day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  border-radius: 10px;
+  background: var(--accent-bg);
+  border: 1px solid transparent;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.calendar-month {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.calendar-month:empty {
+  display: none;
+}
+
+.calendar-num {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* Fin de semana: la clínica no agenda, se atenúa con rayado */
+.calendar-day[data-weekend] {
+  background: repeating-linear-gradient(135deg, var(--tick) 0 2px, transparent 2px 6px);
+  border-color: var(--card-border);
+  color: var(--text-muted);
+}
+
+.calendar-day[data-edge] {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.calendar-day[data-edge] .calendar-month {
+  color: inherit;
+}
+
+.calendar-day[data-past] {
+  opacity: 0.4;
+}
+
+.calendar-day[data-past] .calendar-num {
+  text-decoration: line-through;
+}
+
+.calendar-day[data-today] {
+  box-shadow: 0 0 0 2px var(--text-main);
+  z-index: 1;
+}
+
+/* ==========================================================================
    Línea de Tiempo
    ========================================================================== */
 .timeline {
-  --today: 0;
   --window-start: 0;
   --window-end: 0;
+  --weeks: 15;
 
   position: relative;
   margin: 0.25rem 8px 0;
@@ -454,7 +758,20 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   position: relative;
   height: 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--track);
+}
+
+/* Una marca por semana */
+.timeline-track::before {
+  content: "";
+  position: absolute;
+  inset: -3px 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--tick) 0 1px,
+    transparent 1px calc(100% / var(--weeks))
+  );
+  pointer-events: none;
 }
 
 .timeline-progress {
@@ -462,7 +779,18 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   inset: 0 auto 0 0;
   width: calc(var(--today) * 100%);
   border-radius: inherit;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2));
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 45%, transparent));
+}
+
+.timeline-overdue {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--window-end) * 100%);
+  right: 0;
+  border-radius: 0 999px 999px 0;
+  background: repeating-linear-gradient(135deg, var(--error-border) 0 3px, transparent 3px 6px);
+  opacity: 0.7;
 }
 
 .timeline-window {
@@ -474,6 +802,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   border-radius: 999px;
   background: var(--accent);
   box-shadow: 0 0 12px var(--accent-border);
+  transform-origin: left center;
 }
 
 .timeline-marker {
@@ -485,8 +814,9 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   border-radius: 50%;
   background: var(--text-main);
   border: 3px solid var(--bg);
-  box-shadow: 0 0 0 2px var(--text-main);
+  box-shadow: 0 0 0 2px var(--text-main), 0 0 0 6px var(--accent-bg);
   translate: -50% -50%;
+  view-transition-name: today-marker;
 }
 
 /* Se desplaza de alineado-izquierda (0%) a alineado-derecha (100%) para no salirse */
@@ -500,6 +830,8 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  view-transition-name: today-label;
 }
 
 .timeline-labels {
@@ -535,14 +867,41 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   display: flex;
   flex-direction: column;
   gap: 0.625rem;
+  counter-reset: step;
 }
 
+/* Pasos numerados con CSS: el texto del protocolo no cambia */
 .instructions-list li {
-  padding: 0.75rem 1rem;
+  position: relative;
+  padding: 0.75rem 1rem 0.75rem 3rem;
   color: var(--text-muted);
   background: var(--surface-raised);
   border: 1px solid var(--card-border);
   border-radius: 12px;
+  counter-increment: step;
+  transition: border-color 0.2s ease;
+}
+
+.instructions-list li:hover {
+  border-color: var(--border-strong);
+}
+
+.instructions-list li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0.75rem;
+  left: 0.875rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
 }
 
 .instructions-list li strong {
@@ -553,10 +912,16 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   display: flex;
   align-items: center;
   gap: 0.4rem;
+  width: fit-content;
   margin-top: 0.5rem;
+  padding: 0.35rem 0.65rem;
   font-size: 0.85rem;
-  font-weight: 500;
+  font-weight: 600;
+  line-height: 1.35;
   color: var(--warning);
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-sm);
 }
 
 .appt-img-wrapper {
@@ -612,6 +977,97 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 }
 
 /* ==========================================================================
+   Animaciones
+   enter: primera aparición escalonada · update: fundido corto al recalcular
+   (si hay View Transitions, el navegador hace el fundido y esto no se usa)
+   ========================================================================== */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.985); }
+}
+
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.6); }
+}
+
+@keyframes growX {
+  from { scale: 0 1; }
+}
+
+@keyframes slideToday {
+  from { --today: 0; }
+}
+
+@keyframes shake {
+  20%, 60% { translate: -5px 0; }
+  40%, 80% { translate: 5px 0; }
+}
+
+@keyframes wiggle {
+  25% { rotate: -10deg; }
+  50% { rotate: 8deg; }
+  75% { rotate: -4deg; }
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 60%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 6px transparent; }
+}
+
+.result-box[data-motion="enter"] .result-content > * {
+  animation: riseIn 0.45s var(--ease-out) both;
+  animation-delay: calc(var(--stagger, 0) * 55ms);
+}
+
+.result-content > :nth-child(2) { --stagger: 1; }
+.result-content > :nth-child(3) { --stagger: 2; }
+.result-content > :nth-child(4) { --stagger: 3; }
+.result-content > :nth-child(5) { --stagger: 4; }
+.result-content > :nth-child(6) { --stagger: 5; }
+.result-content > :nth-child(n + 7) { --stagger: 6; }
+
+.result-box[data-motion="enter"] .calendar-day {
+  animation: popIn 0.3s var(--ease-out) both;
+  animation-delay: calc(200ms + var(--i, 0) * 22ms);
+}
+
+/* Mantiene la entrada escalonada y además desliza el marcador desde el día 0 */
+.result-box[data-motion="enter"] .timeline {
+  animation:
+    riseIn 0.45s var(--ease-out) calc(var(--stagger, 0) * 55ms) both,
+    slideToday 0.9s var(--ease-out) 0.25s both;
+}
+
+.result-box[data-motion="enter"] .timeline-window {
+  animation: growX 0.6s var(--ease-out) 0.3s both;
+}
+
+.result-box[data-motion="enter"][data-status="expired"] .result-icon .icon {
+  animation: wiggle 0.6s ease 0.35s both;
+}
+
+.result-box[data-motion="update"] .result-content {
+  animation: fadeIn 0.25s ease both;
+}
+
+.result-box[data-status="open"] .status-pill::before {
+  animation: pulse 2s ease-out infinite;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.35s;
+  animation-timing-function: var(--ease-out);
+}
+
+/* ==========================================================================
    Responsive & Accesibilidad
    ========================================================================== */
 @media (max-width: 480px) {
@@ -635,12 +1091,34 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   .result-box {
     padding: 1.25rem 1rem;
   }
+
+  .summary {
+    grid-template-columns: 1fr;
+  }
+
+  .calendar-day {
+    min-height: 2.4rem;
+    border-radius: 8px;
+  }
+
+  .calendar-weekdays,
+  .calendar-grid {
+    gap: 0.2rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

@@ -21,6 +21,9 @@ python3 -m http.server 5501      # then http://localhost:5501
 # Syntax check
 node --check script.js
 
+# Date logic tests (re-runs itself in several US time zones)
+node tests/run.js
+
 # Check date logic in Node (pure functions don't touch the DOM).
 # Use a DST time zone for anything date-related.
 TZ=America/Chicago node -e "
@@ -33,8 +36,9 @@ console.log(ctx.toInputValue(w.start), ctx.toInputValue(w.end), ctx.describeStat
 "  # expect: 2026-11-05 2026-11-19 Opens in 16 days
 ```
 
-There is no test suite, linter or formatter. Verify changes against the acceptance
-criteria in SPEC-DRIVEN.md, and check the page at 375 px and desktop widths.
+There is no linter or formatter. Run `node tests/run.js` for logic changes (add a case
+for each new acceptance criterion), then check the UI by hand against SPEC-DRIVEN.md at
+375 px and desktop widths, in both light and dark themes.
 
 ## Workflow
 
@@ -60,11 +64,15 @@ criteria in SPEC-DRIVEN.md, and check the page at 375 px and desktop widths.
   network requests.
 - **Render through templates.** Put markup in `<template>` and fill it with
   `[data-field]` + `textContent`. Don't build HTML strings or use `innerHTML`.
+- **Pure logic stays testable.** Date math and copy that depends on it go in top-level
+  functions without DOM access, with a case in `tests/run.js`.
 - **No browser dialogs.** No `alert` / `confirm`; show errors inline with `showError()`.
 - **Style with tokens.** Use the custom properties in `:root`. Status colors go through
   `--accent*` on `.result-box[data-status]`, not per-element overrides.
 - Keep accessibility intact: `aria-invalid`, `aria-describedby`, the
   `#resultAnnouncement` live region, `:focus-visible` styles, reduced-motion support.
+- **Motion is decorative.** Gate entrance animations on `data-motion="enter"`, and make
+  sure the reduced-motion block (and `reducedMotion` in JS) turns any new animation off.
 
 ## Conventions
 
