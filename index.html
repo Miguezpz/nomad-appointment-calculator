@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Calculate the next Depo-Provera injection window and the scheduling steps for clinic staff.">
+  <meta name="description" content="Calculate the next Depo-Provera injection window, appointment dates and the scheduling steps for clinic staff.">
   <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#eef3f7" media="(prefers-color-scheme: light)">
   <meta name="color-scheme" content="dark light">
@@ -36,6 +36,15 @@
     <symbol id="icon-hourglass" viewBox="0 0 24 24">
       <path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>
     </symbol>
+    <symbol id="icon-calculator" viewBox="0 0 24 24">
+      <rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8"/><path d="M16 14v4"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>
+    </symbol>
+    <symbol id="icon-baby" viewBox="0 0 24 24">
+      <path d="M9 12h.01"/><path d="M15 12h.01"/><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/>
+    </symbol>
+    <symbol id="icon-chevron-down" viewBox="0 0 24 24">
+      <path d="m6 9 6 6 6-6"/>
+    </symbol>
     <symbol id="icon-syringe" viewBox="0 0 24 24">
       <path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/>
     </symbol>
@@ -50,25 +59,154 @@
       <p>Calculate next appointment windows and follow-up guidelines</p>
     </header>
 
-    <form id="depoForm" class="action-section" novalidate>
-      <div class="input-group">
-        <label for="lastShotDate">Date of last injection</label>
-        <input type="date" id="lastShotDate" name="lastShotDate" required aria-describedby="lastShotError lastShotHint">
-        <p id="lastShotError" class="field-error" hidden>
+    <div class="tabs" role="tablist" aria-label="Tools" data-active="depo">
+      <button type="button" class="tab" role="tab" id="tab-depo" aria-controls="panel-depo" aria-selected="true" data-tab="depo">
+        <svg class="icon" aria-hidden="true"><use href="#icon-syringe"/></svg>
+        Depo Shot
+      </button>
+      <button type="button" class="tab" role="tab" id="tab-dates" aria-controls="panel-dates" aria-selected="false" tabindex="-1" data-tab="date-calculator">
+        <svg class="icon" aria-hidden="true"><use href="#icon-calculator"/></svg>
+        Date Calculator
+      </button>
+    </div>
+
+    <section id="panel-depo" class="tab-panel" role="tabpanel" aria-labelledby="tab-depo">
+      <form id="depoForm" class="action-section" novalidate>
+        <div class="input-group">
+          <label for="lastShotDate">Date of last injection</label>
+          <input type="date" id="lastShotDate" class="field-input" name="lastShotDate" required aria-describedby="lastShotError lastShotHint">
+          <p id="lastShotError" class="field-error" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#icon-circle-alert"/></svg>
+            <span data-error-text></span>
+          </p>
+          <p id="lastShotHint" class="field-hint">The next dose is due 11–13 weeks (77–91 days) after the last one. Press <kbd>Esc</kbd> to clear.</p>
+        </div>
+        <button type="submit" class="btn btn-primary">
+          <svg class="icon" aria-hidden="true"><use href="#icon-calendar-check"/></svg>
+          <span class="btn-text">Calculate Next Appointment</span>
+        </button>
+      </form>
+
+      <!-- Display result container -->
+      <section id="resultContainer" class="result-box" aria-label="Result" hidden></section>
+      <p id="resultAnnouncement" class="sr-only" aria-live="polite"></p>
+    </section>
+
+    <section id="panel-dates" class="tab-panel" role="tabpanel" aria-labelledby="tab-dates" hidden>
+      <div class="presets">
+        <p class="presets-title" id="presetsTitle">
+          <svg class="icon" aria-hidden="true"><use href="#icon-baby"/></svg>
+          Postpartum presets
+        </p>
+        <div class="preset-buttons" role="group" aria-labelledby="presetsTitle">
+          <button type="button" class="preset-btn" data-preset="pain" aria-pressed="false">Pain, discomfort or complications</button>
+          <button type="button" class="preset-btn" data-preset="natural" aria-pressed="false">Natural delivery, no pain</button>
+          <button type="button" class="preset-btn" data-preset="csection" aria-pressed="false">C-section, no pain</button>
+        </div>
+
+        <!-- Postpartum protocol: copy wording exactly; change only with new wording from the clinic -->
+        <details class="guide" id="postpartumGuide">
+          <summary>
+            <svg class="icon guide-chevron" aria-hidden="true"><use href="#icon-chevron-down"/></svg>
+            Postpartum guide
+          </summary>
+          <div class="guide-body">
+            <p>If a patient had a baby and asks for an appointment, find out whether it was a vaginal (natural delivery) or a c-section, and whether the patient has any pain, discomfort or complication. That decides the type of appointment and how soon to book it.</p>
+
+            <h3>Questions to ask the patient</h3>
+            <ul class="guide-list">
+              <li>Was it a natural delivery or a c-section?</li>
+              <li>Are you currently having any pain, discomfort, or other concerns? <span class="guide-aside">(Always ask, regardless of the type of delivery)</span></li>
+              <li>When did you give birth?</li>
+            </ul>
+
+            <h3>Appointment types</h3>
+            <ul class="guide-cases">
+              <li data-case="pain">
+                <strong>Any delivery (Natural Delivery or C-section) WITH pain, discomfort or complications:</strong>
+                <dl>
+                  <dt>Appointment type:</dt>
+                  <dd><span class="badge-appt badge-pdch">30M-PDCH (Post Discharge)</span></dd>
+                  <dt>When:</dt>
+                  <dd>As soon as possible (ASAP)</dd>
+                </dl>
+              </li>
+              <li data-case="natural">
+                <strong>Vaginal (Natural Delivery) WITHOUT pain, discomfort or complications:</strong>
+                <dl>
+                  <dt>Appointment type:</dt>
+                  <dd><span class="badge-appt badge-pcp">15M – OV/FU (Office Visit / Follow-Up)</span></dd>
+                  <dt>When:</dt>
+                  <dd>Schedule with PCP 4–6 weeks after delivery.</dd>
+                </dl>
+              </li>
+              <li data-case="csection">
+                <strong>C-section WITHOUT pain, discomfort or complications:</strong>
+                <dl>
+                  <dt>Appointment type:</dt>
+                  <dd><span class="badge-appt badge-pdch">30M-PDCH (Post Discharge)</span></dd>
+                  <dt>When:</dt>
+                  <dd>1–2 weeks after discharge (wound check).</dd>
+                </dl>
+              </li>
+            </ul>
+
+            <h3>Providers we can schedule with</h3>
+            <p><strong>Preferred Providers:</strong> OB providers at UMMA…</p>
+            <ul class="guide-list">
+              <li>Chelsey Ferrel (Florence)</li>
+              <li>Maria Galaviz (Florence)</li>
+              <li>Anne Gleason (Florence)</li>
+              <li>Carreno, RACHAEL MARIE (Florence)</li>
+            </ul>
+            <p class="note-warn">
+              <svg class="icon" aria-hidden="true"><use href="#icon-triangle-alert"/></svg>
+              If no availability, send an URGENT MESSAGE to Dalila Gonzalez, Karen Aceves, or Provider Ferrel for assistance by Teams or TE.
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <form id="offsetForm" class="action-section" novalidate>
+        <div class="input-group">
+          <label for="baseDate" id="baseDateLabel">Starting from</label>
+          <div class="input-row">
+            <input type="date" id="baseDate" class="field-input" name="baseDate" required aria-describedby="offsetError offsetHint">
+            <button type="button" class="btn btn-ghost" id="baseTodayButton">Today</button>
+          </div>
+        </div>
+        <div class="offset-row">
+          <div class="input-group">
+            <label for="offsetFrom">Add</label>
+            <input type="text" id="offsetFrom" class="field-input" name="offsetFrom" inputmode="numeric" autocomplete="off" required aria-describedby="offsetError offsetHint">
+          </div>
+          <div class="input-group">
+            <label for="offsetTo">To <span class="label-optional">(optional)</span></label>
+            <input type="text" id="offsetTo" class="field-input" name="offsetTo" inputmode="numeric" autocomplete="off" aria-describedby="offsetError offsetHint">
+          </div>
+          <div class="input-group">
+            <label for="offsetUnit">Unit</label>
+            <select id="offsetUnit" class="field-input" name="offsetUnit" aria-describedby="offsetError offsetHint">
+              <option value="days">days</option>
+              <option value="weeks" selected>weeks</option>
+              <option value="months">months</option>
+            </select>
+          </div>
+        </div>
+        <p id="offsetError" class="field-error" hidden>
           <svg class="icon" aria-hidden="true"><use href="#icon-circle-alert"/></svg>
           <span data-error-text></span>
         </p>
-        <p id="lastShotHint" class="field-hint">The next dose is due 11–13 weeks (77–91 days) after the last one. Press <kbd>Esc</kbd> to clear.</p>
-      </div>
-      <button type="submit" class="btn btn-primary">
-        <svg class="icon" aria-hidden="true"><use href="#icon-calendar-check"/></svg>
-        <span class="btn-text">Calculate Next Appointment</span>
-      </button>
-    </form>
+        <p id="offsetHint" class="field-hint">Leave “To” empty for a single date. Press <kbd>Esc</kbd> to reset.</p>
+        <button type="submit" class="btn btn-primary">
+          <svg class="icon" aria-hidden="true"><use href="#icon-calculator"/></svg>
+          <span class="btn-text">Calculate Date</span>
+        </button>
+      </form>
 
-    <!-- Display result container -->
-    <section id="resultContainer" class="result-box" aria-label="Result" hidden></section>
-    <p id="resultAnnouncement" class="sr-only" aria-live="polite"></p>
+      <section id="dateResultContainer" class="result-box" aria-label="Date result" hidden></section>
+      <p id="dateAnnouncement" class="sr-only" aria-live="polite"></p>
+    </section>
   </main>
 
   <!-- Result: next window (upcoming or currently open) -->
@@ -171,10 +309,10 @@
     </div>
   </template>
 
-  <!-- Timeline: last shot → 11–13 week window, with today's position -->
+  <!-- Timeline: day 0 → window, with today's position (Depo and Date Calculator) -->
   <template id="timelineTemplate">
     <div class="timeline" aria-hidden="true">
-      <span class="timeline-today">Today · day <span data-field="daysSinceShot"></span></span>
+      <span class="timeline-today" data-field="todayLabel"></span>
       <div class="timeline-track">
         <span class="timeline-progress"></span>
         <span class="timeline-overdue"></span>
@@ -182,13 +320,70 @@
         <span class="timeline-marker"></span>
       </div>
       <div class="timeline-labels">
-        <span class="timeline-start-label">Last shot · <span data-field="lastShot"></span></span>
-        <span class="timeline-window-label">11–13 wks</span>
+        <span class="timeline-start-label" data-field="startLabel"></span>
+        <span class="timeline-window-label" data-field="windowLabel"></span>
       </div>
     </div>
   </template>
 
-  <!-- Calendar: the 15 days of the window, Sunday first -->
+  <!-- Date Calculator result: window or single date -->
+  <template id="rangeTemplate">
+    <div class="result-content">
+      <div class="result-header">
+        <span class="result-icon"><svg class="icon" aria-hidden="true"><use href="#icon-calendar-check"/></svg></span>
+        <div>
+          <h2 data-field="title"></h2>
+          <span class="status-pill" data-field="status"></span>
+        </div>
+      </div>
+      <div class="summary">
+        <div class="summary-stat summary-main">
+          <svg class="icon" aria-hidden="true"><use href="#icon-hourglass"/></svg>
+          <p><span class="summary-value" data-field="countdownValue"></span> <span class="summary-unit" data-field="countdownUnit"></span></p>
+          <p class="summary-caption" data-field="countdownCaption"></p>
+        </div>
+        <div class="summary-stat">
+          <svg class="icon" aria-hidden="true"><use href="#icon-calculator"/></svg>
+          <p><span class="summary-value" data-field="spanValue"></span> <span class="summary-unit" data-field="spanUnit"></span></p>
+          <p class="summary-caption" data-field="spanCaption"></p>
+        </div>
+      </div>
+      <div class="window-dates">
+        <div class="date-tile" data-tile="start">
+          <span class="date-label" data-field="startLabel"></span>
+          <span class="date-weekday" data-field="startWeekday"></span>
+          <strong class="date-value" data-field="start"></strong>
+        </div>
+        <div class="date-tile" data-tile="end">
+          <span class="date-label" data-field="endLabel"></span>
+          <span class="date-weekday" data-field="endWeekday"></span>
+          <strong class="date-value" data-field="end"></strong>
+        </div>
+      </div>
+      <p class="note-warn note-weekend" data-slot="weekend">
+        <svg class="icon" aria-hidden="true"><use href="#icon-triangle-alert"/></svg>
+        <span data-field="weekendNote"></span>
+      </p>
+      <div data-slot="calendar"></div>
+      <div data-slot="timeline"></div>
+    </div>
+  </template>
+
+  <!-- Date Calculator result: postpartum case with pain or complications -->
+  <template id="asapTemplate">
+    <div class="result-content">
+      <div class="result-header">
+        <span class="result-icon"><svg class="icon" aria-hidden="true"><use href="#icon-triangle-alert"/></svg></span>
+        <div>
+          <h2>Book As Soon As Possible</h2>
+          <span class="status-pill">ASAP</span>
+        </div>
+      </div>
+      <p>No waiting period: book the first available appointment. The appointment type is in the postpartum guide above.</p>
+    </div>
+  </template>
+
+  <!-- Calendar: every day of the window, Sunday first -->
   <template id="calendarTemplate">
     <div class="window-calendar">
       <div class="calendar-head">

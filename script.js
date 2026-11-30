@@ -8,6 +8,19 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const LIVE_UPDATE_DELAY_MS = 400; // Long enough to type a year without flashing year 0002
 const COUNT_UP_MS = 600;
 
+// Date Calculator
+const MAX_OFFSET = 365;
+const OFFSET_UNITS = ['days', 'weeks', 'months'];
+const CALENDAR_MAX_DAYS = 42; // Longer windows make the calendar too tall to scan
+
+// Postpartum protocol presets: numbers only; the protocol wording lives in index.html
+const POSTPARTUM_PRESETS = {
+    pain: { asap: true },
+    natural: { from: 4, to: 6, unit: 'weeks', baseLabel: 'Delivery date', baseNoun: 'delivery date', timelineLabel: 'Delivery' },
+    csection: { from: 1, to: 2, unit: 'weeks', baseLabel: 'Discharge date', baseNoun: 'discharge date', timelineLabel: 'Discharge' },
+};
+const DEFAULT_BASE = { baseLabel: 'Starting from', baseNoun: 'start date', timelineLabel: 'Start' };
+
 // US date formats (Example: Mar 19, 2026)
 const longDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
@@ -56,6 +69,35 @@ function parseInputValue(value) {
     return date.getMonth() === month - 1 && date.getDate() === day ? date : null;
 }
 
+// Adds calendar months; a day the target month doesn't have becomes its last day
+function addMonths(date, months) {
+    const result = new Date(date);
+    const day = result.getDate();
+    result.setDate(1);
+    result.setMonth(result.getMonth() + months);
+
+    const lastDay = new Date(result);
+    lastDay.setMonth(lastDay.getMonth() + 1, 0);
+    result.setDate(Math.min(day, lastDay.getDate()));
+    return result;
+}
+
+function addOffset(date, amount, unit) {
+    if (unit === 'months') return addMonths(date, amount);
+    return addDays(date, unit === 'weeks' ? amount * 7 : amount);
+}
+
+function isWeekend(date) {
+    return date.getDay() === 0 || date.getDay() === 6;
+}
+
+// Moves forward (1) or back (-1) until the date is Monday–Friday
+function shiftToWeekday(date, direction) {
+    let result = date;
+    while (isWeekend(result)) result = addDays(result, direction);
+    return result;
+}
+
 function dayUnit(count) {
     return count === 1 ? 'day' : 'days';
 }
@@ -77,18 +119,21 @@ function formatWeeks(days) {
 /* --------------------------------------------------------------------------
    Scheduling logic
    -------------------------------------------------------------------------- */
+// Both edges are inclusive
+function getWindowStatus(start, end, today) {
+    if (today > end) return 'expired';
+    if (today < start) return 'upcoming';
+    return 'open';
+}
+
 function getInjectionWindow(lastShotDate, today) {
     const start = addDays(lastShotDate, WINDOW_START_DAYS);
     const end = addDays(lastShotDate, WINDOW_END_DAYS);
 
-    let status = 'open';
-    if (today > end) status = 'expired';
-    else if (today < start) status = 'upcoming';
-
     return {
         start,
         end,
-        status,
+        status: getWindowStatus(start, end, today),
         daysSinceShot: daysBetween(lastShotDate, today),
         daysUntilStart: daysBetween(today, start),
         daysUntilEnd: daysBetween(today, end),
@@ -134,15 +179,15 @@ function describeSinceShot(injectionWindow) {
     return { value: days, unit: dayUnit(days), caption };
 }
 
-// The 15 days of the window, flagged for the calendar
-function getWindowDays(injectionWindow, today) {
-    const length = WINDOW_END_DAYS - WINDOW_START_DAYS;
+// Every day of a window ({ start, end }), flagged for the calendar
+function getWindowDays(dateWindow, today) {
+    const length = daysBetween(dateWindow.start, dateWindow.end);
     const days = [];
     for (let index = 0; index <= length; index++) {
-        const date = addDays(injectionWindow.start, index);
+        const date = addDays(dateWindow.start, index);
         days.push({
             date,
-            isWeekend: date.getDay() === 0 || date.getDay() === 6,
+            isWeekend: isWeekend(date),
             isToday: date.getTime() === today.getTime(),
             isPast: date < today,
             isStart: index === 0,
@@ -160,6 +205,131 @@ function describeWindowDay(day) {
     return [weekdayDate.format(day.date), ...notes].join(', ');
 }
 
+/* --------------------------------------------------------------------------
+   Date Calculator logic
+   -------------------------------------------------------------------------- */
+function parseWholeNumber(value) {
+    const text = String(value).trim();
+    return /^\d{1,3}$/.test(text) && Number(text) <= MAX_OFFSET ? Number(text) : null;
+}
+
+// Raw form values → { value } or { error, field } (field gets aria-invalid)
+function validateOffset({ base, from, to, unit }) {
+    if (!base) return { error: 'Please select the start date.', field: 'base' };
+    const baseDate = parseInputValue(base);
+    if (!baseDate) return { error: 'Please enter a valid date.', field: 'base' };
+
+    if (String(from).trim() === '') return { error: 'Enter how many days, weeks or months to add.', field: 'from' };
+    const fromAmount = parseWholeNumber(from);
+    if (fromAmount === null) return { error: 'Use a whole number from 0 to 365.', field: 'from' };
+
+    let toAmount = fromAmount;
+    if (String(to).trim() !== '') {
+        toAmount = parseWholeNumber(to);
+        if (toAmount === null) return { error: 'Use a whole number from 0 to 365.', field: 'to' };
+        if (toAmount < fromAmount) return { error: 'The second number can’t be smaller than the first.', field: 'to' };
+    }
+
+    if (!OFFSET_UNITS.includes(unit)) return { error: 'Choose days, weeks or months.', field: 'unit' };
+
+    return { value: { base: baseDate, from: fromAmount, to: toAmount, unit } };
+}
+
+function getDateRange({ base, from, to, unit }, today) {
+    const start = addOffset(base, from, unit);
+    const end = addOffset(base, to, unit);
+
+    return {
+        base,
+        from,
+        to,
+        unit,
+        start,
+        end,
+        status: getWindowStatus(start, end, today),
+        isSingleDay: start.getTime() === end.getTime(),
+        startDay: daysBetween(base, start),
+        endDay: daysBetween(base, end),
+        daysSinceBase: daysBetween(base, today),
+        daysUntilStart: daysBetween(today, start),
+        daysUntilEnd: daysBetween(today, end),
+    };
+}
+
+function describeRangeStatus(range) {
+    if (range.status === 'expired') return `Passed ${pluralize(-range.daysUntilEnd, 'day')} ago`;
+    if (!range.isSingleDay) return describeStatus(range);
+    return range.status === 'upcoming' ? `In ${pluralize(range.daysUntilStart, 'day')}` : 'Today';
+}
+
+function describeRangeCountdown(range) {
+    if (!range.isSingleDay) return describeCountdown(range);
+    switch (range.status) {
+        case 'expired': {
+            const days = -range.daysUntilEnd;
+            return { value: days, unit: dayUnit(days), caption: 'past this date' };
+        }
+        case 'upcoming': {
+            const days = range.daysUntilStart;
+            return { value: days, unit: dayUnit(days), caption: 'until this date' };
+        }
+        default:
+            return { value: 'Today', unit: '', caption: 'is the date' };
+    }
+}
+
+// Second summary figure: how far the window is from the base date, in days
+function describeOffsetSpan(range, baseNoun) {
+    const value = range.isSingleDay ? range.startDay : `${range.startDay}–${range.endDay}`;
+    return { value, unit: dayUnit(range.endDay), caption: `after the ${baseNoun}` };
+}
+
+// "1 week", "6 weeks", "0 days"
+function formatOffset(amount, unit) {
+    return pluralize(amount, unit.replace(/s$/, ''));
+}
+
+// Short label under the timeline window: "1–2 wks", "10 days", "3 mo"
+function formatOffsetShort(range) {
+    const short = { days: 'days', weeks: 'wks', months: 'mo' }[range.unit];
+    const amount = range.from === range.to ? range.from : `${range.from}–${range.to}`;
+    if (range.unit === 'days' && range.to === 1) return `${amount} day`;
+    if (range.unit === 'weeks' && range.to === 1) return `${amount} wk`;
+    return `${amount} ${short}`;
+}
+
+// Timeline length: the window end plus ~15% to show how late "late" is
+function getTimelineDays(range) {
+    return range.endDay + Math.max(2, Math.round(range.endDay * 0.15));
+}
+
+function shouldShowCalendar(range) {
+    return !range.isSingleDay && range.endDay - range.startDay <= CALENDAR_MAX_DAYS;
+}
+
+// The clinic doesn't book on weekends; returns '' when no edge falls on one
+function describeWeekendNote(range) {
+    const startOnWeekend = isWeekend(range.start);
+    const endOnWeekend = isWeekend(range.end);
+    if (!startOnWeekend && !endOnWeekend) return '';
+
+    const earliest = shiftToWeekday(range.start, 1);
+    const latest = shiftToWeekday(range.end, -1);
+    if (earliest > latest) {
+        const before = weekdayDate.format(shiftToWeekday(range.start, -1));
+        const after = weekdayDate.format(shiftToWeekday(range.end, 1));
+        const subject = range.isSingleDay
+            ? `${weekdayName.format(range.start)} is a weekend day`
+            : 'This window has no weekdays';
+        return `${subject}. Closest weekdays: ${before} or ${after}.`;
+    }
+
+    const notes = [];
+    if (startOnWeekend) notes.push(`Earliest weekday: ${weekdayDate.format(earliest)}.`);
+    if (endOnWeekend) notes.push(`Latest weekday: ${weekdayDate.format(latest)}.`);
+    return `The window starts or ends on a weekend. ${notes.join(' ')}`;
+}
+
 function validateLastShot(value, today) {
     if (!value) return { error: 'Please select the date of the last injection.' };
 
@@ -174,184 +344,535 @@ function validateLastShot(value, today) {
    UI
    -------------------------------------------------------------------------- */
 document.addEventListener('DOMContentLoaded', () => {
-    const form = document.getElementById('depoForm');
-    const inputElement = document.getElementById('lastShotDate');
-    const errorElement = document.getElementById('lastShotError');
-    const resultContainer = document.getElementById('resultContainer');
-    const announcement = document.getElementById('resultAnnouncement');
     const templates = {
         onTime: document.getElementById('onTimeTemplate'),
         expired: document.getElementById('expiredTemplate'),
+        range: document.getElementById('rangeTemplate'),
+        asap: document.getElementById('asapTemplate'),
         timeline: document.getElementById('timelineTemplate'),
         calendar: document.getElementById('calendarTemplate'),
         calendarDay: document.getElementById('calendarDayTemplate'),
     };
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-    let liveUpdates = false; // On after the first valid calculation (REQ-6.6)
-    let liveTimer = 0;
-    let renderedKey = '';    // Last shot + today of the result on screen
     let countUpFrame = 0;
 
-    // Restrict date picker to prevent future dates
-    inputElement.max = toInputValue(startOfToday());
+    initTabs();
+    initDepo();
+    initDateCalculator();
 
-    form.addEventListener('submit', (event) => {
-        event.preventDefault();
-        clearTimeout(liveTimer);
-        calculateDepoDates();
-    });
+    /* ----- Tabs (REQ-11) ----- */
+    function initTabs() {
+        const tabList = document.querySelector('[role="tablist"]');
+        const tabs = [...tabList.querySelectorAll('[role="tab"]')];
+        const keyTargets = { ArrowRight: 1, ArrowLeft: -1 };
 
-    inputElement.addEventListener('input', () => {
-        showError('');
-        if (!liveUpdates) return;
-        clearTimeout(liveTimer);
-        liveTimer = setTimeout(updateFromInput, LIVE_UPDATE_DELAY_MS);
-    });
+        tabs.forEach((tab) => tab.addEventListener('click', () => selectTab(tab, true)));
 
-    form.addEventListener('keydown', (event) => {
-        if (event.key !== 'Escape' || (!inputElement.value && resultContainer.hidden)) return;
-        event.preventDefault();
-        resetForm();
-    });
+        tabList.addEventListener('keydown', (event) => {
+            const index = tabs.indexOf(document.activeElement);
+            if (index === -1) return;
 
-    // A tab left open overnight would keep yesterday's max and counts
-    document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState !== 'visible') return;
+            let next;
+            if (event.key in keyTargets) next = (index + keyTargets[event.key] + tabs.length) % tabs.length;
+            else if (event.key === 'Home') next = 0;
+            else if (event.key === 'End') next = tabs.length - 1;
+            else return;
+
+            event.preventDefault();
+            selectTab(tabs[next], true);
+            tabs[next].focus();
+        });
+
+        window.addEventListener('hashchange', selectFromHash);
+        selectFromHash();
+
+        function selectFromHash() {
+            const name = location.hash.slice(1);
+            selectTab(tabs.find((tab) => tab.dataset.tab === name) || tabs[0], false);
+        }
+
+        function selectTab(selected, updateHash) {
+            tabs.forEach((tab) => {
+                const isSelected = tab === selected;
+                tab.setAttribute('aria-selected', String(isSelected));
+                tab.tabIndex = isSelected ? 0 : -1;
+                document.getElementById(tab.getAttribute('aria-controls')).hidden = !isSelected;
+            });
+            tabList.dataset.active = selected.dataset.tab;
+
+            if (!updateHash || location.hash === `#${selected.dataset.tab}`) return;
+            // replaceState keeps tab switches out of the Back history; some browsers refuse it on file://
+            try {
+                history.replaceState(null, '', `#${selected.dataset.tab}`);
+            } catch {
+                location.hash = selected.dataset.tab;
+            }
+        }
+    }
+
+    /* ----- Depo Shot ----- */
+    function initDepo() {
+        const form = document.getElementById('depoForm');
+        const inputElement = document.getElementById('lastShotDate');
+        const errorElement = document.getElementById('lastShotError');
+        const resultContainer = document.getElementById('resultContainer');
+        const announcement = document.getElementById('resultAnnouncement');
+
+        let liveUpdates = false; // On after the first valid calculation (REQ-6.6)
+        let liveTimer = 0;
+        let renderedKey = '';    // Last shot + today of the result on screen
+
+        // Restrict date picker to prevent future dates
         inputElement.max = toInputValue(startOfToday());
-        if (!resultContainer.hidden) updateFromInput();
-    });
 
-    function calculateDepoDates() {
-        const today = startOfToday();
-        const { date, error } = validateLastShot(inputElement.value, today);
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            clearTimeout(liveTimer);
+            calculateDepoDates();
+        });
 
-        if (error) {
-            showError(error);
-            hideResult();
+        inputElement.addEventListener('input', () => {
+            showError('');
+            if (!liveUpdates) return;
+            clearTimeout(liveTimer);
+            liveTimer = setTimeout(updateFromInput, LIVE_UPDATE_DELAY_MS);
+        });
+
+        form.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape' || (!inputElement.value && resultContainer.hidden)) return;
+            event.preventDefault();
+            resetForm();
+        });
+
+        // A tab left open overnight would keep yesterday's max and counts
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState !== 'visible') return;
+            inputElement.max = toInputValue(startOfToday());
+            if (!resultContainer.hidden) updateFromInput();
+        });
+
+        function calculateDepoDates() {
+            const today = startOfToday();
+            const { date, error } = validateLastShot(inputElement.value, today);
+
+            if (error) {
+                showError(error);
+                hide();
+                inputElement.focus();
+                return;
+            }
+
+            showError('');
+            liveUpdates = true;
+            if (isOnScreen(date, today)) revealResult(resultContainer);
+            else renderResult(date, today);
+        }
+
+        // Live recalculation: same as submit, but never moves focus
+        function updateFromInput() {
+            if (!inputElement.value) {
+                hide();
+                return;
+            }
+
+            const today = startOfToday();
+            const { date, error } = validateLastShot(inputElement.value, today);
+            if (error) {
+                showError(error);
+                hide();
+            } else if (!isOnScreen(date, today)) {
+                renderResult(date, today);
+            }
+        }
+
+        function resetForm() {
+            clearTimeout(liveTimer);
+            liveUpdates = false;
+            inputElement.value = '';
+            showError('');
+            hide();
             inputElement.focus();
-            return;
         }
 
-        showError('');
-        liveUpdates = true;
-        if (isOnScreen(date, today)) revealResult();
-        else renderResult(date, today);
-    }
-
-    // Live recalculation: same as submit, but never moves focus
-    function updateFromInput() {
-        if (!inputElement.value) {
-            hideResult();
-            return;
+        function isOnScreen(lastShotDate, today) {
+            return !resultContainer.hidden && renderedKey === resultKey(lastShotDate, today);
         }
 
-        const today = startOfToday();
-        const { date, error } = validateLastShot(inputElement.value, today);
-        if (error) {
-            showError(error);
-            hideResult();
-        } else if (!isOnScreen(date, today)) {
-            renderResult(date, today);
+        function resultKey(lastShotDate, today) {
+            return `${lastShotDate.getTime()}|${today.getTime()}`;
+        }
+
+        function renderResult(lastShotDate, today) {
+            const injectionWindow = getInjectionWindow(lastShotDate, today);
+            const content = buildResult(injectionWindow, lastShotDate, today);
+            const countdownValue = content.querySelector('[data-field="countdownValue"]');
+            const isFirstReveal = swapResult(resultContainer, content, injectionWindow.status);
+            renderedKey = resultKey(lastShotDate, today);
+
+            announcement.textContent = injectionWindow.status === 'expired'
+                ? `Time window expired. The deadline was ${weekdayDate.format(injectionWindow.end)}. Treatment must be restarted.`
+                : `Next injection window: ${weekdayDate.format(injectionWindow.start)} to ${weekdayDate.format(injectionWindow.end)}. ${describeStatus(injectionWindow)}.`;
+
+            if (isFirstReveal) {
+                countUp(countdownValue, describeCountdown(injectionWindow).value);
+                revealResult(resultContainer);
+            }
+        }
+
+        function buildResult(injectionWindow, lastShotDate, today) {
+            const template = injectionWindow.status === 'expired' ? templates.expired : templates.onTime;
+            const content = template.content.cloneNode(true);
+            const countdown = describeCountdown(injectionWindow);
+            const sinceShot = describeSinceShot(injectionWindow);
+
+            fillFields(content, {
+                start: longDate.format(injectionWindow.start),
+                end: longDate.format(injectionWindow.end),
+                startWeekday: weekdayName.format(injectionWindow.start),
+                endWeekday: weekdayName.format(injectionWindow.end),
+                deadline: weekdayDate.format(injectionWindow.end),
+                status: describeStatus(injectionWindow),
+                countdownValue: countdown.value,
+                countdownUnit: countdown.unit,
+                countdownCaption: countdown.caption,
+                sinceShotValue: sinceShot.value,
+                sinceShotUnit: sinceShot.unit,
+                sinceShotCaption: sinceShot.caption,
+            });
+            content.querySelector('[data-slot="timeline"]').replaceWith(buildTimeline({
+                startLabel: `Last shot · ${shortDate.format(lastShotDate)}`,
+                windowLabel: '11–13 wks',
+                totalDays: TIMELINE_DAYS,
+                windowStartDay: WINDOW_START_DAYS,
+                windowEndDay: WINDOW_END_DAYS,
+                todayDay: injectionWindow.daysSinceShot,
+            }));
+
+            const calendarSlot = content.querySelector('[data-slot="calendar"]');
+            if (calendarSlot) calendarSlot.replaceWith(buildCalendar(injectionWindow, today));
+
+            return content;
+        }
+
+        function showError(message) {
+            setFieldError(inputElement, errorElement, message);
+        }
+
+        function hide() {
+            renderedKey = '';
+            hideResult(resultContainer, announcement);
         }
     }
 
-    function resetForm() {
-        clearTimeout(liveTimer);
-        liveUpdates = false;
-        inputElement.value = '';
-        showError('');
-        hideResult();
-        inputElement.focus();
+    /* ----- Date Calculator (REQ-12, REQ-13) ----- */
+    function initDateCalculator() {
+        const form = document.getElementById('offsetForm');
+        const fields = {
+            base: document.getElementById('baseDate'),
+            from: document.getElementById('offsetFrom'),
+            to: document.getElementById('offsetTo'),
+            unit: document.getElementById('offsetUnit'),
+        };
+        const baseLabel = document.getElementById('baseDateLabel');
+        const todayButton = document.getElementById('baseTodayButton');
+        const errorElement = document.getElementById('offsetError');
+        const resultContainer = document.getElementById('dateResultContainer');
+        const announcement = document.getElementById('dateAnnouncement');
+        const guide = document.getElementById('postpartumGuide');
+        const presetButtons = [...document.querySelectorAll('[data-preset]')];
+
+        let activePreset = null;
+        let liveUpdates = false;
+        let liveTimer = 0;
+        let renderedKey = '';
+
+        fields.base.value = toInputValue(startOfToday());
+
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            clearTimeout(liveTimer);
+            calculate(false);
+        });
+
+        Object.entries(fields).forEach(([name, field]) => {
+            field.addEventListener('input', () => {
+                showError('');
+                // A preset owns the offset: editing it by hand means the preset no longer applies
+                if (name !== 'base' && activePreset) setPreset(null);
+                scheduleLiveUpdate(LIVE_UPDATE_DELAY_MS);
+            });
+        });
+
+        todayButton.addEventListener('click', () => {
+            fields.base.value = toInputValue(startOfToday());
+            showError('');
+            scheduleLiveUpdate(0);
+        });
+
+        presetButtons.forEach((button) => {
+            button.addEventListener('click', () => applyPreset(button.dataset.preset));
+        });
+
+        form.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape') return;
+            event.preventDefault();
+            resetForm();
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && !resultContainer.hidden) scheduleLiveUpdate(0);
+        });
+
+        function scheduleLiveUpdate(delay) {
+            if (!liveUpdates) return;
+            clearTimeout(liveTimer);
+            liveTimer = setTimeout(() => calculate(true), delay);
+        }
+
+        // live: no focus moves, and an unfinished entry hides the result without an error
+        function calculate(live) {
+            const raw = {
+                base: fields.base.value,
+                from: fields.from.value,
+                to: fields.to.value,
+                unit: fields.unit.value,
+            };
+            if (live && (!raw.base || !raw.from.trim())) {
+                hide();
+                return;
+            }
+
+            const { value, error, field } = validateOffset(raw);
+            if (error) {
+                showError(error, fields[field]);
+                hide();
+                if (!live) fields[field].focus();
+                return;
+            }
+
+            showError('');
+            liveUpdates = true;
+            renderRange(value);
+        }
+
+        function renderRange(value) {
+            const today = startOfToday();
+            const key = [value.base.getTime(), value.from, value.to, value.unit, today.getTime(), activePreset].join('|');
+            if (!resultContainer.hidden && key === renderedKey) {
+                revealResult(resultContainer);
+                return;
+            }
+
+            const range = getDateRange(value, today);
+            const content = buildRangeResult(range, currentBase(), today);
+            const countdownValue = content.querySelector('[data-field="countdownValue"]');
+            const isFirstReveal = swapResult(resultContainer, content, range.status);
+            renderedKey = key;
+
+            const when = range.isSingleDay
+                ? weekdayDate.format(range.start)
+                : `${weekdayDate.format(range.start)} to ${weekdayDate.format(range.end)}`;
+            const weekendNote = describeWeekendNote(range);
+            announcement.textContent = `${range.isSingleDay ? 'Appointment date' : 'Appointment window'}: ${when}. ${describeRangeStatus(range)}.${weekendNote ? ` ${weekendNote}` : ''}`;
+
+            if (isFirstReveal) {
+                countUp(countdownValue, describeRangeCountdown(range).value);
+                revealResult(resultContainer);
+            }
+        }
+
+        function buildRangeResult(range, base, today) {
+            const content = templates.range.content.cloneNode(true);
+            const countdown = describeRangeCountdown(range);
+            const span = describeOffsetSpan(range, base.baseNoun);
+            const weekendNote = describeWeekendNote(range);
+
+            fillFields(content, {
+                title: range.isSingleDay ? 'Appointment Date' : 'Appointment Window',
+                status: describeRangeStatus(range),
+                countdownValue: countdown.value,
+                countdownUnit: countdown.unit,
+                countdownCaption: countdown.caption,
+                spanValue: span.value,
+                spanUnit: span.unit,
+                spanCaption: span.caption,
+                startLabel: `${range.isSingleDay ? 'Date' : 'Earliest'} · ${formatOffset(range.from, range.unit)}`,
+                endLabel: `Latest · ${formatOffset(range.to, range.unit)}`,
+                startWeekday: weekdayName.format(range.start),
+                endWeekday: weekdayName.format(range.end),
+                start: longDate.format(range.start),
+                end: longDate.format(range.end),
+                weekendNote,
+            });
+
+            const startTile = content.querySelector('[data-tile="start"]');
+            const endTile = content.querySelector('[data-tile="end"]');
+            startTile.toggleAttribute('data-weekend', isWeekend(range.start));
+            endTile.toggleAttribute('data-weekend', isWeekend(range.end));
+            endTile.hidden = range.isSingleDay;
+            content.querySelector('[data-slot="weekend"]').hidden = !weekendNote;
+
+            const calendarSlot = content.querySelector('[data-slot="calendar"]');
+            if (shouldShowCalendar(range)) calendarSlot.replaceWith(buildCalendar(range, today));
+            else calendarSlot.remove();
+
+            content.querySelector('[data-slot="timeline"]').replaceWith(buildTimeline({
+                startLabel: `${base.timelineLabel} · ${shortDate.format(range.base)}`,
+                windowLabel: formatOffsetShort(range),
+                totalDays: getTimelineDays(range),
+                windowStartDay: range.startDay,
+                windowEndDay: range.endDay,
+                todayDay: range.daysSinceBase,
+            }));
+
+            return content;
+        }
+
+        function applyPreset(id) {
+            clearTimeout(liveTimer);
+            showError('');
+
+            // Pressing the active preset again turns it off
+            if (activePreset === id) {
+                setPreset(null);
+                scheduleLiveUpdate(0);
+                return;
+            }
+
+            const preset = POSTPARTUM_PRESETS[id];
+            setPreset(id);
+            guide.open = true;
+
+            if (preset.asap) {
+                renderAsap();
+                return;
+            }
+
+            fields.from.value = preset.from;
+            fields.to.value = preset.to;
+            fields.unit.value = preset.unit;
+            calculate(false);
+            // Staff next enter the delivery or discharge date
+            fields.base.focus();
+        }
+
+        function setPreset(id) {
+            const wasAsap = Boolean(POSTPARTUM_PRESETS[activePreset]?.asap);
+            activePreset = id;
+
+            presetButtons.forEach((button) => {
+                button.setAttribute('aria-pressed', String(button.dataset.preset === id));
+            });
+            guide.querySelectorAll('[data-case]').forEach((item) => {
+                item.toggleAttribute('data-active', item.dataset.case === id);
+            });
+            baseLabel.textContent = currentBase().baseLabel;
+
+            if (wasAsap) hide();
+        }
+
+        function currentBase() {
+            const preset = POSTPARTUM_PRESETS[activePreset];
+            return preset && !preset.asap ? preset : DEFAULT_BASE;
+        }
+
+        function renderAsap() {
+            // The ASAP answer doesn't depend on the form, so form edits mustn't replace it
+            liveUpdates = false;
+            swapResult(resultContainer, templates.asap.content.cloneNode(true), 'asap');
+            renderedKey = 'asap';
+            announcement.textContent = 'Book as soon as possible. No waiting period.';
+            revealResult(resultContainer);
+        }
+
+        function resetForm() {
+            clearTimeout(liveTimer);
+            liveUpdates = false;
+            setPreset(null);
+            fields.base.value = toInputValue(startOfToday());
+            fields.from.value = '';
+            fields.to.value = '';
+            fields.unit.value = 'weeks';
+            showError('');
+            hide();
+            fields.from.focus();
+        }
+
+        // The error is shared; aria-invalid goes on the field that failed
+        function showError(message, field = fields.from) {
+            Object.values(fields).forEach((input) => input.removeAttribute('aria-invalid'));
+            setFieldError(field, errorElement, message);
+        }
+
+        function hide() {
+            renderedKey = '';
+            hideResult(resultContainer, announcement);
+        }
     }
 
-    function isOnScreen(lastShotDate, today) {
-        return !resultContainer.hidden && renderedKey === resultKey(lastShotDate, today);
-    }
+    /* ----- Shared rendering ----- */
 
-    function resultKey(lastShotDate, today) {
-        return `${lastShotDate.getTime()}|${today.getTime()}`;
-    }
-
-    function renderResult(lastShotDate, today) {
-        const injectionWindow = getInjectionWindow(lastShotDate, today);
-        const content = buildResult(injectionWindow, lastShotDate, today);
-        const countdownValue = content.querySelector('[data-field="countdownValue"]');
-        const isFirstReveal = resultContainer.hidden;
-        const useViewTransition = !isFirstReveal && !reducedMotion.matches
+    // Puts new content in a result box; returns true when it was hidden before
+    function swapResult(container, content, status) {
+        const isFirstReveal = container.hidden;
+        const useViewTransition = !isFirstReveal && canAnimate()
             && typeof document.startViewTransition === 'function';
 
         const apply = () => {
-            resultContainer.replaceChildren(content);
-            resultContainer.dataset.status = injectionWindow.status;
+            container.replaceChildren(content);
+            container.dataset.status = status;
             // enter: staggered reveal; update: quick fade where view transitions aren't supported
-            resultContainer.dataset.motion = isFirstReveal ? 'enter' : (useViewTransition ? 'none' : 'update');
-            resultContainer.hidden = false;
+            container.dataset.motion = isFirstReveal ? 'enter' : (useViewTransition ? 'none' : 'update');
+            container.hidden = false;
         };
 
-        if (useViewTransition) document.startViewTransition(apply);
-        else apply();
-        renderedKey = resultKey(lastShotDate, today);
+        if (useViewTransition) {
+            // A newer update or a hidden tab skips the animation; the content still changes
+            document.startViewTransition(apply).ready.catch(() => {});
+        } else {
+            apply();
+        }
+        return isFirstReveal;
+    }
 
-        announcement.textContent = injectionWindow.status === 'expired'
-            ? `Time window expired. The deadline was ${weekdayDate.format(injectionWindow.end)}. Treatment must be restarted.`
-            : `Next injection window: ${weekdayDate.format(injectionWindow.start)} to ${weekdayDate.format(injectionWindow.end)}. ${describeStatus(injectionWindow)}.`;
+    function hideResult(container, announcement) {
+        cancelAnimationFrame(countUpFrame);
+        container.hidden = true;
+        container.replaceChildren();
+        announcement.textContent = '';
+    }
 
-        if (isFirstReveal) {
-            countUp(countdownValue, describeCountdown(injectionWindow).value);
-            revealResult();
+    // On small screens the result can render below the fold; bring it into view
+    function revealResult(container) {
+        const { top } = container.getBoundingClientRect();
+        if (top > window.innerHeight * 0.66) {
+            container.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
         }
     }
 
-    function buildResult(injectionWindow, lastShotDate, today) {
-        const template = injectionWindow.status === 'expired' ? templates.expired : templates.onTime;
-        const content = template.content.cloneNode(true);
-        const countdown = describeCountdown(injectionWindow);
-        const sinceShot = describeSinceShot(injectionWindow);
-
-        fillFields(content, {
-            start: longDate.format(injectionWindow.start),
-            end: longDate.format(injectionWindow.end),
-            startWeekday: weekdayName.format(injectionWindow.start),
-            endWeekday: weekdayName.format(injectionWindow.end),
-            deadline: weekdayDate.format(injectionWindow.end),
-            status: describeStatus(injectionWindow),
-            countdownValue: countdown.value,
-            countdownUnit: countdown.unit,
-            countdownCaption: countdown.caption,
-            sinceShotValue: sinceShot.value,
-            sinceShotUnit: sinceShot.unit,
-            sinceShotCaption: sinceShot.caption,
-        });
-        content.querySelector('[data-slot="timeline"]').replaceWith(buildTimeline(injectionWindow, lastShotDate));
-
-        const calendarSlot = content.querySelector('[data-slot="calendar"]');
-        if (calendarSlot) calendarSlot.replaceWith(buildCalendar(injectionWindow, today));
-
-        return content;
-    }
-
-    function buildTimeline(injectionWindow, lastShotDate) {
+    // Days are counted from day 0 (last shot or base date); positions are clamped to the track
+    function buildTimeline({ startLabel, windowLabel, totalDays, windowStartDay, windowEndDay, todayDay }) {
         const timeline = templates.timeline.content.firstElementChild.cloneNode(true);
-        const toFraction = (days) => Math.min(Math.max(days / TIMELINE_DAYS, 0), 1);
+        const toFraction = (days) => Math.min(Math.max(days / totalDays, 0), 1);
 
-        timeline.style.setProperty('--window-start', toFraction(WINDOW_START_DAYS));
-        timeline.style.setProperty('--window-end', toFraction(WINDOW_END_DAYS));
-        timeline.style.setProperty('--today', toFraction(injectionWindow.daysSinceShot));
-        timeline.style.setProperty('--weeks', TIMELINE_DAYS / 7);
+        timeline.style.setProperty('--window-start', toFraction(windowStartDay));
+        timeline.style.setProperty('--window-end', toFraction(windowEndDay));
+        timeline.style.setProperty('--today', toFraction(todayDay));
+        timeline.style.setProperty('--weeks', totalDays / 7);
         fillFields(timeline, {
-            lastShot: shortDate.format(lastShotDate),
-            daysSinceShot: injectionWindow.daysSinceShot,
+            startLabel,
+            windowLabel,
+            todayLabel: todayDay >= 0 ? `Today · day ${todayDay}` : 'Today',
         });
 
         return timeline;
     }
 
-    function buildCalendar(injectionWindow, today) {
+    function buildCalendar(dateWindow, today) {
         const calendar = templates.calendar.content.firstElementChild.cloneNode(true);
         const grid = calendar.querySelector('[data-slot="days"]');
 
-        getWindowDays(injectionWindow, today).forEach((day, index) => {
+        getWindowDays(dateWindow, today).forEach((day, index) => {
             const cell = templates.calendarDay.content.firstElementChild.cloneNode(true);
             const showMonth = index === 0 || day.date.getDate() === 1;
 
@@ -383,7 +904,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Animates the main figure from 0; the final value is already in the DOM for reduced motion
     function countUp(element, target) {
         cancelAnimationFrame(countUpFrame);
-        if (reducedMotion.matches || typeof target !== 'number' || target < 2) return;
+        if (!canAnimate() || typeof target !== 'number' || target < 2) return;
 
         const startTime = performance.now();
         const step = (now) => {
@@ -396,29 +917,18 @@ document.addEventListener('DOMContentLoaded', () => {
         countUpFrame = requestAnimationFrame(step);
     }
 
-    function hideResult() {
-        cancelAnimationFrame(countUpFrame);
-        renderedKey = '';
-        resultContainer.hidden = true;
-        resultContainer.replaceChildren();
-        announcement.textContent = '';
+    // A background tab draws no frames, so frame-based updates would stall until it's shown
+    function canAnimate() {
+        return !reducedMotion.matches && document.visibilityState === 'visible';
     }
 
-    // On small screens the result can render below the fold; bring it into view
-    function revealResult() {
-        const { top } = resultContainer.getBoundingClientRect();
-        if (top > window.innerHeight * 0.66) {
-            resultContainer.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
-        }
-    }
-
-    function showError(message) {
+    function setFieldError(input, errorElement, message) {
         errorElement.querySelector('[data-error-text]').textContent = message;
         errorElement.hidden = !message;
-        inputElement.removeAttribute('aria-invalid');
+        input.removeAttribute('aria-invalid');
         if (message) {
-            void inputElement.offsetWidth; // Restart the shake when the same error repeats
-            inputElement.setAttribute('aria-invalid', 'true');
+            void input.offsetWidth; // Restart the shake when the same error repeats
+            input.setAttribute('aria-invalid', 'true');
         }
     }
 });
