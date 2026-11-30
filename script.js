@@ -16,7 +16,8 @@ const CALENDAR_MAX_DAYS = 42; // Longer windows make the calendar too tall to sc
 
 // Theme (REQ-15): 'theme' is the only key this app ever stores, and only 'light' or 'dark'
 const THEME_STORAGE_KEY = 'theme';
-const THEME_COLORS = { light: '#f4f5f7', dark: '#0e1013' }; // Same as --bg in styles.css
+const THEME_COLORS = { light: '#eef3f2', dark: '#0b1312' }; // Same as --bg in styles.css
+const THEME_REVEAL_MS = 350;
 
 // US date formats (Example: Mar 19, 2026)
 const longDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -390,8 +391,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
         button.addEventListener('click', () => {
             const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-            applyTheme(next);
+            button.dataset.switched = ''; // Lets the new icon turn in (CSS); not on page load
             saveTheme(next);
+
+            if (reducedMotion.matches || !document.startViewTransition) {
+                applyTheme(next);
+                return;
+            }
+            // The new theme grows as a circle from the button (REQ-10.3)
+            const { left, top, width, height } = button.getBoundingClientRect();
+            const x = left + width / 2;
+            const y = top + height / 2;
+            const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+            const transition = document.startViewTransition(() => applyTheme(next));
+            transition.ready.then(() => {
+                document.documentElement.animate(
+                    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+                    { duration: THEME_REVEAL_MS, easing: 'ease-out', pseudoElement: '::view-transition-new(root)' }
+                );
+            }).catch(() => {}); // Skipped transitions still apply the theme
         });
 
         // Until the user picks a theme, keep following the device
