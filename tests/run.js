@@ -281,6 +281,23 @@ test('AC-26 query sentence', () => {
     assert.strictEqual(say({ base: '', from: '0', to: '1' }), 'Dates 0 to 1 week after the start date.');
 });
 
+test('AC-29 Depo weekend note', () => {
+    const w = windowFor('2026-09-05');
+    assert.strictEqual(app.weekdayDate.format(w.start), 'Sat, Nov 21, 2026');
+    assert.strictEqual(app.weekdayDate.format(w.end), 'Sat, Dec 5, 2026');
+    assert.strictEqual(app.describeWeekendNote(w),
+        'The window starts or ends on a weekend. Earliest weekday: Mon, Nov 23, 2026. Latest weekday: Fri, Dec 4, 2026.');
+    assert.strictEqual(app.describeWeekendNote(windowFor('2026-08-20')), ''); // Thu – Thu
+});
+
+test('AC-31 theme choice', () => {
+    assert.strictEqual(app.resolveTheme(null, true), 'light');
+    assert.strictEqual(app.resolveTheme(null, false), 'dark');
+    assert.strictEqual(app.resolveTheme('dark', true), 'dark');
+    assert.strictEqual(app.resolveTheme('light', false), 'light');
+    assert.strictEqual(app.resolveTheme('blue', false), 'dark');
+});
+
 let failures = 0;
 for (const { name, fn } of tests) {
     try {

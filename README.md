@@ -29,7 +29,11 @@ early, on time or past due, and gives the exact scheduling instructions for that
 *   **Inline validation:** Empty, invalid and future dates are flagged under the input.
 *   **Live recalculation:** After the first result, changing the date updates it on its
     own. **Esc** clears everything.
-*   **Light and dark themes:** Follows the device setting.
+*   **Light and dark themes:** Follows the device setting until you press the sun/moon
+    button in the header; that choice is remembered (it's the only thing the page saves).
+*   **Weekend warnings:** Both tools flag window dates that fall on a Saturday or Sunday
+    and give the closest weekday inside the window.
+*   **Printing:** Prints just the result, in light colors, with the screenshots open.
 *   **Responsive and accessible:** One column on phones; on desktop the form and the
     result sit side by side. Keyboard and screen reader support.
 *   **General tool:** Find the dates X to Y days, weeks or months after any past,

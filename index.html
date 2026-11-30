@@ -4,14 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Find the right dates to book follow-up appointments: the Depo-Provera injection window and any interval in days, weeks or months.">
-  <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#eef3f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1013">
   <meta name="color-scheme" content="dark light">
   <title>Appointment Date Calculator</title>
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/logo.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <script>
+    // Applies the saved or device theme before the first paint so it never flashes (REQ-15).
+    // Same rule as resolveTheme() in script.js; 'theme' is the only key the app stores.
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (e) {}
+      document.documentElement.dataset.theme = saved === 'light' || saved === 'dark'
+        ? saved
+        : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    })();
+  </script>
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
@@ -19,6 +29,12 @@
 
   <!-- Icon sprite (Lucide, ISC license) -->
   <svg hidden>
+    <symbol id="icon-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+    </symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+    </symbol>
     <symbol id="icon-calendar-check" viewBox="0 0 24 24">
       <path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>
     </symbol>
@@ -43,6 +59,10 @@
         <h1>Appointment Date Calculator</h1>
         <p>Find the right dates to book follow-up appointments.</p>
       </div>
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to light theme">
+        <svg class="icon icon-sun" aria-hidden="true"><use href="#icon-sun"/></svg>
+        <svg class="icon icon-moon" aria-hidden="true"><use href="#icon-moon"/></svg>
+      </button>
     </header>
 
     <div class="tool-switcher" role="tablist" aria-label="Calculators">
@@ -178,6 +198,10 @@
           <strong class="date-value" data-field="end"></strong>
         </div>
       </div>
+      <p class="note-warn note-weekend" data-slot="weekend">
+        <svg class="icon" aria-hidden="true"><use href="#icon-triangle-alert"/></svg>
+        <span data-field="weekendNote"></span>
+      </p>
       <div data-slot="calendar"></div>
       <div data-slot="timeline"></div>
       <hr>
@@ -186,9 +210,12 @@
         <li><strong>Reason:</strong> Depo Follow-Up.</li>
         <li>
           <strong>Schedule with PCP:</strong> <span class="badge-appt badge-pcp">15M-OV/FU (Office/FU visit)</span>
-          <a class="appt-img-wrapper" href="assets/ov-appt.png" target="_blank" rel="noopener" title="Open full size">
-            <img src="assets/ov-appt.png" alt="PCP Appointment Example" class="appt-img" width="203" height="125" loading="lazy">
-          </a>
+          <details class="appt-example">
+            <summary>Show example</summary>
+            <a class="appt-img-wrapper" href="assets/ov-appt.png" target="_blank" rel="noopener" title="Open full size">
+              <img src="assets/ov-appt.png" alt="PCP Appointment Example" class="appt-img" width="203" height="125" loading="lazy">
+            </a>
+          </details>
         </li>
         <li>
           <strong>Schedule with Dalila:</strong> <span class="badge-appt badge-dalila">30M-FP (Family Planning Education)</span>
@@ -196,9 +223,12 @@
             <svg class="icon" aria-hidden="true"><use href="#icon-circle-alert"/></svg>
             Karen DOES NOT perform Depo follow-ups
           </p>
-          <a class="appt-img-wrapper" href="assets/dalila-appt.png" target="_blank" rel="noopener" title="Open full size">
-            <img src="assets/dalila-appt.png" alt="Dalila Appointment Example" class="appt-img" width="597" height="381" loading="lazy">
-          </a>
+          <details class="appt-example">
+            <summary>Show example</summary>
+            <a class="appt-img-wrapper" href="assets/dalila-appt.png" target="_blank" rel="noopener" title="Open full size">
+              <img src="assets/dalila-appt.png" alt="Dalila Appointment Example" class="appt-img" width="597" height="381" loading="lazy">
+            </a>
+          </details>
         </li>
         <li><strong>Internal Note:</strong> Dalila will convert this appointment into a 15M-FP.</li>
       </ul>

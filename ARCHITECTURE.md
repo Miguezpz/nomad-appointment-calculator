@@ -9,7 +9,8 @@ It holds two tools behind tool cards (ARIA tabs): **Depo Shot** and **General** 
 date + X to Y days, weeks or months). They share the result components (summary strip,
 calendar, timeline) and the date helpers.
 There is no build step, no framework, no dependencies and no network calls. All work
-happens in the browser, and nothing is stored.
+happens in the browser, and nothing the user enters is stored (the theme choice is the
+only value kept, in `localStorage`).
 
 ```
 ┌──────────────────────────── index.html ────────────────────────────┐
@@ -85,7 +86,7 @@ happens in the browser, and nothing is stored.
 
 | Template | Used when | Placeholders |
 | --- | --- | --- |
-| `#onTimeTemplate` | status is `upcoming` or `open` | `data-field="status|start|end|startWeekday|endWeekday"`, summary fields, `data-slot="calendar|timeline"` |
+| `#onTimeTemplate` | status is `upcoming` or `open` | `data-field="status|start|end|startWeekday|endWeekday|weekendNote"`, summary fields, `data-slot="weekend|calendar|timeline"`; screenshots in `<details class="appt-example">` |
 | `#expiredTemplate` | status is `expired` | `data-field="status|deadline"`, summary fields, `data-slot="timeline"` |
 | `#rangeTemplate` | General result | `data-field="title|status|start|end|startLabel|endLabel|startWeekday|endWeekday|weekendNote|span*"`, `data-tile="start|end"`, `data-slot="weekend|calendar|timeline"` |
 | `#timelineTemplate` | inserted into each `data-slot="timeline"` | `data-field="startLabel|windowLabel|todayLabel"` |
@@ -139,8 +140,8 @@ Formatters (all `en-US`): `longDate` (`Nov 5, 2026`), `shortDate` (`Nov 5`),
 
 ### UI (inside `DOMContentLoaded`)
 
-Three init functions, each with its own state: `initTabs()`, `initDepo()` and
-`initDateCalculator()`. Shared rendering helpers sit below them: `swapResult()`
+Init functions, each with its own state: `initTheme()`, `initPrinting()`, `initTabs()`,
+`initDepo()` and `initDateCalculator()`. Shared rendering helpers sit below them: `swapResult()`
 (replaces the result and sets `data-status`), `hideResult()`, `revealResult()`,
 `buildTimeline()` (takes labels and day numbers, so both tools use it),
 `buildCalendar()`, `fillFields()` and `setFieldError()`. There is no animation code in
@@ -201,9 +202,16 @@ instructions → badges → responsive and accessibility. Section headers are in
 - **Tokens.** Everything themable is a custom property on `:root`: background and
   surfaces, `--primary` (the logo's teal), text colors, radii, and status colors
   (`--success`, `--info`, `--error`, `--warning`, each with `-bg` and `-border` variants).
-- **Themes.** Dark by default; a `prefers-color-scheme: light` block redefines the same
-  tokens, with darker status colors so text stays AA on white. Components never branch
-  on the theme.
+- **Themes.** Dark tokens on `:root`; `:root[data-theme="light"]` redefines them, with
+  darker status colors so text stays AA on white. Components never branch on the theme.
+  A small inline script in `<head>` sets `data-theme` before the first paint from the
+  saved choice or the device setting (`resolveTheme()` in `script.js` is the same rule,
+  tested in Node). `initTheme()` wires the header button, saves the choice under the
+  `theme` key, updates the `theme-color` meta and follows the device until a choice is
+  saved.
+- **Printing.** `@media print` hides everything but the active result; `initPrinting()`
+  switches to the light theme and opens the screenshot `<details>` on `beforeprint`, and
+  restores both on `afterprint`.
 - **Status theming.** `.result-box` defines `--accent`, `--accent-bg` and
   `--accent-border`. `[data-status="upcoming"]` and `[data-status="expired"]` remap them,
   and every status-colored element (icon, pill, callout, timeline window, border) reads
@@ -237,7 +245,8 @@ instructions → badges → responsive and accessibility. Section headers are in
 | Classic script, not modules | ES modules are blocked over `file://`. |
 | Copy in `<template>`, not JS | Clinic wording is edited in one place, and rendering stays safe. |
 | `Intl.DateTimeFormat('en-US')` | Fixed US output regardless of the browser's locale. |
-| No persistence or analytics | Avoids handling patient data entirely. |
+| No persistence or analytics | Avoids handling patient data entirely. The theme choice (`light`/`dark` under `theme`) is the one deliberate exception. |
+| Inline theme script in `<head>` | `script.js` is deferred, so applying the theme there would flash the wrong colors on load. The inline script is the only inline JS. |
 | Tests in plain Node | `tests/run.js` loads `script.js` in a `vm` context (the pure functions have no DOM access) and re-runs itself in several US time zones. No framework, so no dependencies. UI behavior is still checked by hand. |
 | Debounced live updates | Typing a year in a date input passes through values like `0002`; waiting 400 ms avoids flashing results for them. |
 | PNG icons rendered from `icon.svg` | One source for every icon size. To regenerate after editing the SVG, render it at 512 px with headless Chrome (it ignores smaller window sizes), then scale down with macOS `sips`: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --default-background-color=00000000 --force-device-scale-factor=1 --window-size=512,512 --screenshot="$PWD/icon-512.png" "file://$PWD/assets/icon.svg"`, then `sips -z 192 192 icon-512.png --out assets/logo.png` (and 32 for `favicon-32.png`). For `apple-touch-icon.png` (180), first remove the background `rect`'s `rx` so the image is opaque. |
