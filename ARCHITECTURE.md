@@ -70,8 +70,9 @@ happens in the browser, and nothing is stored.
 - **Result.** `#resultContainer` starts `hidden` and is filled from a template.
   `#resultAnnouncement` is a visually hidden `aria-live="polite"` region.
 - **Date Calculator.** `#panel-dates` holds `#offsetForm` (`#baseDate` with a Today
-  button, number inputs `#offsetFrom` and `#offsetTo`, `#offsetUnit`, one shared
-  `#offsetError`), `#dateResultContainer` and `#dateAnnouncement`. It has no protocol
+  button and `#baseDateHint`; a fieldset "How long after the start date?" with number
+  inputs `#offsetFrom` (Earliest) and `#offsetTo` (Latest), `#offsetUnit` and the
+  `#offsetSummary` sentence; one shared `#offsetError`), `#dateResultContainer` and `#dateAnnouncement`. It has no protocol
   text: guidance for other appointment types lives in the clinic's Notion pages.
 - **Templates.** All result markup, including the clinic instructions, lives in HTML:
 
@@ -117,6 +118,7 @@ over `file://`). It has two layers.
 | `getDateRange(value, today)` | Window from the base date: `{ start, end, status, isSingleDay, startDay, endDay, daysSinceBase, daysUntilStart, daysUntilEnd }`. |
 | `describeRangeStatus(range)` / `describeRangeCountdown(range)` / `describeOffsetSpan(range)` | Status pill and summary figures for the calculator. |
 | `describeWeekendNote(range)` | Weekend warning with the closest weekdays, or `''`. |
+| `describeOffsetQuery(rawForm)` | The sentence under the inputs (`Dates 1 to 2 weeks after …`), or `''` when the numbers don't fit. |
 | `formatOffset` / `formatOffsetShort` / `getTimelineDays` / `shouldShowCalendar` | Tile labels, timeline label and scale, calendar cutoff (42 days). |
 | `describeWindowDay(day)` | Screen reader label for a calendar day (`Thu, Nov 5, 2026, window opens`). |
 | `validateLastShot(value, today)` | Returns `{ date }` or `{ error }`. |

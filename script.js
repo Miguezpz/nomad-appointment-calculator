@@ -211,7 +211,7 @@ function validateOffset({ base, from, to, unit }) {
     const baseDate = parseInputValue(base);
     if (!baseDate) return { error: 'Please enter a valid date.', field: 'base' };
 
-    if (String(from).trim() === '') return { error: 'Enter how many days, weeks or months to add.', field: 'from' };
+    if (String(from).trim() === '') return { error: 'Enter how long after the start date (Earliest).', field: 'from' };
     const fromAmount = parseWholeNumber(from);
     if (fromAmount === null) return { error: 'Use a whole number from 0 to 365.', field: 'from' };
 
@@ -219,12 +219,30 @@ function validateOffset({ base, from, to, unit }) {
     if (String(to).trim() !== '') {
         toAmount = parseWholeNumber(to);
         if (toAmount === null) return { error: 'Use a whole number from 0 to 365.', field: 'to' };
-        if (toAmount < fromAmount) return { error: 'The second number can’t be smaller than the first.', field: 'to' };
+        if (toAmount < fromAmount) return { error: 'Latest can’t be less than Earliest.', field: 'to' };
     }
 
     if (!OFFSET_UNITS.includes(unit)) return { error: 'Choose days, weeks or months.', field: 'unit' };
 
     return { value: { base: baseDate, from: fromAmount, to: toAmount, unit } };
+}
+
+// Restates the form as a sentence while it's being filled; '' when the numbers don't fit
+function describeOffsetQuery({ base, from, to, unit }) {
+    const baseDate = parseInputValue(base);
+    const after = baseDate ? weekdayDate.format(baseDate) : 'the start date';
+    const fromAmount = parseWholeNumber(from);
+    if (String(from).trim() === '' || !OFFSET_UNITS.includes(unit)) {
+        return `For example, Earliest 1 and Latest 2 in weeks gives the dates 1 to 2 weeks after ${after}.`;
+    }
+    if (fromAmount === null) return '';
+
+    const toAmount = String(to).trim() === '' ? fromAmount : parseWholeNumber(to);
+    if (toAmount === null || toAmount < fromAmount) return '';
+
+    return toAmount === fromAmount
+        ? `The date ${formatOffset(fromAmount, unit)} after ${after}.`
+        : `Dates ${fromAmount} to ${formatOffset(toAmount, unit)} after ${after}.`;
 }
 
 function getDateRange({ base, from, to, unit }, today) {
@@ -568,11 +586,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const errorElement = document.getElementById('offsetError');
         const resultContainer = document.getElementById('dateResultContainer');
         const announcement = document.getElementById('dateAnnouncement');
+        const summary = document.getElementById('offsetSummary');
         let liveUpdates = false;
         let liveTimer = 0;
         let renderedKey = '';
 
         fields.base.value = toInputValue(startOfToday());
+        updateSummary();
 
         form.addEventListener('submit', (event) => {
             event.preventDefault();
@@ -583,6 +603,7 @@ document.addEventListener('DOMContentLoaded', () => {
         Object.values(fields).forEach((field) => {
             field.addEventListener('input', () => {
                 showError('');
+                updateSummary();
                 scheduleLiveUpdate(LIVE_UPDATE_DELAY_MS);
             });
         });
@@ -590,6 +611,7 @@ document.addEventListener('DOMContentLoaded', () => {
         todayButton.addEventListener('click', () => {
             fields.base.value = toInputValue(startOfToday());
             showError('');
+            updateSummary();
             scheduleLiveUpdate(0);
         });
 
@@ -609,14 +631,22 @@ document.addEventListener('DOMContentLoaded', () => {
             liveTimer = setTimeout(() => calculate(true), delay);
         }
 
-        // live: no focus moves, and an unfinished entry hides the result without an error
-        function calculate(live) {
-            const raw = {
+        function readForm() {
+            return {
                 base: fields.base.value,
                 from: readNumber(fields.from),
                 to: readNumber(fields.to),
                 unit: fields.unit.value,
             };
+        }
+
+        function updateSummary() {
+            summary.textContent = describeOffsetQuery(readForm());
+        }
+
+        // live: no focus moves, and an unfinished entry hides the result without an error
+        function calculate(live) {
+            const raw = readForm();
             if (live && (!raw.base || !raw.from.trim())) {
                 hide();
                 return;
@@ -716,6 +746,7 @@ document.addEventListener('DOMContentLoaded', () => {
             fields.to.value = '';
             fields.unit.value = 'weeks';
             showError('');
+            updateSummary();
             hide();
             fields.from.focus();
         }

@@ -198,12 +198,21 @@ Decorative only; every state is reachable without it (see REQ-7.4).
 
 ### REQ-12 — Date Calculator
 
-- **REQ-12.1** Inputs, in this order:
-  - **Starting from** (date, defaults to today, past or future allowed), with a
-    **Today** button that resets it to today.
-  - **Add** X and optional **Up to** Y (the limit): number fields that can be typed or
-    stepped with the arrows, whole numbers 0–365.
-  - **Unit**: `days`, `weeks` (default) or `months`, for both numbers.
+- **REQ-12.1** Inputs, in this order, each with a label that says what it means:
+  - **Start date** (defaults to today, past or future allowed), with a **Today** button
+    and the help text `The date to count from: a past date, today or a future date.`
+  - A group titled **How long after the start date?** with:
+    - **Earliest** X (placeholder `e.g. 1`) and **Latest (optional)** Y (placeholder
+      `e.g. 2`): number fields that can be typed or stepped with the arrows, whole
+      numbers 0–365.
+    - **Unit**: `days`, `weeks` (default) or `months`, for both numbers.
+- **REQ-12.10** Under the inputs, a sentence restates the query as it is typed:
+  - nothing valid yet: `For example, Earliest 1 and Latest 2 in weeks gives the dates 1
+    to 2 weeks after Mon, Nov 30, 2026.`
+  - a range: `Dates 1 to 2 weeks after Mon, Nov 30, 2026.`
+  - a single date: `The date 6 weeks after Mon, Nov 30, 2026.`
+  - an invalid combination: no sentence (the error explains it).
+  It uses the start date when valid, otherwise `the start date`.
 - **REQ-12.2** Start = base + X units; end = base + Y units (or start, when Y is empty
   or equal to X). Days and weeks add calendar days (`addDays`). Months keep the day of
   the month, or use the month's last day when it doesn't exist (Jan 31 + 1 month =
@@ -213,11 +222,11 @@ Decorative only; every state is reachable without it (see REQ-7.4).
 
 | Input | Message |
 | --- | --- |
-| Starting from empty | `Please select the start date.` |
-| Starting from not a real date | `Please enter a valid date.` |
-| From empty | `Enter how many days, weeks or months to add.` |
-| Add or Up to not a whole number 0–365 (including text the browser can't read as a number) | `Use a whole number from 0 to 365.` |
-| Up to smaller than Add | `The second number can’t be smaller than the first.` |
+| Start date empty | `Please select the start date.` |
+| Start date not a real date | `Please enter a valid date.` |
+| Earliest empty | `Enter how long after the start date (Earliest).` |
+| Earliest or Latest not a whole number 0–365 (including text the browser can't read as a number) | `Use a whole number from 0 to 365.` |
+| Latest smaller than Earliest | `Latest can’t be less than Earliest.` |
 
 - **REQ-12.4** Result heading: **Appointment Window** (range) or **Appointment Date**
   (single date). Status against today, colored like REQ-2.3:
@@ -281,8 +290,9 @@ Date Calculator, today = **Nov 30, 2026** unless stated:
 | AC-20 | Starting from Nov 23, 2026, 12 to 13 days | Dec 5 – Dec 6 (Sat–Sun): note that the window has no weekdays, offering Fri, Dec 4, 2026 or Mon, Dec 7, 2026. |
 | AC-21 | Starting from Nov 30, 2026, 5 to 11 days | Dec 5 (Sat) – Dec 11 (Fri): note suggests Mon, Dec 7, 2026 as the earliest weekday. |
 | AC-22 | Starting from Oct 20, 2026, 4 to 6 weeks | Nov 17 – Dec 1, 2026, `Open now · 1 day left`; calendar with Nov 30 ringed. |
-| AC-23 | Add 3, Up to 2 | `The second number can’t be smaller than the first.` on the second field. |
-| AC-24 | Add `1.5` or `-1` | `Use a whole number from 0 to 365.` |
+| AC-23 | Earliest 3, Latest 2 | `Latest can’t be less than Earliest.` on the Latest field; no summary sentence. |
+| AC-24 | Earliest `1.5` or `-1` | `Use a whole number from 0 to 365.` |
+| AC-26 | Start date Nov 30, 2026: empty numbers; then Earliest 1, Latest 2 weeks; then Earliest 6, months | `For example, Earliest 1 and Latest 2 in weeks gives the dates 1 to 2 weeks after Mon, Nov 30, 2026.` → `Dates 1 to 2 weeks after Mon, Nov 30, 2026.` → `The date 6 months after Mon, Nov 30, 2026.` |
 | AC-25 | Open `index.html#date-calculator` | Date Calculator tab active. ← / → switch tabs. |
 
 ## 5. Change process

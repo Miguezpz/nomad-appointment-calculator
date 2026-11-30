@@ -260,14 +260,25 @@ test('AC-23 and AC-24 offset validation', () => {
     const check = (input) => plain(app.validateOffset({ base: '2026-11-30', from: '1', to: '', unit: 'weeks', ...input }));
     assert.deepStrictEqual(check({ base: '' }), { error: 'Please select the start date.', field: 'base' });
     assert.deepStrictEqual(check({ base: '2026-02-30' }), { error: 'Please enter a valid date.', field: 'base' });
-    assert.deepStrictEqual(check({ from: ' ' }), { error: 'Enter how many days, weeks or months to add.', field: 'from' });
+    assert.deepStrictEqual(check({ from: ' ' }), { error: 'Enter how long after the start date (Earliest).', field: 'from' });
     assert.deepStrictEqual(check({ from: '1.5' }), { error: 'Use a whole number from 0 to 365.', field: 'from' });
     assert.deepStrictEqual(check({ from: '-1' }), { error: 'Use a whole number from 0 to 365.', field: 'from' });
     assert.deepStrictEqual(check({ from: '366' }), { error: 'Use a whole number from 0 to 365.', field: 'from' });
-    assert.deepStrictEqual(check({ from: '3', to: '2' }), { error: 'The second number can’t be smaller than the first.', field: 'to' });
+    assert.deepStrictEqual(check({ from: '3', to: '2' }), { error: 'Latest can’t be less than Earliest.', field: 'to' });
     assert.deepStrictEqual(check({ to: 'invalid' }), { error: 'Use a whole number from 0 to 365.', field: 'to' });
     assert.deepStrictEqual(check({ unit: 'years' }), { error: 'Choose days, weeks or months.', field: 'unit' });
     assert.strictEqual(check({ from: ' 2 ', to: '2' }).value.to, 2);
+});
+
+test('AC-26 query sentence', () => {
+    const say = (input) => app.describeOffsetQuery({ base: '2026-11-30', from: '', to: '', unit: 'weeks', ...input });
+    assert.strictEqual(say({}), 'For example, Earliest 1 and Latest 2 in weeks gives the dates 1 to 2 weeks after Mon, Nov 30, 2026.');
+    assert.strictEqual(say({ from: '1', to: '2' }), 'Dates 1 to 2 weeks after Mon, Nov 30, 2026.');
+    assert.strictEqual(say({ from: '6', unit: 'months' }), 'The date 6 months after Mon, Nov 30, 2026.');
+    assert.strictEqual(say({ from: '1', to: '1', unit: 'days' }), 'The date 1 day after Mon, Nov 30, 2026.');
+    assert.strictEqual(say({ from: '3', to: '2' }), '');
+    assert.strictEqual(say({ from: 'invalid' }), '');
+    assert.strictEqual(say({ base: '', from: '0', to: '1' }), 'Dates 0 to 1 week after the start date.');
 });
 
 let failures = 0;
