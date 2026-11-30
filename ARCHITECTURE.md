@@ -144,8 +144,10 @@ Init functions, each with its own state: `initTheme()`, `initPrinting()`, `initT
 `initDepo()` and `initDateCalculator()`. Shared rendering helpers sit below them: `swapResult()`
 (replaces the result and sets `data-status`), `hideResult()`, `revealResult()`,
 `buildTimeline()` (takes labels and day numbers, so both tools use it),
-`buildCalendar()`, `fillFields()` and `setFieldError()`. There is no animation code in
-JS; the only motion is a CSS fade on `.result-content`.
+`buildCalendar()`, `fillFields()` and `setFieldError()`. The only animation code in JS
+is the theme switch: `initTheme()` wraps `applyTheme()` in `document.startViewTransition()`
+and grows a circle from the button, skipped under reduced motion or when the API is
+missing. Everything else is CSS.
 
 Depo Shot:
 
@@ -196,9 +198,15 @@ These rules prevent the off-by-one bugs this app had before:
 Sections, in order: tokens and reset → card → form controls → result → timeline →
 instructions → badges → responsive and accessibility. Section headers are in Spanish.
 
-- **Style.** Flat work-tool look (REQ-10): solid `--bg`, `--surface` and `--surface-2`,
-  1 px `--border`, one accent (`--primary`), sentence-case labels. No blur, glows,
-  gradients or hatch patterns; motion is a 150 ms fade on new results only.
+- **Style.** Flat work-tool look (REQ-10): solid `--surface` and `--surface-2`, 1 px
+  `--border`, one accent (`--primary`), sentence-case labels. The page behind the card
+  is `--bg` (teal-tinted neutral) with a dot grid in `--bg-dot` every `--bg-dot-gap`,
+  the only pattern. The grid lives on a fixed `body::before` that drifts one gap every
+  4 s (`transform` only, so it stays on the GPU). No blur, glows, visible gradients or
+  hatch patterns. Other motion (REQ-10.3): `.result-content` rises and fades in; the
+  `--accent*` status colors are registered with `@property` so `.result-box` can
+  cross-fade them; buttons scale on `:active`, tool cards lift on hover and focus
+  rings ease in (`focus-in` keyframes).
 - **Tokens.** Everything themable is a custom property on `:root`: background and
   surfaces, `--primary` (the logo's teal), text colors, radii, and status colors
   (`--success`, `--info`, `--error`, `--warning`, each with `-bg` and `-border` variants).

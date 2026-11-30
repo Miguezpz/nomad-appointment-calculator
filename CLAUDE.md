@@ -77,9 +77,12 @@ for each new acceptance criterion), then check the UI by hand against SPEC-DRIVE
 - Keep accessibility intact: `aria-invalid`, `aria-describedby`, the
   `#resultAnnouncement` live region, `:focus-visible` styles, reduced-motion support.
 - **Keep the design plain (REQ-10).** Flat surfaces, 1 px borders, one accent color,
-  sentence-case labels. Don't add glass blur, background glows, gradients, glowing
-  shadows, icon tiles, count-ups, staggered or pulsing animations. The only motion is
-  the short fade on new results; the reduced-motion block must turn off anything new.
+  sentence-case labels. The faint dot grid on the page background (`--bg-dot`) is the
+  only pattern; don't add others. Don't add glass blur, background glows, gradients,
+  glowing shadows, icon tiles, count-ups, staggered or pulsing animations. Motion is
+  limited to what REQ-10.3 lists (background drift, result rise, status cross-fade,
+  theme reveal, press/hover/focus feedback); the reduced-motion block (and the
+  `reducedMotion` check in JS) must turn off anything new.
 
 ## Conventions
 

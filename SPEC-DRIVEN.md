@@ -4,7 +4,7 @@ This is the source of truth for what the app does. Behavior changes start here:
 update the spec, then the code, then verify against the acceptance criteria below.
 
 - **Status:** Implemented
-- **Last updated:** 2026-11-30 (restructure: app name, tool cards, two-column layout)
+- **Last updated:** 2026-11-30 (motion: background drift, theme reveal, result rise, press feedback)
 - **Related:** [ARCHITECTURE.md](ARCHITECTURE.md) (how it's built), [README.md](README.md) (how to use it)
 
 ## 1. Purpose
@@ -190,16 +190,28 @@ Heading **Time Window Expired**. Shows the missed deadline (window end), the cal
 
 The page is a work tool, so it looks plain and stays out of the way.
 
-- **REQ-10.1** Flat surfaces: solid background and cards with 1 px borders. No glass
-  blur, background glows, gradients, glowing shadows or hatch patterns. One accent
-  color (the logo's teal) for actions and the active tool; status colors only for
-  status (REQ-2.3).
+- **REQ-10.1** Flat surfaces: solid cards with 1 px borders. The page background
+  around the card is a neutral with a faint teal tint and a static 1 px dot grid, the
+  only pattern allowed. No glass blur, background glows, visible gradients, glowing
+  shadows or hatch patterns. One accent color (the logo's teal) for actions and the
+  active tool; status colors only for status (REQ-2.3).
 - **REQ-10.2** Labels and headings in sentence case (no all-caps letter-spaced labels).
   Figures use tabular numbers.
-- **REQ-10.3** Motion is limited to a 150 ms fade when a result appears or changes, and
-  short color transitions on hover and focus. No count-ups, staggered entrances,
-  sliding markers, pulsing, shaking or view-transition morphs. With reduced motion
-  (REQ-7.4) the fade is off too.
+- **REQ-10.3** Motion is short and, apart from the background, only answers something
+  the user did. Allowed:
+  - The background dot grid drifting slowly down and to the right (one grid step every
+    4 s, continuous loop, behind the card only).
+  - A new or changed result fades in while rising 8 px (200 ms). When the status
+    changes, the status colors cross-fade (200 ms) instead of switching at once.
+  - Switching the theme with the button: the new theme opens as a circle growing from
+    the button (350 ms), and the new sun/moon icon turns in.
+  - Press and hover feedback: buttons shrink slightly while pressed, tool cards that
+    aren't selected rise 1 px on hover, and focus rings ease in. Short color
+    transitions on hover and focus.
+
+  No count-ups, staggered entrances, sliding markers, pulsing, shaking or page-content
+  morphs. With reduced motion (REQ-7.4) all of it is off: the dots stay still, results
+  and themes switch at once.
 
 ### REQ-11 — Navigation
 
@@ -367,6 +379,9 @@ General tool, today = **Nov 30, 2026** unless stated:
 | AC-30 | Depo result, `upcoming` or `open` | Both screenshots are collapsed under `Show example`; opening one shows it. |
 | AC-31 | Device in dark theme, first visit; press the theme button; reload | Dark → light; after reload still light. With the saved choice cleared, the page follows the device again. |
 | AC-32 | Print a result in the dark theme | Only the result, in light colors, screenshots expanded. |
+| AC-33 | Any width, both themes | Page background has a faint teal tint and a dot grid that drifts slowly down-right with no visible jump when it loops; the card and everything in it stay solid and still. With reduced motion the dots don't move. Printed pages have a plain white background. |
+| AC-34 | Press the theme button (reduced motion off) | The new theme grows as a circle from the button and the icon turns in. With reduced motion, or a browser without view transitions, the theme switches at once. Printing never animates. |
+| AC-35 | Depo: Aug 20, 2026, then change the date to Jul 25, 2026 | The result rises into place; the blue `upcoming` colors cross-fade to the green `open` colors. |
 
 ## 5. Change process
 

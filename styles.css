@@ -2,12 +2,16 @@
    Variables Globales & Reset
    Estilo plano de herramienta de trabajo: superficies sólidas, bordes de 1 px,
    un solo color de acento. Sin vidrio, brillos, degradados ni animaciones
-   decorativas (REQ-10).
+   decorativas (REQ-10). Única excepción: la cuadrícula de puntos del fondo, que
+   deriva despacio (REQ-10.3).
    ========================================================================== */
 :root {
   color-scheme: dark;
 
-  --bg: #0e1013;
+  /* Fondo con tinte teal y cuadrícula de puntos (REQ-10.1) */
+  --bg: #0b1312;
+  --bg-dot: rgba(45, 212, 191, 0.09);
+  --bg-dot-gap: 20px;
   --surface: #16191d;
   --surface-2: #1c2025;
   --border: #2a2f36;
@@ -67,7 +71,8 @@
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --bg: #f4f5f7;
+  --bg: #eef3f2;
+  --bg-dot: rgba(15, 118, 110, 0.12);
   --surface: #ffffff;
   --surface-2: #f7f8fa;
   --border: #e1e4e8;
@@ -123,8 +128,30 @@ body {
   padding: var(--space-5);
   font-family: var(--font-sans);
   color: var(--text-main);
-  background: var(--bg);
+  background-color: var(--bg);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Cuadrícula de puntos del fondo. Capa fija un paso más grande que la ventana:
+   se mueve exactamente un paso y vuelve, así el bucle no salta. Solo transform,
+   para no repintar en cada frame. Reduced-motion la deja quieta. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: calc(var(--bg-dot-gap) * -1) 0 0 calc(var(--bg-dot-gap) * -1);
+  z-index: -1;
+  pointer-events: none;
+  /* Borde duro: dibuja puntos de 1 px, no un degradado */
+  background-image: radial-gradient(var(--bg-dot) 1px, transparent 1.5px);
+  background-size: var(--bg-dot-gap) var(--bg-dot-gap);
+  animation: bg-drift 4s linear infinite;
+  will-change: transform;
+}
+
+@keyframes bg-drift {
+  to {
+    transform: translate(var(--bg-dot-gap), var(--bg-dot-gap));
+  }
 }
 
 .icon {
@@ -192,7 +219,7 @@ kbd {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: color 0.12s ease, border-color 0.12s ease;
+  transition: color 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
 }
 
 .theme-toggle:hover {
@@ -270,7 +297,8 @@ kbd {
   border: 1px solid transparent;
   border-radius: 7px;
   cursor: pointer;
-  transition: color 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+  transition: color 0.12s ease, background-color 0.12s ease, border-color 0.12s ease,
+    transform 0.12s ease;
 }
 
 .tool-card:hover {
@@ -534,7 +562,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   border: 1px solid var(--primary);
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: background-color 0.12s ease, border-color 0.12s ease;
+  transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
 }
 
 .btn:hover {
@@ -574,6 +602,28 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   scroll-margin-top: var(--space-4);
+  /* Los hijos se reemplazan en cada cálculo, pero heredan estos valores animados:
+     así el cambio de estado funde los colores en vez de saltar (REQ-10.3) */
+  transition: --accent 0.2s ease, --accent-bg 0.2s ease, --accent-border 0.2s ease;
+}
+
+/* Registradas para poder animarlas; sin esto un custom property cambia de golpe */
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --accent-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --accent-border {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
 }
 
 /* Estilos de Estado */
@@ -593,11 +643,14 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  animation: fadeIn 0.15s ease-out both;
+  animation: result-in 0.2s ease-out both;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
+@keyframes result-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 .result-header {
@@ -1122,6 +1175,61 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 }
 
 /* ==========================================================================
+   Microinteracciones (REQ-10.3)
+   Solo responden a lo que hace el usuario; reduced-motion las apaga todas.
+   ========================================================================== */
+.btn:active {
+  transform: scale(0.98);
+}
+
+.theme-toggle:active {
+  transform: scale(0.92);
+}
+
+@media (hover: hover) {
+  .tool-card:not([aria-selected="true"]):hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* El anillo de foco aparece suave desde el borde del control */
+.btn:focus-visible,
+.theme-toggle:focus-visible,
+.tool-card:focus-visible,
+.appt-example summary:focus-visible,
+.appt-img-wrapper:focus-visible {
+  animation: focus-in 0.15s ease-out;
+}
+
+@keyframes focus-in {
+  from {
+    outline-color: transparent;
+    outline-offset: 0;
+  }
+}
+
+/* Icono de tema: gira al entrar. data-switched lo pone el clic, para que no gire
+   al cargar la página; al pasar de display:none la animación se reinicia sola */
+.theme-toggle[data-switched] .icon {
+  animation: icon-in 0.3s ease-out;
+}
+
+@keyframes icon-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+}
+
+/* Cambio de tema: script.js usa startViewTransition y anima un círculo sobre la
+   captura nueva; aquí se quita el fundido por defecto */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* ==========================================================================
    Responsive & Accesibilidad
    ========================================================================== */
 @media (max-width: 480px) {
@@ -1174,6 +1282,10 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
     display: block;
     padding: 0;
     background: #ffffff;
+  }
+
+  body::before {
+    display: none;
   }
 
   .app-card {
