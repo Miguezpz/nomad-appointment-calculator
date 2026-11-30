@@ -198,13 +198,16 @@ These rules prevent the off-by-one bugs this app had before:
 Sections, in order: tokens and reset → card → form controls → result → timeline →
 instructions → badges → responsive and accessibility. Section headers are in Spanish.
 
-- **Style.** Flat work-tool look (REQ-10) in the "Sunset" palette: solid `--surface`
-  and `--surface-2`, 1 px `--border`, orange `--primary` for actions and the active tool
-  (`--primary-bg` / `--primary-border` for its soft fill), indigo `--secondary` for
-  module headings and step numbers, `--secondary-bg` / `--secondary-border` behind the
-  result modules, and `--header-bg` / `--header-text` / `--header-muted` for the solid
-  card header. The header bleeds to the card edges with negative margins equal to
-  `--card-pad`. The page behind the card is `--bg` (warm sand) with a dot grid in `--bg-dot` every `--bg-dot-gap`,
+- **Style.** Flat work-tool look (REQ-10) in the "Raspberry" palette: solid `--surface`
+  and `--surface-2`, 1 px `--border`, raspberry `--primary` for actions and the active
+  tool (`--primary-bg` / `--primary-border` for its soft fill), teal `--secondary` for
+  module headings, date labels and step numbers, `--secondary-bg` /
+  `--secondary-border` behind the instruction steps, and `--header-bg` /
+  `--header-text` / `--header-muted` for the solid card header. Modules that show
+  status colors (summary, date tiles, calendar) stay on `--surface-2` so green and
+  blue never sit on teal. The header bleeds to the card edges with negative margins
+  equal to `--card-pad-x` / `--card-pad-y`. The page behind the card is `--bg` (soft
+  pink) with a dot grid in `--bg-dot` every `--bg-dot-gap`,
   the only pattern. The grid lives on a fixed `body::before` that drifts one gap every
   4 s (`transform` only, so it stays on the GPU). No blur, glows, visible gradients or
   hatch patterns. Other motion (REQ-10.3): `.result-content` rises and fades in; the
@@ -212,10 +215,9 @@ instructions → badges → responsive and accessibility. Section headers are in
   cross-fade them; buttons scale on `:active`, tool cards lift on hover and focus
   rings ease in (`focus-in` keyframes).
 - **Tokens.** Everything themable is a custom property on `:root`: background and
-  surfaces, `--primary` (the logo's orange), `--secondary` (indigo), the header colors,
-  text colors, radii, and status colors (`--success` green, `--info` sky, `--error`
-  crimson, `--warning` amber, each with `-bg` and `-border` variants). Status hues are
-  kept away from orange and indigo so a status never reads as decoration.
+  surfaces, `--primary` (the logo's raspberry), `--secondary` (teal), the header
+  colors, text colors, radii, and status colors (`--success` green, `--info` blue,
+  `--error` red, `--warning` amber, each with `-bg` and `-border` variants).
 - **Themes.** Dark tokens on `:root`; `:root[data-theme="light"]` redefines them, with
   darker status colors so text stays AA on white. Components never branch on the theme.
   A small inline script in `<head>` sets `data-theme` before the first paint from the

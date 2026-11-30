@@ -76,8 +76,9 @@ for each new acceptance criterion), then check the UI by hand against SPEC-DRIVE
   `--accent*` on `.result-box[data-status]`, not per-element overrides.
 - Keep accessibility intact: `aria-invalid`, `aria-describedby`, the
   `#resultAnnouncement` live region, `:focus-visible` styles, reduced-motion support.
-- **Keep the design plain (REQ-10).** Flat surfaces, 1 px borders, the "Sunset" palette
-  (orange `--primary`, indigo `--secondary`, warm neutrals; no new hues), sentence-case
+- **Keep the design plain (REQ-10).** Flat surfaces, 1 px borders, the "Raspberry" palette
+  (raspberry `--primary`, teal `--secondary`, rose neutrals; no new hues; keep status
+  colors off the teal fill), sentence-case
   labels. The faint dot grid on the page background (`--bg-dot`) is the
   only pattern; don't add others. Don't add glass blur, background glows, gradients,
   glowing shadows, icon tiles, count-ups, staggered or pulsing animations. Motion is
