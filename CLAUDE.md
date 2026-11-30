@@ -64,7 +64,9 @@ for each new acceptance criterion), then check the UI by hand against SPEC-DRIVE
 - **Must open from `file://`.** No ES modules, no `fetch` of local files, no CDN or
   external fonts/scripts, no build step.
 - **No patient data handling.** No storage (`localStorage`, cookies), analytics or
-  network requests.
+  network requests. The one exception is the theme choice: `localStorage` key `theme`
+  with `light` or `dark` (REQ-15). Never store anything else, and never anything the
+  user typed.
 - **Render through templates.** Put markup in `<template>` and fill it with
   `[data-field]` + `textContent`. Don't build HTML strings or use `innerHTML`.
 - **Pure logic stays testable.** Date math and copy that depends on it go in top-level

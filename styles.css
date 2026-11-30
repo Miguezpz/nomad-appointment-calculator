@@ -61,43 +61,43 @@
   --warning-border: rgba(250, 204, 21, 0.28);
 }
 
-/* Tema claro: mismos tokens, tonos más oscuros para contraste AA sobre blanco */
-@media (prefers-color-scheme: light) {
-  :root {
-    color-scheme: light;
+/* Tema claro: lo elige data-theme en <html> (REQ-15); el script del <head> lo pone
+   antes de pintar, siguiendo al sistema hasta que el usuario pulsa el botón.
+   Mismos tokens, tonos más oscuros para contraste AA sobre blanco. */
+:root[data-theme="light"] {
+  color-scheme: light;
 
-    --bg: #f4f5f7;
-    --surface: #ffffff;
-    --surface-2: #f7f8fa;
-    --border: #e1e4e8;
-    --border-strong: #c6cbd2;
-    --tick: rgba(15, 23, 42, 0.12);
-    --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #f7f8fa;
+  --border: #e1e4e8;
+  --border-strong: #c6cbd2;
+  --tick: rgba(15, 23, 42, 0.12);
+  --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
 
-    --primary: #0f766e;
-    --primary-hover: #115e59;
-    --primary-ink: #ffffff;
-    --focus-ring: rgba(15, 118, 110, 0.25);
+  --primary: #0f766e;
+  --primary-hover: #115e59;
+  --primary-ink: #ffffff;
+  --focus-ring: rgba(15, 118, 110, 0.25);
 
-    --text-main: #15191e;
-    --text-muted: #5b6470;
+  --text-main: #15191e;
+  --text-muted: #5b6470;
 
-    --success: #15803d;
-    --success-bg: #effaf3;
-    --success-border: #b9e2c6;
+  --success: #15803d;
+  --success-bg: #effaf3;
+  --success-border: #b9e2c6;
 
-    --info: #1d4ed8;
-    --info-bg: #eff4ff;
-    --info-border: #c3d4fd;
+  --info: #1d4ed8;
+  --info-bg: #eff4ff;
+  --info-border: #c3d4fd;
 
-    --error: #b91c1c;
-    --error-bg: #fef2f2;
-    --error-border: #f3c4c4;
+  --error: #b91c1c;
+  --error-bg: #fef2f2;
+  --error-border: #f3c4c4;
 
-    --warning: #a16207;
-    --warning-bg: #fefbea;
-    --warning-border: #eedfa4;
-  }
+  --warning: #a16207;
+  --warning-bg: #fefbea;
+  --warning-border: #eedfa4;
 }
 
 *, *::before, *::after {
@@ -178,6 +178,42 @@ kbd {
   display: flex;
   align-items: center;
   gap: var(--space-3);
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: color 0.12s ease, border-color 0.12s ease;
+}
+
+.theme-toggle:hover {
+  color: var(--text-main);
+  border-color: var(--border-strong);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.theme-toggle .icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Muestra el tema al que se cambia: sol en oscuro, luna en claro */
+:root[data-theme="light"] .theme-toggle .icon-sun,
+:root:not([data-theme="light"]) .theme-toggle .icon-moon {
+  display: none;
 }
 
 .logo {
@@ -1016,6 +1052,29 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   font-weight: 500;
 }
 
+/* Capturas plegadas (REQ-3.1) */
+.appt-example {
+  margin-top: var(--space-2);
+}
+
+.appt-example summary {
+  width: fit-content;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.appt-example summary:hover {
+  text-decoration: underline;
+}
+
+.appt-example summary:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
 .appt-img-wrapper {
   display: block;
   width: fit-content;
@@ -1105,6 +1164,58 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   .calendar-weekdays,
   .calendar-grid {
     gap: 0.1875rem;
+  }
+}
+
+/* Impresión (REQ-16): solo el resultado activo; script.js pasa a tema claro y abre
+   las capturas antes de imprimir */
+@media print {
+  body {
+    display: block;
+    padding: 0;
+    background: #ffffff;
+  }
+
+  .app-card {
+    display: block;
+    max-width: none;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+  }
+
+  .app-header {
+    margin-bottom: var(--space-4);
+  }
+
+  .theme-toggle,
+  .tool-switcher,
+  .panel-form,
+  .result-empty,
+  .app-footer,
+  .appt-example summary {
+    display: none !important;
+  }
+
+  .tab-panel {
+    display: block;
+  }
+
+  .result-box {
+    padding: 0;
+    border: none;
+  }
+
+  .result-content {
+    animation: none;
+  }
+
+  .summary,
+  .date-tile,
+  .window-calendar,
+  .timeline,
+  .instructions-list li {
+    break-inside: avoid;
   }
 }
 

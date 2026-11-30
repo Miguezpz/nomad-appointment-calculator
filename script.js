@@ -14,6 +14,10 @@ const MAX_OFFSET = 365;
 const OFFSET_UNITS = ['days', 'weeks', 'months'];
 const CALENDAR_MAX_DAYS = 42; // Longer windows make the calendar too tall to scan
 
+// Theme (REQ-15): 'theme' is the only key this app ever stores, and only 'light' or 'dark'
+const THEME_STORAGE_KEY = 'theme';
+const THEME_COLORS = { light: '#f4f5f7', dark: '#0e1013' }; // Same as --bg in styles.css
+
 // US date formats (Example: Mar 19, 2026)
 const longDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
@@ -341,6 +345,12 @@ function describeWeekendNote(range) {
     return `The window starts or ends on a weekend. ${notes.join(' ')}`;
 }
 
+// A saved choice wins; otherwise follow the device. The <head> script mirrors this rule.
+function resolveTheme(saved, deviceIsLight) {
+    if (saved === 'light' || saved === 'dark') return saved;
+    return deviceIsLight ? 'light' : 'dark';
+}
+
 function validateLastShot(value, today) {
     if (!value) return { error: 'Please select the date of the last injection.' };
 
@@ -365,9 +375,76 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+    initTheme();
+    initPrinting();
     initTabs();
     initDepo();
     initDateCalculator();
+
+    /* ----- Theme (REQ-15) ----- */
+    function initTheme() {
+        const button = document.getElementById('themeToggle');
+        const deviceLight = window.matchMedia('(prefers-color-scheme: light)');
+
+        applyTheme(resolveTheme(readSavedTheme(), deviceLight.matches));
+
+        button.addEventListener('click', () => {
+            const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+            applyTheme(next);
+            saveTheme(next);
+        });
+
+        // Until the user picks a theme, keep following the device
+        deviceLight.addEventListener('change', () => {
+            if (!readSavedTheme()) applyTheme(resolveTheme(null, deviceLight.matches));
+        });
+
+        function applyTheme(theme) {
+            document.documentElement.dataset.theme = theme;
+            document.querySelector('meta[name="theme-color"]').content = THEME_COLORS[theme];
+            button.setAttribute('aria-label', theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
+        }
+    }
+
+    // Storage can be off (private mode, some file:// setups); the button still works for this page
+    function readSavedTheme() {
+        try {
+            return localStorage.getItem(THEME_STORAGE_KEY);
+        } catch {
+            return null;
+        }
+    }
+
+    function saveTheme(theme) {
+        try {
+            localStorage.setItem(THEME_STORAGE_KEY, theme);
+        } catch {
+            // Not saved; the choice lasts until the page is closed
+        }
+    }
+
+    /* ----- Printing (REQ-16) ----- */
+    // Prints in light colors with screenshots open, then puts the page back as it was
+    function initPrinting() {
+        let restore = null;
+
+        window.addEventListener('beforeprint', () => {
+            const root = document.documentElement;
+            const theme = root.dataset.theme;
+            const closed = [...document.querySelectorAll('.appt-example:not([open])')];
+            root.dataset.theme = 'light';
+            closed.forEach((details) => { details.open = true; });
+            restore = () => {
+                root.dataset.theme = theme;
+                closed.forEach((details) => { details.open = false; });
+            };
+        });
+
+        window.addEventListener('afterprint', () => {
+            if (restore) restore();
+            restore = null;
+        });
+    }
 
     /* ----- Tabs (REQ-11) ----- */
     function initTabs() {
@@ -531,6 +608,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const content = template.content.cloneNode(true);
             const countdown = describeCountdown(injectionWindow);
             const sinceShot = describeSinceShot(injectionWindow);
+            const weekendNote = describeWeekendNote(injectionWindow);
 
             fillFields(content, {
                 start: longDate.format(injectionWindow.start),
@@ -545,7 +623,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 sinceShotValue: sinceShot.value,
                 sinceShotUnit: sinceShot.unit,
                 sinceShotCaption: sinceShot.caption,
+                weekendNote,
             });
+
+            const tiles = content.querySelectorAll('.date-tile');
+            if (tiles.length === 2) {
+                tiles[0].toggleAttribute('data-weekend', isWeekend(injectionWindow.start));
+                tiles[1].toggleAttribute('data-weekend', isWeekend(injectionWindow.end));
+            }
+            const weekendSlot = content.querySelector('[data-slot="weekend"]');
+            if (weekendSlot) weekendSlot.hidden = !weekendNote;
             content.querySelector('[data-slot="timeline"]').replaceWith(buildTimeline({
                 startLabel: `Last shot · ${shortDate.format(lastShotDate)}`,
                 windowLabel: '11–13 wks',

@@ -29,7 +29,8 @@ Notion pages, not in this app.
 
 ### Non-goals
 
-- Storing patient data. Nothing is saved, sent or logged; the app is fully client-side.
+- Storing patient data. Nothing the user enters is saved, sent or logged; the app is
+  fully client-side. The only thing kept in the browser is the theme choice (REQ-15).
 - Clinical decision-making beyond the 11–13 week rule. The app is a scheduling aid.
 - Protocols other than Depo (postpartum, etc.). The General tool only does the date
   math; the guidance stays in the clinic's Notion pages.
@@ -89,6 +90,9 @@ Today is compared with the window to pick exactly one status:
   when it is 7 days or more (`since the last shot · 14 weeks, 1 day`).
 - **REQ-2.5** When the window is upcoming, the start date tile is highlighted; when it is
   open, the end date tile is highlighted.
+- **REQ-2.6** Weekends work as in the General tool (REQ-12.6, REQ-12.7): a date tile on a
+  weekend shows its weekday in the warning color, and for `upcoming` and `open` a note
+  under the tiles gives the closest weekday inside the window.
 
 ### REQ-3 — Instructions for `upcoming` and `open`
 
@@ -99,6 +103,10 @@ Heading **Next Injection Window**. Shows the start and end dates, then:
 3. **Schedule with Dalila:** `30M-FP (Family Planning Education)`, with the warning
    **"Karen DOES NOT perform Depo follow-ups"** and the visit-type screenshot.
 4. **Internal Note:** Dalila will convert this appointment into a 15M-FP.
+
+- **REQ-3.1** Each screenshot sits in a collapsed **Show example** section, so the four
+  steps fit on one screen. Opening it shows the screenshot, which still links to the
+  full-size image. The protocol wording above doesn't change.
 
 ### REQ-4 — Instructions for `expired`
 
@@ -234,6 +242,27 @@ The page is a work tool, so it looks plain and stays out of the way.
 - **REQ-14.6** The protocol wording in REQ-3 and REQ-4 (including the result headings)
   is unchanged by this structure.
 
+### REQ-15 — Theme
+
+- **REQ-15.1** A button at the right of the header switches between the light and dark
+  theme. It shows a sun in the dark theme and a moon in the light theme, and its
+  accessible name says what it does (`Switch to light theme` / `Switch to dark theme`).
+- **REQ-15.2** On a first visit the page follows the device theme, and keeps following it
+  while the user hasn't pressed the button.
+- **REQ-15.3** Pressing the button saves the choice in `localStorage` under the key
+  `theme` (`light` or `dark`); that choice wins on later visits. This is the only value
+  the app ever stores, and it never contains patient data. If storage is unavailable the
+  button still works for the open page.
+- **REQ-15.4** The saved theme is applied before the first paint, so the page never
+  flashes the wrong theme. The browser's own controls (date picker, scrollbars) and the
+  `theme-color` follow the active theme.
+
+### REQ-16 — Printing
+
+- **REQ-16.1** Printing shows only the active tool's result, in the light theme, without
+  the header switcher, form, empty state, footer or theme button. Screenshots print
+  expanded. Steps, tiles and the summary aren't split across pages.
+
 ### REQ-12 — General tool
 
 - **REQ-12.1** Inputs, in this order, each with a label that says what it means:
@@ -334,6 +363,10 @@ General tool, today = **Nov 30, 2026** unless stated:
 | AC-26 | Start date Nov 30, 2026: empty numbers; then Earliest 1, Latest 2 weeks; then Earliest 6, months | `For example, Earliest 1 and Latest 2 in weeks gives the dates 1 to 2 weeks after Mon, Nov 30, 2026.` → `Dates 1 to 2 weeks after Mon, Nov 30, 2026.` → `The date 6 months after Mon, Nov 30, 2026.` |
 | AC-27 | Open `index.html#date-calculator` (old link) | General tool active; the URL now ends in `#general`. |
 | AC-28 | 1280 px wide, no result yet | Two columns: form left, `Your dates will appear here` right. At 375 px: one column, no empty state. |
+| AC-29 | Last shot Sep 5, 2026, today Oct 20 | Window Sat, Nov 21 – Sat, Dec 5, 2026: both weekdays in amber and the note `The window starts or ends on a weekend. Earliest weekday: Mon, Nov 23, 2026. Latest weekday: Fri, Dec 4, 2026.` |
+| AC-30 | Depo result, `upcoming` or `open` | Both screenshots are collapsed under `Show example`; opening one shows it. |
+| AC-31 | Device in dark theme, first visit; press the theme button; reload | Dark → light; after reload still light. With the saved choice cleared, the page follows the device again. |
+| AC-32 | Print a result in the dark theme | Only the result, in light colors, screenshots expanded. |
 
 ## 5. Change process
 
