@@ -1,42 +1,42 @@
 /* ==========================================================================
    Variables Globales & Reset
    Estilo plano de herramienta de trabajo: superficies sólidas, bordes de 1 px.
-   Paleta "Atardecer" (REQ-10.1): naranja primario, índigo secundario, neutros
-   cálidos. Sin vidrio, brillos ni degradados; única excepción: la cuadrícula de
+   Paleta "Frambuesa" (REQ-10.1): frambuesa primario, teal secundario, neutros
+   rosados. Sin vidrio, brillos ni degradados; única excepción: la cuadrícula de
    puntos del fondo, que deriva despacio (REQ-10.3).
    ========================================================================== */
 :root {
   color-scheme: dark;
 
-  /* Fondo arena tostado y cuadrícula de puntos naranja (REQ-10.1) */
-  --bg: #1a1009;
-  --bg-dot: rgba(251, 146, 60, 0.1);
+  /* Fondo rosado y cuadrícula de puntos frambuesa (REQ-10.1) */
+  --bg: #1a0d13;
+  --bg-dot: rgba(244, 114, 182, 0.1);
   --bg-dot-gap: 20px;
-  --surface: #221912;
-  --surface-2: #2b2019;
-  --border: #3d2f24;
-  --border-strong: #5a4535;
-  --tick: rgba(255, 237, 220, 0.12);
+  --surface: #24131b;
+  --surface-2: #2d1822;
+  --border: #47263a;
+  --border-strong: #643a51;
+  --tick: rgba(255, 228, 240, 0.12);
   --card-shadow: none;
 
-  /* Naranja del logo: acciones, foco y herramienta activa */
-  --primary: #fb923c;
-  --primary-hover: #fdba74;
-  --primary-ink: #2a1205;
-  --primary-bg: #3a1f0e;
-  --primary-border: #7c3a12;
-  --focus-ring: rgba(251, 146, 60, 0.35);
+  /* Frambuesa del logo: acciones, foco, herramienta activa y encabezado */
+  --primary: #f472b6;
+  --primary-hover: #f9a8d4;
+  --primary-ink: #3a0a20;
+  --primary-bg: #3a1428;
+  --primary-border: #6b2447;
+  --focus-ring: rgba(244, 114, 182, 0.35);
+  --header-bg: #4a1029;
+  --header-text: #f8e9f0;
+  --header-muted: #f9a8d4;
 
-  /* Índigo: encabezado, títulos de módulo y módulos del resultado */
-  --secondary: #a5b4fc;
-  --secondary-bg: #1c1f45;
-  --secondary-border: #2f3470;
-  --header-bg: #1c1f45;
-  --header-text: #f6ece3;
-  --header-muted: #a5b4fc;
+  /* Teal: títulos de módulo y pasos. Nunca detrás de colores de estado */
+  --secondary: #2dd4bf;
+  --secondary-bg: #0f2e2a;
+  --secondary-border: #1f5f57;
 
-  --text-main: #f6ece3;
-  --text-muted: #bba796;
+  --text-main: #f8e9f0;
+  --text-muted: #c4a1b2;
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   --radius-sm: 6px;
@@ -57,18 +57,18 @@
   --text-lg: 1.25rem;
   --text-xl: 1.5rem;
 
-  /* Colores de Estado: tonos lejos del naranja y del índigo (REQ-2.3) */
+  /* Colores de Estado (REQ-2.3) */
   --success: #4ade80;
   --success-bg: rgba(74, 222, 128, 0.12);
   --success-border: rgba(74, 222, 128, 0.32);
 
-  --info: #38bdf8;
-  --info-bg: rgba(56, 189, 248, 0.12);
-  --info-border: rgba(56, 189, 248, 0.32);
+  --info: #60a5fa;
+  --info-bg: rgba(96, 165, 250, 0.12);
+  --info-border: rgba(96, 165, 250, 0.32);
 
-  --error: #fb7185;
-  --error-bg: rgba(251, 113, 133, 0.12);
-  --error-border: rgba(251, 113, 133, 0.34);
+  --error: #f87171;
+  --error-bg: rgba(248, 113, 113, 0.12);
+  --error-border: rgba(248, 113, 113, 0.34);
 
   --warning: #facc15;
   --warning-bg: rgba(250, 204, 21, 0.1);
@@ -81,43 +81,43 @@
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --bg: #f7e7d6;
-  --bg-dot: rgba(194, 65, 12, 0.14);
+  --bg: #f8e9f0;
+  --bg-dot: rgba(190, 24, 93, 0.12);
   --surface: #ffffff;
-  --surface-2: #fdf7f1;
-  --border: #ecd9c6;
-  --border-strong: #d6bba2;
-  --tick: rgba(67, 20, 7, 0.12);
-  --card-shadow: 0 1px 2px rgba(67, 20, 7, 0.06);
+  --surface-2: #fdf6f9;
+  --border: #f0d9e3;
+  --border-strong: #dcb6c7;
+  --tick: rgba(80, 7, 36, 0.12);
+  --card-shadow: 0 1px 2px rgba(80, 7, 36, 0.06);
 
-  --primary: #c2410c;
-  --primary-hover: #9a3412;
+  --primary: #be185d;
+  --primary-hover: #9d174d;
   --primary-ink: #ffffff;
-  --primary-bg: #fff1e6;
-  --primary-border: #f8c9a6;
-  --focus-ring: rgba(194, 65, 12, 0.25);
-
-  --secondary: #4338ca;
-  --secondary-bg: #eef0fe;
-  --secondary-border: #c7cdfa;
-  --header-bg: #312e81;
+  --primary-bg: #fdeef5;
+  --primary-border: #f5c2da;
+  --focus-ring: rgba(190, 24, 93, 0.25);
+  --header-bg: #831843;
   --header-text: #ffffff;
-  --header-muted: #c7d2fe;
+  --header-muted: #fbcfe8;
 
-  --text-main: #22170f;
-  --text-muted: #6b5a4c;
+  --secondary: #0f766e;
+  --secondary-bg: #e6f6f3;
+  --secondary-border: #a8ddd3;
+
+  --text-main: #26111b;
+  --text-muted: #6e5560;
 
   --success: #15803d;
   --success-bg: #ecfbf1;
   --success-border: #b6e3c4;
 
-  --info: #0369a1;
-  --info-bg: #e9f6fd;
-  --info-border: #b3dcf2;
+  --info: #1d4ed8;
+  --info-bg: #eef3ff;
+  --info-border: #c3d4fd;
 
-  --error: #be123c;
-  --error-bg: #fff0f3;
-  --error-border: #f5bccb;
+  --error: #b91c1c;
+  --error-bg: #fef2f2;
+  --error-border: #f3c4c4;
 
   --warning: #a16207;
   --warning-bg: #fef8e1;
@@ -224,7 +224,7 @@ kbd {
   box-shadow: var(--card-shadow);
 }
 
-/* Encabezado: franja índigo sólida de borde a borde de la tarjeta (REQ-10.1) */
+/* Encabezado: franja frambuesa oscura de borde a borde de la tarjeta (REQ-10.1) */
 .app-header {
   display: flex;
   align-items: center;
@@ -256,7 +256,7 @@ kbd {
   border-color: rgba(255, 255, 255, 0.5);
 }
 
-/* Sobre el índigo, el anillo naranja no contrasta lo suficiente */
+/* Sobre la franja oscura, un anillo del primario no contrasta lo suficiente */
 .theme-toggle:focus-visible {
   outline: 2px solid var(--header-text);
   outline-offset: 2px;
@@ -762,8 +762,8 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 .summary {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: var(--secondary-bg);
-  border: 1px solid var(--secondary-border);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
 }
 
@@ -772,7 +772,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 }
 
 .summary-stat + .summary-stat {
-  border-left: 1px solid var(--secondary-border);
+  border-left: 1px solid var(--border);
 }
 
 .summary-value {
@@ -810,8 +810,8 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   display: flex;
   flex-direction: column;
   padding: var(--space-3) var(--space-4);
-  background: var(--secondary-bg);
-  border: 1px solid var(--secondary-border);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
 }
 
@@ -854,8 +854,8 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3);
-  background: var(--secondary-bg);
-  border: 1px solid var(--secondary-border);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
 }
 
