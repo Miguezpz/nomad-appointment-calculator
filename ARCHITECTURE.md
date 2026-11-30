@@ -198,9 +198,13 @@ These rules prevent the off-by-one bugs this app had before:
 Sections, in order: tokens and reset → card → form controls → result → timeline →
 instructions → badges → responsive and accessibility. Section headers are in Spanish.
 
-- **Style.** Flat work-tool look (REQ-10): solid `--surface` and `--surface-2`, 1 px
-  `--border`, one accent (`--primary`), sentence-case labels. The page behind the card
-  is `--bg` (teal-tinted neutral) with a dot grid in `--bg-dot` every `--bg-dot-gap`,
+- **Style.** Flat work-tool look (REQ-10) in the "Sunset" palette: solid `--surface`
+  and `--surface-2`, 1 px `--border`, orange `--primary` for actions and the active tool
+  (`--primary-bg` / `--primary-border` for its soft fill), indigo `--secondary` for
+  module headings and step numbers, `--secondary-bg` / `--secondary-border` behind the
+  result modules, and `--header-bg` / `--header-text` / `--header-muted` for the solid
+  card header. The header bleeds to the card edges with negative margins equal to
+  `--card-pad`. The page behind the card is `--bg` (warm sand) with a dot grid in `--bg-dot` every `--bg-dot-gap`,
   the only pattern. The grid lives on a fixed `body::before` that drifts one gap every
   4 s (`transform` only, so it stays on the GPU). No blur, glows, visible gradients or
   hatch patterns. Other motion (REQ-10.3): `.result-content` rises and fades in; the
@@ -208,8 +212,10 @@ instructions → badges → responsive and accessibility. Section headers are in
   cross-fade them; buttons scale on `:active`, tool cards lift on hover and focus
   rings ease in (`focus-in` keyframes).
 - **Tokens.** Everything themable is a custom property on `:root`: background and
-  surfaces, `--primary` (the logo's teal), text colors, radii, and status colors
-  (`--success`, `--info`, `--error`, `--warning`, each with `-bg` and `-border` variants).
+  surfaces, `--primary` (the logo's orange), `--secondary` (indigo), the header colors,
+  text colors, radii, and status colors (`--success` green, `--info` sky, `--error`
+  crimson, `--warning` amber, each with `-bg` and `-border` variants). Status hues are
+  kept away from orange and indigo so a status never reads as decoration.
 - **Themes.** Dark tokens on `:root`; `:root[data-theme="light"]` redefines them, with
   darker status colors so text stays AA on white. Components never branch on the theme.
   A small inline script in `<head>` sets `data-theme` before the first paint from the
@@ -240,8 +246,8 @@ instructions → badges → responsive and accessibility. Section headers are in
 - **Responsive.** One breakpoint at 480 px. The date tiles use
   `repeat(auto-fit, minmax(150px, 1fr))` and stack on narrow screens; the summary strip
   stacks too.
-- **Tool switcher.** A segmented control: the selected tool gets the surface color, a
-  border and its name in `--primary`.
+- **Tool switcher.** A segmented control: the selected tool gets `--primary-bg`, a
+  `--primary-border` and its name in `--primary`.
 - **Accessibility.** `[hidden]` is forced to `display: none`, `:focus-visible` rings on
   all controls, and `prefers-reduced-motion` turns off every animation and transition.
 
