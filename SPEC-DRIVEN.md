@@ -4,7 +4,7 @@ This is the source of truth for what the app does. Behavior changes start here:
 update the spec, then the code, then verify against the acceptance criteria below.
 
 - **Status:** Implemented
-- **Last updated:** 2026-11-28
+- **Last updated:** 2026-11-30
 - **Related:** [ARCHITECTURE.md](ARCHITECTURE.md) (how it's built), [README.md](README.md) (how to use it)
 
 ## 1. Purpose
@@ -14,6 +14,10 @@ is due and how to book it. Counting weeks on a calendar by hand is slow and erro
 The app takes the date of the last injection and returns the due window plus the
 exact booking instructions for that situation.
 
+A second tool, the **Date Calculator**, answers the general version of the same question:
+"X to Y days, weeks or months after a date, when is that?" It replaces an external
+add-days website, and has presets for the clinic's postpartum appointment protocol.
+
 ### Users
 
 - **Primary:** front-desk and scheduling staff at the clinic.
@@ -22,7 +26,8 @@ exact booking instructions for that situation.
 ### Non-goals
 
 - Storing patient data. Nothing is saved, sent or logged; the app is fully client-side.
-- Clinical decision-making beyond the 11–13 week rule. The app is a scheduling aid.
+- Clinical decision-making beyond the 11–13 week rule and the postpartum protocol.
+  The app is a scheduling aid.
 - Booking appointments. Staff book in the clinic's scheduling system.
 - Localization. The UI is English-only with US date formats.
 
@@ -36,6 +41,9 @@ exact booking instructions for that situation.
 | PCP | Primary Care Provider. |
 | 15M-OV/FU | 15-minute Office/Follow-Up visit appointment type. |
 | 30M-FP | 30-minute Family Planning Education appointment type. |
+| 30M-PDCH | 30-minute Post Discharge appointment type. |
+| Base date | The date the Date Calculator counts from (today, a delivery date, a discharge date…). |
+| Offset | The amount added to the base date: a number or range of days, weeks or months. |
 
 ## 3. Requirements
 
@@ -178,6 +186,87 @@ Decorative only; every state is reachable without it (see REQ-7.4).
   view transitions.
 - **REQ-10.3** An error shakes the input briefly. The open status dot pulses.
 
+### REQ-11 — Navigation
+
+- **REQ-11.1** Two tabs under the header: **Depo Shot** (default) and **Date Calculator**.
+  They follow the ARIA tabs pattern: `role="tab"`, `aria-selected`, roving `tabindex`,
+  ← / → / Home / End move between tabs.
+- **REQ-11.2** The active tab is kept in the URL hash (`#depo`, `#date-calculator`), so
+  a link or reload opens the same tool. Nothing is stored.
+- **REQ-11.3** Each tool keeps its own input and result while the other is shown.
+
+### REQ-12 — Date Calculator
+
+- **REQ-12.1** Inputs:
+  - **Starting from** (date, defaults to today, past or future allowed), with a
+    **Today** button that resets it to today.
+  - **From** X and optional **to** Y: whole numbers 0–365.
+  - **Unit**: `days`, `weeks` (default) or `months`.
+- **REQ-12.2** Start = base + X units; end = base + Y units (or start, when Y is empty
+  or equal to X). Days and weeks add calendar days (`addDays`). Months keep the day of
+  the month, or use the month's last day when it doesn't exist (Jan 31 + 1 month =
+  Feb 28, or Feb 29 in a leap year).
+- **REQ-12.3** Errors, shown inline under the inputs, with `aria-invalid` on the field
+  that failed:
+
+| Input | Message |
+| --- | --- |
+| Starting from empty | `Please select the start date.` |
+| Starting from not a real date | `Please enter a valid date.` |
+| From empty | `Enter how many days, weeks or months to add.` |
+| From or to not a whole number 0–365 | `Use a whole number from 0 to 365.` |
+| To smaller than from | `The second number can’t be smaller than the first.` |
+
+- **REQ-12.4** Result heading: **Appointment Window** (range) or **Appointment Date**
+  (single date). Status against today, colored like REQ-2.3:
+
+| Status | Range | Single date |
+| --- | --- | --- |
+| `upcoming` | `Opens in N days` | `In N days` |
+| `open` | `Open now · N days left` / `Last day is today` | `Today` |
+| `expired` | `Passed N days ago` | `Passed N days ago` |
+
+- **REQ-12.5** Summary strip: main figure as in REQ-2.4 (single dates read `until this
+  date`, `is the date`, `past this date`); second figure is the offset in days
+  (`7–14 days` `after the start date`, or `after the delivery date` /
+  `after the discharge date` with a preset).
+- **REQ-12.6** Date tiles: `Earliest · 1 week` and `Latest · 2 weeks` (or one tile,
+  `Date · 6 weeks`), each with its weekday. A tile on a weekend shows its weekday in the
+  warning color.
+- **REQ-12.7** Weekends: when the start or end falls on Saturday or Sunday, a note
+  suggests the closest weekday *inside* the window (next Monday for the start, previous
+  Friday for the end). When the window has no weekday at all, the note says so and
+  offers the Friday before and the Monday after.
+- **REQ-12.8** The window calendar (REQ-9) is shown when the window spans 2 to 43 days;
+  the timeline (REQ-5) always, scaled to the window end plus ~15%, with the base date
+  as day 0 (`Start · Nov 30`, `Delivery · Oct 20`, `Discharge · Nov 30`) and the window
+  label `1–2 wks`, `10 days`, `3 mo`. When the base date is in the future, today's
+  marker sits at the start with the label `Today`.
+- **REQ-12.9** Calculation, live updates, Esc (resets to defaults) and the hidden-tab
+  refresh behave as in REQ-6.2 and REQ-6.6–6.8. A separate polite live region announces
+  the result.
+
+### REQ-13 — Postpartum presets
+
+- **REQ-13.1** Three preset buttons above the calculator (`aria-pressed`):
+
+| Preset | Fills | Base date label |
+| --- | --- | --- |
+| Pain, discomfort or complications | nothing: shows **Book As Soon As Possible** (status `asap`, amber) | unchanged |
+| Natural delivery, no pain | 4–6 weeks | `Delivery date` |
+| C-section, no pain | 1–2 weeks | `Discharge date` |
+
+- **REQ-13.2** Choosing a preset opens the **Postpartum guide** and highlights its case.
+  Non-ASAP presets calculate right away and move focus to the base date, which staff
+  then change to the delivery or discharge date.
+- **REQ-13.3** Editing from, to or unit by hand turns the preset off (label back to
+  `Starting from`, highlight removed). Editing the base date keeps it.
+- **REQ-13.4** The guide (a collapsible section, closed until a preset is chosen or the
+  user opens it) shows the clinic's postpartum protocol: the questions to ask, the three
+  cases with appointment type and timing, the preferred providers and the urgent-message
+  fallback. Like REQ-3, this wording is protocol and is changed only with new wording
+  from the clinic. `30M-PDCH` uses a purple badge; `15M – OV/FU` uses the PCP green.
+
 ## 4. Acceptance criteria
 
 Dates assume today = **Oct 20, 2026** unless stated. `node tests/run.js` checks the
@@ -202,6 +291,21 @@ date logic of every criterion in several US time zones.
 | AC-15 | Jun 1, 2026 (day 141) | Marker at the right end, label `Today · day 141`. |
 | AC-16 | Calculate Aug 20, 2026, then change the date to Jul 25, 2026 | Result updates to `open` without pressing the button. Clearing the date hides it with no message. |
 | AC-17 | Result shown, press Esc | Date, error and result cleared; focus on the input. |
+
+Date Calculator, today = **Nov 30, 2026** unless stated:
+
+| ID | Given | Expected |
+| --- | --- | --- |
+| AC-18 | Starting from Nov 30, 2026, 1 to 2 weeks | **Dec 7, 2026 – Dec 14, 2026** (Monday–Monday). `Opens in 7 days`, summary `7 days until the window opens`, `7–14 days after the start date`. No weekend note. |
+| AC-19 | Starting from Jan 31, 2027, 1 month | Single date **Feb 28, 2027**, heading `Appointment Date`. Jan 31, 2028 + 1 month → Feb 29, 2028. |
+| AC-20 | Starting from Nov 23, 2026, 12 to 13 days | Dec 5 – Dec 6 (Sat–Sun): note that the window has no weekdays, offering Fri, Dec 4, 2026 or Mon, Dec 7, 2026. |
+| AC-21 | Starting from Nov 30, 2026, 5 to 11 days | Dec 5 (Sat) – Dec 11 (Fri): note suggests Mon, Dec 7, 2026 as the earliest weekday. |
+| AC-22 | Natural delivery preset, delivery date Oct 20, 2026 | Label `Delivery date`, 4–6 weeks: Nov 17 – Dec 1, 2026, `Open now · 1 day left`. Guide open, natural delivery case highlighted. |
+| AC-23 | C-section preset, then change unit to days | Preset off, label back to `Starting from`. |
+| AC-24 | Pain preset | `Book As Soon As Possible`, no dates. |
+| AC-25 | From 3, to 2 | `The second number can’t be smaller than the first.` on the second field. |
+| AC-26 | From `1.5` or `-1` | `Use a whole number from 0 to 365.` |
+| AC-27 | Open `index.html#date-calculator` | Date Calculator tab active. ← / → switch tabs. |
 
 ## 5. Change process
 

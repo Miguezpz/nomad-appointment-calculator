@@ -1,7 +1,8 @@
 # Depo Shot Scheduler
 
 A lightweight, static web application that helps clinic staff quickly calculate the next
-administration window for Depo-Provera (Depo Shot) injections.
+administration window for Depo-Provera (Depo Shot) injections, and any other appointment
+date that is "X to Y days, weeks or months after" a date.
 
 Instead of counting weeks on a calendar, staff enter the date of the patient's last
 injection. The app calculates the 11 to 13-week window, shows whether the patient is
@@ -29,6 +30,13 @@ early, on time or past due, and gives the exact scheduling instructions for that
 *   **Light and dark themes:** Follows the device setting.
 *   **Responsive and accessible:** Works on phones and desktop, with keyboard and
     screen reader support.
+*   **Date Calculator tab:** Add X to Y days, weeks or months to any date (today by
+    default). Shows the window with weekdays, a countdown, a calendar and a timeline, and
+    flags weekend dates with the closest weekdays.
+*   **Postpartum presets:** One click for each case of the clinic's postpartum protocol
+    (pain or complications → ASAP; natural delivery → 4–6 weeks after delivery;
+    c-section → 1–2 weeks after discharge), plus the postpartum guide: questions to ask,
+    appointment types, preferred providers and the urgent-message fallback.
 *   **No setup, no data stored:** 100% client-side. Nothing is saved or sent anywhere.
 
 ## How to Use
@@ -39,6 +47,10 @@ early, on time or past due, and gives the exact scheduling instructions for that
 4. Press **Enter** or click **Calculate Next Appointment**.
 5. Follow the instructions shown to schedule the appointment.
 
+For other appointments, open the **Date Calculator** tab (or `index.html#date-calculator`):
+pick a postpartum preset or enter the start date and how many days, weeks or months to
+add. Leave **To** empty for a single date.
+
 ## Scheduling Rules
 
 | Today is… | Status | What to book |
@@ -46,6 +58,14 @@ early, on time or past due, and gives the exact scheduling instructions for that
 | Before day 77 | Upcoming | Depo Follow-Up for a date inside the window |
 | Day 77 to day 91 | Open | Depo Follow-Up before the window closes |
 | After day 91 | Expired | Initial Depo Shot with the PCP (restart treatment) |
+
+### Postpartum
+
+| Case | Appointment type | When |
+| --- | --- | --- |
+| Any delivery with pain, discomfort or complications | `30M-PDCH (Post Discharge)` | As soon as possible |
+| Natural delivery, no pain | `15M – OV/FU` with PCP | 4–6 weeks after delivery |
+| C-section, no pain | `30M-PDCH (Post Discharge)` | 1–2 weeks after discharge (wound check) |
 
 The full rules and acceptance criteria are in [SPEC-DRIVEN.md](SPEC-DRIVEN.md).
 
