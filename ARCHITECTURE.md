@@ -44,9 +44,10 @@ happens in the browser, and nothing is stored.
 ├── styles.css          Design tokens, layout, components, responsive and a11y rules
 ├── tests/run.js        Node checks of the date logic (no dependencies)
 ├── assets/
-│   ├── logo.png            192×192, header logo and large favicon
-│   ├── favicon-32.png      32×32 favicon
-│   ├── apple-touch-icon.png 180×180, opaque background for iOS
+│   ├── icon.svg            App icon source (calendar with a check); SVG favicon
+│   ├── logo.png            192×192 render of icon.svg: header logo and large favicon
+│   ├── favicon-32.png      32×32 render of icon.svg
+│   ├── apple-touch-icon.png 180×180, full-bleed (opaque) variant for iOS
 │   ├── ov-appt.png         Scheduler screenshot for the PCP appointment (203×125)
 │   └── dalila-appt.png     Visit-type screenshot for Dalila's appointment (597×381)
 ├── SPEC-DRIVEN.md      Requirements and acceptance criteria (source of truth)
@@ -244,3 +245,4 @@ instructions → badges → responsive and accessibility. Section headers are in
 | No persistence or analytics | Avoids handling patient data entirely. |
 | Tests in plain Node | `tests/run.js` loads `script.js` in a `vm` context (the pure functions have no DOM access) and re-runs itself in several US time zones. No framework, so no dependencies. UI behavior is still checked by hand. |
 | Debounced live updates | Typing a year in a date input passes through values like `0002`; waiting 400 ms avoids flashing results for them. |
+| PNG icons rendered from `icon.svg` | One source for every icon size. To regenerate after editing the SVG, render it at 512 px with headless Chrome (it ignores smaller window sizes), then scale down with macOS `sips`: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --default-background-color=00000000 --force-device-scale-factor=1 --window-size=512,512 --screenshot="$PWD/icon-512.png" "file://$PWD/assets/icon.svg"`, then `sips -z 192 192 icon-512.png --out assets/logo.png` (and 32 for `favicon-32.png`). For `apple-touch-icon.png` (180), first remove the background `rect`'s `rx` so the image is opaque. |
