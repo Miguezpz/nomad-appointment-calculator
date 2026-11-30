@@ -30,8 +30,8 @@ early, on time or past due, and gives the exact scheduling instructions for that
 *   **Light and dark themes:** Follows the device setting.
 *   **Responsive and accessible:** Works on phones and desktop, with keyboard and
     screen reader support.
-*   **Date Calculator tab:** Add X (up to Y) days, weeks or months to any past, present
-    or future date (today by default). Shows the dates with weekdays, a countdown, a
+*   **Date Calculator tab:** Find the dates X to Y days, weeks or months after any past,
+    present or future date (today by default). Shows the dates with weekdays, a countdown, a
     calendar and a timeline, and flags weekend dates with the closest weekdays. For what
     to book in each case (e.g. postpartum), see the clinic's Notion pages.
 *   **No setup, no data stored:** 100% client-side. Nothing is saved or sent anywhere.
@@ -45,8 +45,10 @@ early, on time or past due, and gives the exact scheduling instructions for that
 5. Follow the instructions shown to schedule the appointment.
 
 For other appointments, open the **Date Calculator** tab (or `index.html#date-calculator`):
-pick the start date, type or step how many days, weeks or months to **Add**, and
-optionally an **Up to** limit. Leave **Up to** empty for a single date.
+pick the **Start date**, then say how long after it: **Earliest** and, optionally,
+**Latest**, in days, weeks or months. A sentence under the fields restates what will be
+calculated (e.g. "Dates 1 to 2 weeks after Mon, Nov 30, 2026."). Leave **Latest** empty
+for a single date.
 
 ## Scheduling Rules
 

@@ -89,35 +89,40 @@
     <section id="panel-dates" class="tab-panel" role="tabpanel" aria-labelledby="tab-dates" hidden>
       <form id="offsetForm" class="action-section" novalidate>
         <div class="input-group">
-          <label for="baseDate" id="baseDateLabel">Starting from</label>
+          <label for="baseDate">Start date</label>
           <div class="input-row">
-            <input type="date" id="baseDate" class="field-input" name="baseDate" required aria-describedby="offsetError offsetHint">
+            <input type="date" id="baseDate" class="field-input" name="baseDate" required aria-describedby="baseDateHint offsetError">
             <button type="button" class="btn btn-ghost" id="baseTodayButton">Today</button>
           </div>
+          <p id="baseDateHint" class="field-hint">The date to count from: a past date, today or a future date.</p>
         </div>
-        <div class="offset-row">
-          <div class="input-group">
-            <label for="offsetFrom">Add</label>
-            <input type="number" id="offsetFrom" class="field-input" name="offsetFrom" min="0" max="365" step="1" inputmode="numeric" autocomplete="off" required aria-describedby="offsetError offsetHint">
+        <fieldset class="offset-group">
+          <legend>How long after the start date?</legend>
+          <div class="offset-row">
+            <div class="input-group">
+              <label for="offsetFrom">Earliest</label>
+              <input type="number" id="offsetFrom" class="field-input" name="offsetFrom" min="0" max="365" step="1" inputmode="numeric" autocomplete="off" placeholder="e.g. 1" required aria-describedby="offsetSummary offsetError offsetHint">
+            </div>
+            <div class="input-group">
+              <label for="offsetTo">Latest <span class="label-optional">(optional)</span></label>
+              <input type="number" id="offsetTo" class="field-input" name="offsetTo" min="0" max="365" step="1" inputmode="numeric" autocomplete="off" placeholder="e.g. 2" aria-describedby="offsetSummary offsetError offsetHint">
+            </div>
+            <div class="input-group">
+              <label for="offsetUnit">Unit</label>
+              <select id="offsetUnit" class="field-input" name="offsetUnit" aria-describedby="offsetSummary offsetError">
+                <option value="days">days</option>
+                <option value="weeks" selected>weeks</option>
+                <option value="months">months</option>
+              </select>
+            </div>
           </div>
-          <div class="input-group">
-            <label for="offsetTo">Up to <span class="label-optional">(optional)</span></label>
-            <input type="number" id="offsetTo" class="field-input" name="offsetTo" min="0" max="365" step="1" inputmode="numeric" autocomplete="off" aria-describedby="offsetError offsetHint">
-          </div>
-          <div class="input-group">
-            <label for="offsetUnit">Unit</label>
-            <select id="offsetUnit" class="field-input" name="offsetUnit" aria-describedby="offsetError offsetHint">
-              <option value="days">days</option>
-              <option value="weeks" selected>weeks</option>
-              <option value="months">months</option>
-            </select>
-          </div>
-        </div>
+          <p id="offsetSummary" class="offset-summary"></p>
+        </fieldset>
         <p id="offsetError" class="field-error" hidden>
           <svg class="icon" aria-hidden="true"><use href="#icon-circle-alert"/></svg>
           <span data-error-text></span>
         </p>
-        <p id="offsetHint" class="field-hint">Leave “Up to” empty for a single date. Press <kbd>Esc</kbd> to reset.</p>
+        <p id="offsetHint" class="field-hint">Leave Latest empty to get a single date. Press <kbd>Esc</kbd> to reset.</p>
         <button type="submit" class="btn btn-primary">
           <svg class="icon" aria-hidden="true"><use href="#icon-calculator"/></svg>
           <span class="btn-text">Calculate Date</span>

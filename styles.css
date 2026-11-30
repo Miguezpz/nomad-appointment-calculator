@@ -474,6 +474,42 @@ select.field-input {
 /* ==========================================================================
    Calculadora de Fechas
    ========================================================================== */
+.offset-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+.offset-group legend {
+  float: left; /* Pone el legend dentro del borde, como un título normal */
+  width: 100%;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* Frase que repite la consulta mientras se escribe */
+.offset-summary {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--primary);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.offset-summary:empty {
+  display: none;
+}
+
+.field-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
 .offset-row {
   display: grid;
   grid-template-columns: 1fr 1fr 1.2fr;
