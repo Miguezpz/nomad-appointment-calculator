@@ -6,7 +6,7 @@ How the Depo Shot Scheduler is built. For *what* it must do, see [SPEC-DRIVEN.md
 
 A static, single-page app: one HTML file, one stylesheet, one script, and a few images.
 It holds two tools behind tabs: the **Depo Shot** scheduler and a general **Date
-Calculator** with postpartum presets. They share the result components (summary strip,
+Calculator** (base date + X to Y days, weeks or months). They share the result components (summary strip,
 calendar, timeline) and the date helpers.
 There is no build step, no framework, no dependencies and no network calls. All work
 happens in the browser, and nothing is stored.
@@ -25,12 +25,12 @@ happens in the browser, and nothing is stored.
 │  <section #resultContainer data-status="upcoming|open|expired">    │
 │  <p #resultAnnouncement aria-live>  (screen reader summary)        │
 │                                                                    │
-│  <form #offsetForm>  ──submit / live input / preset──▶  script.js  │
+│  <form #offsetForm>  ──submit / live input──▶  script.js           │
 │    base date, from, to, unit     ├─ validateOffset()               │
 │                                  ├─ getDateRange()         (pure)  │
 │                                  ├─ describeWeekendNote()  (pure)  │
 │                                  ▼                                 │
-│  <section #dateResultContainer data-status="…|asap">               │
+│  <section #dateResultContainer data-status="…">                    │
 └────────────────────────────────────────────────────────────────────┘
           styles.css reads data-status and the timeline CSS variables
 ```
@@ -69,12 +69,10 @@ happens in the browser, and nothing is stored.
   Using a real form makes Enter submit without extra key handlers.
 - **Result.** `#resultContainer` starts `hidden` and is filled from a template.
   `#resultAnnouncement` is a visually hidden `aria-live="polite"` region.
-- **Date Calculator.** `#panel-dates` has the preset buttons (`data-preset` =
-  `pain|natural|csection`, `aria-pressed`), the **postpartum guide** (`<details
-  #postpartumGuide>`, with `data-case` on each case so the active preset is
-  highlighted), `#offsetForm` (`#baseDate`, `#offsetFrom`, `#offsetTo`, `#offsetUnit`,
-  one shared `#offsetError`), `#dateResultContainer` and `#dateAnnouncement`.
-  The guide is protocol text, like the Depo instructions.
+- **Date Calculator.** `#panel-dates` holds `#offsetForm` (`#baseDate` with a Today
+  button, number inputs `#offsetFrom` and `#offsetTo`, `#offsetUnit`, one shared
+  `#offsetError`), `#dateResultContainer` and `#dateAnnouncement`. It has no protocol
+  text: guidance for other appointment types lives in the clinic's Notion pages.
 - **Templates.** All result markup, including the clinic instructions, lives in HTML:
 
 | Template | Used when | Placeholders |
@@ -82,7 +80,6 @@ happens in the browser, and nothing is stored.
 | `#onTimeTemplate` | status is `upcoming` or `open` | `data-field="status|start|end|startWeekday|endWeekday"`, summary fields, `data-slot="calendar|timeline"` |
 | `#expiredTemplate` | status is `expired` | `data-field="status|deadline"`, summary fields, `data-slot="timeline"` |
 | `#rangeTemplate` | Date Calculator result | `data-field="title|status|start|end|startLabel|endLabel|startWeekday|endWeekday|weekendNote|span*"`, `data-tile="start|end"`, `data-slot="weekend|calendar|timeline"` |
-| `#asapTemplate` | postpartum preset with pain or complications | none |
 | `#timelineTemplate` | inserted into each `data-slot="timeline"` | `data-field="startLabel|windowLabel|todayLabel"` |
 | `#calendarTemplate` | inserted into `data-slot="calendar"` | `data-slot="days"` (the grid) |
 | `#calendarDayTemplate` | one per window day, appended to the grid | `data-field="month|day|label"` |
@@ -118,7 +115,7 @@ over `file://`). It has two layers.
 | `isWeekend(date)` / `shiftToWeekday(date, direction)` | Weekend test, and the next (`1`) or previous (`-1`) weekday. |
 | `validateOffset({ base, from, to, unit })` | Returns `{ value }` or `{ error, field }`. |
 | `getDateRange(value, today)` | Window from the base date: `{ start, end, status, isSingleDay, startDay, endDay, daysSinceBase, daysUntilStart, daysUntilEnd }`. |
-| `describeRangeStatus(range)` / `describeRangeCountdown(range)` / `describeOffsetSpan(range, baseNoun)` | Status pill and summary figures for the calculator. |
+| `describeRangeStatus(range)` / `describeRangeCountdown(range)` / `describeOffsetSpan(range)` | Status pill and summary figures for the calculator. |
 | `describeWeekendNote(range)` | Weekend warning with the closest weekdays, or `''`. |
 | `formatOffset` / `formatOffsetShort` / `getTimelineDays` / `shouldShowCalendar` | Tile labels, timeline label and scale, calendar cutoff (42 days). |
 | `describeWindowDay(day)` | Screen reader label for a calendar day (`Thu, Nov 5, 2026, window opens`). |
@@ -127,8 +124,7 @@ over `file://`). It has two layers.
 
 Constants: `WINDOW_START_DAYS = 77`, `WINDOW_END_DAYS = 91`, `TIMELINE_DAYS = 105`,
 `LIVE_UPDATE_DELAY_MS`, `COUNT_UP_MS`, `MAX_OFFSET = 365`, `OFFSET_UNITS`,
-`CALENDAR_MAX_DAYS = 42`. `POSTPARTUM_PRESETS` holds each preset's numbers and labels
-(no protocol wording); `DEFAULT_BASE` holds the labels without a preset.
+`CALENDAR_MAX_DAYS = 42`.
 Formatters (all `en-US`): `longDate` (`Nov 5, 2026`), `shortDate` (`Nov 5`),
 `weekdayDate` (`Thu, Nov 5, 2026`), `weekdayName` (`Thursday`), `monthName` (`Nov`).
 
@@ -167,11 +163,7 @@ Date Calculator:
 submit / input (debounced after the first result) ─▶ calculate(live)
             ├─ validateOffset() ─▶ error on the failing field
             └─ renderRange() ─▶ getDateRange(), buildRangeResult(), swapResult()
-preset click ─▶ applyPreset()
-            ├─ setPreset(): aria-pressed, guide highlight, base date label
-            ├─ pain: renderAsap() (live updates off)
-            └─ others: fill from/to/unit, calculate, focus the base date
-editing from/to/unit ─▶ setPreset(null)        editing the base date keeps it
+Esc in the form ─▶ resetForm()                 base date back to today, numbers cleared
 ```
 
 `data-motion` on each result container tells CSS how to animate: `enter` (first reveal:
@@ -202,7 +194,6 @@ instructions → badges → responsive and accessibility. Section headers are in
 - **Tokens.** Everything themable is a custom property on `:root`: background and
   surfaces, `--primary` (the logo's teal), text colors, radii, and status colors
   (`--success`, `--info`, `--error`, `--warning`, each with `-bg` and `-border` variants).
-  The `asap` status maps `--accent*` to the warning colors.
 - **Themes.** Dark by default; a `prefers-color-scheme: light` block redefines the same
   tokens, with darker status colors so text stays AA on white. Components never branch
   on the theme.
@@ -219,8 +210,7 @@ instructions → badges → responsive and accessibility. Section headers are in
 - **Glass card.** `body::before` paints fixed radial glows so the card's
   `backdrop-filter` has something to blur.
 - **Badges.** `.badge-pcp` (`#33CC33`) and `.badge-dalila` (`#FF009A`) match the colors
-  of the clinic's scheduling system, with dark text for contrast. `.badge-pdch`
-  (`#C084FC`) is the purple of the postpartum protocol's `30M-PDCH`.
+  of the clinic's scheduling system, with dark text for contrast.
 - **Inputs.** `.field-input` styles date, text and select inputs alike (hover, focus,
   `aria-invalid` shake).
 - **Appointment screenshots** are never scaled above their natural size (stays sharp)

@@ -177,7 +177,7 @@ test('AC-18 1–2 weeks from today', () => {
     assert.strictEqual(app.weekdayName.format(r.start), 'Monday');
     assert.strictEqual(app.describeRangeStatus(r), 'Opens in 7 days');
     assert.deepStrictEqual(plain(app.describeRangeCountdown(r)), { value: 7, unit: 'days', caption: 'until the window opens' });
-    assert.deepStrictEqual(plain(app.describeOffsetSpan(r, 'start date')), { value: '7–14', unit: 'days', caption: 'after the start date' });
+    assert.deepStrictEqual(plain(app.describeOffsetSpan(r)), { value: '7–14', unit: 'days', caption: 'after the start date' });
     assert.strictEqual(app.describeWeekendNote(r), '');
     assert.strictEqual(app.formatOffsetShort(r), '1–2 wks');
     assert.ok(app.shouldShowCalendar(r));
@@ -218,15 +218,13 @@ test('weekend end suggests the previous Friday; single weekend date', () => {
         'Sunday is a weekend day. Closest weekdays: Fri, Dec 4, 2026 or Mon, Dec 7, 2026.');
 });
 
-test('AC-22 natural delivery preset window', () => {
-    const preset = app.POSTPARTUM_PRESETS.natural;
-    const r = rangeFor('2026-10-20', preset.from, preset.to, preset.unit);
+test('AC-22 open window from a past start date', () => {
+    const r = rangeFor('2026-10-20', 4, 6, 'weeks');
     assert.strictEqual(ymd(r.start), '2026-11-17');
     assert.strictEqual(ymd(r.end), '2026-12-01');
     assert.strictEqual(app.describeRangeStatus(r), 'Open now · 1 day left');
-    assert.strictEqual(app.describeOffsetSpan(r, preset.baseNoun).caption, 'after the delivery date');
-    assert.deepStrictEqual(plain([app.POSTPARTUM_PRESETS.csection.from, app.POSTPARTUM_PRESETS.csection.to]), [1, 2]);
-    assert.ok(app.POSTPARTUM_PRESETS.pain.asap);
+    const days = app.getWindowDays(r, CALC_TODAY);
+    assert.deepStrictEqual(plain(days.filter((d) => d.isToday).map((d) => ymd(d.date))), ['2026-11-30']);
 });
 
 test('single date statuses and past windows', () => {
@@ -258,7 +256,7 @@ test('ranges across both DST changes stay on midnight', () => {
     }
 });
 
-test('AC-25 and AC-26 offset validation', () => {
+test('AC-23 and AC-24 offset validation', () => {
     const check = (input) => plain(app.validateOffset({ base: '2026-11-30', from: '1', to: '', unit: 'weeks', ...input }));
     assert.deepStrictEqual(check({ base: '' }), { error: 'Please select the start date.', field: 'base' });
     assert.deepStrictEqual(check({ base: '2026-02-30' }), { error: 'Please enter a valid date.', field: 'base' });
@@ -267,7 +265,7 @@ test('AC-25 and AC-26 offset validation', () => {
     assert.deepStrictEqual(check({ from: '-1' }), { error: 'Use a whole number from 0 to 365.', field: 'from' });
     assert.deepStrictEqual(check({ from: '366' }), { error: 'Use a whole number from 0 to 365.', field: 'from' });
     assert.deepStrictEqual(check({ from: '3', to: '2' }), { error: 'The second number can’t be smaller than the first.', field: 'to' });
-    assert.deepStrictEqual(check({ to: 'x' }), { error: 'Use a whole number from 0 to 365.', field: 'to' });
+    assert.deepStrictEqual(check({ to: 'invalid' }), { error: 'Use a whole number from 0 to 365.', field: 'to' });
     assert.deepStrictEqual(check({ unit: 'years' }), { error: 'Choose days, weeks or months.', field: 'unit' });
     assert.strictEqual(check({ from: ' 2 ', to: '2' }).value.to, 2);
 });

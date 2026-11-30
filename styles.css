@@ -480,176 +480,6 @@ select.field-input {
   gap: 0.75rem;
 }
 
-.presets {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.presets-title {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-.presets-title .icon {
-  color: var(--primary);
-}
-
-.preset-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.preset-btn {
-  min-height: 40px;
-  padding: 0.45rem 0.9rem;
-  font-family: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  line-height: 1.3;
-  text-align: left;
-  color: var(--text-main);
-  background: var(--surface-raised);
-  border: 1px solid var(--card-border);
-  border-radius: 999px;
-  cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
-}
-
-.preset-btn:hover {
-  border-color: var(--border-strong);
-}
-
-.preset-btn:active {
-  transform: scale(0.97);
-}
-
-.preset-btn[aria-pressed="true"] {
-  color: var(--primary-ink);
-  background: var(--primary);
-  border-color: var(--primary);
-}
-
-.preset-btn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-/* Guía postpartum (texto de protocolo) */
-.guide {
-  border: 1px solid var(--card-border);
-  border-radius: 12px;
-  background: var(--surface-raised);
-}
-
-.guide summary {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.75rem 1rem;
-  font-size: 0.9rem;
-  font-weight: 600;
-  list-style: none;
-  cursor: pointer;
-  border-radius: 12px;
-}
-
-.guide summary::-webkit-details-marker {
-  display: none;
-}
-
-.guide summary:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.guide-chevron {
-  color: var(--text-muted);
-  transition: rotate 0.25s var(--ease-out);
-}
-
-.guide[open] .guide-chevron {
-  rotate: 180deg;
-}
-
-.guide-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 0 1rem 1rem;
-  font-size: 0.9rem;
-  line-height: 1.55;
-  color: var(--text-muted);
-}
-
-.guide[open] .guide-body {
-  animation: fadeIn 0.25s ease both;
-}
-
-.guide-body h3 {
-  margin-top: 0.25rem;
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.guide-body strong {
-  color: var(--text-main);
-}
-
-.guide-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding-left: 1.25rem;
-  color: var(--text-main);
-}
-
-.guide-aside {
-  color: var(--text-muted);
-}
-
-.guide-cases {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  list-style: none;
-}
-
-.guide-cases li {
-  padding: 0.75rem 0.875rem;
-  border: 1px solid var(--card-border);
-  border-radius: 10px;
-  transition: border-color 0.25s ease, background-color 0.25s ease;
-}
-
-/* Caso del preset activo */
-.guide-cases li[data-active] {
-  border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 10%, transparent);
-}
-
-.guide-cases dl {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.25rem 0.5rem;
-  align-items: center;
-  margin-top: 0.4rem;
-}
-
-.guide-cases dd {
-  color: var(--text-main);
-}
-
-.guide-cases .badge-appt {
-  margin-top: 0;
-}
-
 /* ==========================================================================
    Sección de Resultados
    ========================================================================== */
@@ -684,11 +514,6 @@ select.field-input {
   --accent-border: var(--error-border);
 }
 
-.result-box[data-status="asap"] {
-  --accent: var(--warning);
-  --accent-bg: var(--warning-bg);
-  --accent-border: var(--warning-border);
-}
 
 .result-content {
   display: flex;
@@ -1276,10 +1101,6 @@ select.field-input {
   background-color: #FF009A;
 }
 
-.badge-pdch {
-  background-color: #C084FC;
-}
-
 /* ==========================================================================
    Animaciones
    enter: primera aparición escalonada · update: fundido corto al recalcular
@@ -1411,18 +1232,6 @@ select.field-input {
   .tab {
     font-size: 0.85rem;
     padding-inline: 0.5rem;
-  }
-
-  .guide-cases dl {
-    grid-template-columns: 1fr;
-  }
-
-  .guide-cases dt {
-    font-size: 0.8rem;
-  }
-
-  .guide-cases dd + dt {
-    margin-top: 0.25rem;
   }
 
   .calendar-day {

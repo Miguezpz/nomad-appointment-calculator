@@ -6,8 +6,8 @@ Guidance for AI coding agents working in this repository.
 
 Depo Shot Scheduler: a static web page that clinic staff use to find a patient's next
 Depo-Provera injection window (last shot + 77 to 91 days) and the booking instructions,
-plus a general Date Calculator (base date + X to Y days/weeks/months) with postpartum
-presets.
+plus a general Date Calculator (base date + X to Y days/weeks/months). Protocols other
+than Depo (e.g. postpartum) live in the clinic's Notion pages; don't add them here.
 Vanilla HTML/CSS/JS, no build, no dependencies.
 
 Read before changing behavior:
@@ -51,11 +51,10 @@ for each new acceptance criterion), then check the UI by hand against SPEC-DRIVE
 
 ## Rules
 
-- **Clinic wording is protocol.** Text in `#onTimeTemplate`, `#expiredTemplate` and the
-  postpartum guide (`#postpartumGuide`: questions, cases, appointment types, providers,
-  URGENT MESSAGE) must not be reworded, reordered or "improved". Change it only when the
-  user gives new wording, and copy it exactly. Preset numbers in `POSTPARTUM_PRESETS`
-  must match the guide.
+- **Clinic wording is protocol.** Text in `#onTimeTemplate` and `#expiredTemplate`
+  (appointment types, staff names, "Karen DOES NOT perform Depo follow-ups", reasons,
+  internal note) must not be reworded, reordered or "improved". Change it only when the
+  user gives new wording, and copy it exactly.
 - **Dates:**
   - Never add milliseconds to dates. Use `addDays()`.
   - Never `new Date('YYYY-MM-DD')` or `toISOString()` for calendar dates. Use
