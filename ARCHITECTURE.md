@@ -1,12 +1,12 @@
 # Architecture
 
-How the Depo Shot Scheduler is built. For *what* it must do, see [SPEC-DRIVEN.md](SPEC-DRIVEN.md).
+How the Appointment Date Calculator is built. For *what* it must do, see [SPEC-DRIVEN.md](SPEC-DRIVEN.md).
 
 ## Overview
 
 A static, single-page app: one HTML file, one stylesheet, one script, and a few images.
-It holds two tools behind tabs: the **Depo Shot** scheduler and a general **Date
-Calculator** (base date + X to Y days, weeks or months). They share the result components (summary strip,
+It holds two tools behind tool cards (ARIA tabs): **Depo Shot** and **General** (base
+date + X to Y days, weeks or months). They share the result components (summary strip,
 calendar, timeline) and the date helpers.
 There is no build step, no framework, no dependencies and no network calls. All work
 happens in the browser, and nothing is stored.
@@ -60,16 +60,22 @@ happens in the browser, and nothing is stored.
 - **Icon sprite.** A hidden `<svg>` at the top of `<body>` holds Lucide icons as
   `<symbol id="icon-…">`. Icons are used with `<svg class="icon"><use href="#icon-…"/></svg>`;
   stroke and size come from the `.icon` class.
-- **Tabs.** `[role="tablist"]` with two `[role="tab"]` buttons; each controls a
-  `[role="tabpanel"]` section (`#panel-depo`, `#panel-dates`). `data-tab` holds the URL
-  hash name (`depo`, `date-calculator`); `data-active` on the tab list moves the
-  sliding indicator.
+- **Header and footer.** `.app-header` (decorative logo, `h1`, subtitle) and
+  `.app-footer` (privacy and scope note) frame both tools.
+- **Tool cards.** `.tool-switcher[role="tablist"]` with two `.tool-card[role="tab"]`
+  buttons (icon, name, description); each controls a `[role="tabpanel"]` section
+  (`#panel-depo`, `#panel-general`). `data-tab` holds the URL hash name (`depo`,
+  `general`); `TAB_ALIASES` in `script.js` maps the old `date-calculator` hash.
+- **Panels.** Each panel has `.panel-form` (intro sentence + form) and `.panel-result`
+  (`.result-empty` placeholder + the result box + its live region). From 960 px the
+  panel is a two-column grid; CSS hides `.result-empty` once the result box is shown
+  (`:has()`), so no JS is involved.
 - **Form.** `#depoForm` (with `novalidate`, since validation is custom) wraps the date
   input `#lastShotDate`, the error `#lastShotError` and the hint `#lastShotHint`.
   Using a real form makes Enter submit without extra key handlers.
 - **Result.** `#resultContainer` starts `hidden` and is filled from a template.
   `#resultAnnouncement` is a visually hidden `aria-live="polite"` region.
-- **Date Calculator.** `#panel-dates` holds `#offsetForm` (`#baseDate` with a Today
+- **General.** `#panel-general` holds `#offsetForm` (`#baseDate` with a Today
   button and `#baseDateHint`; a fieldset "How long after the start date?" with number
   inputs `#offsetFrom` (Earliest) and `#offsetTo` (Latest), `#offsetUnit` and the
   `#offsetSummary` sentence; one shared `#offsetError`), `#dateResultContainer` and `#dateAnnouncement`. It has no protocol
@@ -80,7 +86,7 @@ happens in the browser, and nothing is stored.
 | --- | --- | --- |
 | `#onTimeTemplate` | status is `upcoming` or `open` | `data-field="status|start|end|startWeekday|endWeekday"`, summary fields, `data-slot="calendar|timeline"` |
 | `#expiredTemplate` | status is `expired` | `data-field="status|deadline"`, summary fields, `data-slot="timeline"` |
-| `#rangeTemplate` | Date Calculator result | `data-field="title|status|start|end|startLabel|endLabel|startWeekday|endWeekday|weekendNote|span*"`, `data-tile="start|end"`, `data-slot="weekend|calendar|timeline"` |
+| `#rangeTemplate` | General result | `data-field="title|status|start|end|startLabel|endLabel|startWeekday|endWeekday|weekendNote|span*"`, `data-tile="start|end"`, `data-slot="weekend|calendar|timeline"` |
 | `#timelineTemplate` | inserted into each `data-slot="timeline"` | `data-field="startLabel|windowLabel|todayLabel"` |
 | `#calendarTemplate` | inserted into `data-slot="calendar"` | `data-slot="days"` (the grid) |
 | `#calendarDayTemplate` | one per window day, appended to the grid | `data-field="month|day|label"` |
@@ -159,7 +165,7 @@ Esc in the form ─▶ resetForm()                 clears everything, live updat
 visibilitychange ─▶ refresh input max, updateFromInput() if a result is shown
 ```
 
-Date Calculator:
+General:
 
 ```
 submit / input (debounced after the first result) ─▶ calculate(live)

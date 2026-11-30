@@ -4,9 +4,10 @@ Guidance for AI coding agents working in this repository.
 
 ## Project
 
-Depo Shot Scheduler: a static web page that clinic staff use to find a patient's next
-Depo-Provera injection window (last shot + 77 to 91 days) and the booking instructions,
-plus a general Date Calculator (base date + X to Y days/weeks/months). Protocols other
+Appointment Date Calculator: a static web page that clinic staff use to find the dates
+to book follow-up appointments. Two tools: **Depo Shot** (a patient's next Depo-Provera
+injection window, last shot + 77 to 91 days, and the booking instructions) and
+**General** (base date + X to Y days/weeks/months). Protocols other
 than Depo (e.g. postpartum) live in the clinic's Notion pages; don't add them here.
 Vanilla HTML/CSS/JS, no build, no dependencies.
 

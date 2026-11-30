@@ -5,6 +5,8 @@ const WINDOW_START_DAYS = 77; // 11 weeks
 const WINDOW_END_DAYS = 91;   // 13 weeks
 const TIMELINE_DAYS = 105;    // 15 weeks, leaves room to show overdue patients
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+// Old links to the General tool used #date-calculator (REQ-11.2)
+const TAB_ALIASES = { 'date-calculator': 'general' };
 const LIVE_UPDATE_DELAY_MS = 400; // Long enough to type a year without flashing year 0002
 const COUNT_UP_MS = 600;
 
@@ -396,8 +398,11 @@ document.addEventListener('DOMContentLoaded', () => {
         selectFromHash();
 
         function selectFromHash() {
-            const name = location.hash.slice(1);
-            selectTab(tabs.find((tab) => tab.dataset.tab === name) || tabs[0], false);
+            const requested = location.hash.slice(1);
+            const name = TAB_ALIASES[requested] || requested;
+            const tab = tabs.find((item) => item.dataset.tab === name) || tabs[0];
+            // An alias is rewritten to the current name so copied links stay current
+            selectTab(tab, name !== requested);
         }
 
         function selectTab(selected, updateHash) {
@@ -407,7 +412,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 tab.tabIndex = isSelected ? 0 : -1;
                 document.getElementById(tab.getAttribute('aria-controls')).hidden = !isSelected;
             });
-            tabList.dataset.active = selected.dataset.tab;
 
             if (!updateHash || location.hash === `#${selected.dataset.tab}`) return;
             // replaceState keeps tab switches out of the Back history; some browsers refuse it on file://
