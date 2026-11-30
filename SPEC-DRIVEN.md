@@ -1,20 +1,23 @@
-# Depo Shot Scheduler — Specification
+# Appointment Date Calculator — Specification
 
 This is the source of truth for what the app does. Behavior changes start here:
 update the spec, then the code, then verify against the acceptance criteria below.
 
 - **Status:** Implemented
-- **Last updated:** 2026-11-30
+- **Last updated:** 2026-11-30 (restructure: app name, tool cards, two-column layout)
 - **Related:** [ARCHITECTURE.md](ARCHITECTURE.md) (how it's built), [README.md](README.md) (how to use it)
 
 ## 1. Purpose
+
+**Appointment Date Calculator** helps clinic scheduling staff find the right dates to
+book follow-up appointments. It has two tools: **Depo Shot** and **General**.
 
 Clinic scheduling staff need to know when a patient's next Depo-Provera injection
 is due and how to book it. Counting weeks on a calendar by hand is slow and error-prone.
 The app takes the date of the last injection and returns the due window plus the
 exact booking instructions for that situation.
 
-A second tool, the **Date Calculator**, answers the general version of the same question:
+The second tool, **General**, answers the general version of the same question:
 "X to Y days, weeks or months after a date, when is that?" It replaces an external
 add-days website. Protocol-specific guidance (e.g. postpartum) lives in the clinic's
 Notion pages, not in this app.
@@ -28,7 +31,7 @@ Notion pages, not in this app.
 
 - Storing patient data. Nothing is saved, sent or logged; the app is fully client-side.
 - Clinical decision-making beyond the 11–13 week rule. The app is a scheduling aid.
-- Protocols other than Depo (postpartum, etc.). The Date Calculator only does the date
+- Protocols other than Depo (postpartum, etc.). The General tool only does the date
   math; the guidance stays in the clinic's Notion pages.
 - Booking appointments. Staff book in the clinic's scheduling system.
 - Localization. The UI is English-only with US date formats.
@@ -43,7 +46,7 @@ Notion pages, not in this app.
 | PCP | Primary Care Provider. |
 | 15M-OV/FU | 15-minute Office/Follow-Up visit appointment type. |
 | 30M-FP | 30-minute Family Planning Education appointment type. |
-| Base date | The date the Date Calculator counts from: past, today or future. |
+| Base date | The date the General tool counts from: past, today or future. |
 | Offset | The amount added to the base date: a number or range of days, weeks or months. |
 
 ## 3. Requirements
@@ -189,14 +192,46 @@ Decorative only; every state is reachable without it (see REQ-7.4).
 
 ### REQ-11 — Navigation
 
-- **REQ-11.1** Two tabs under the header: **Depo Shot** (default) and **Date Calculator**.
-  They follow the ARIA tabs pattern: `role="tab"`, `aria-selected`, roving `tabindex`,
-  ← / → / Home / End move between tabs.
-- **REQ-11.2** The active tab is kept in the URL hash (`#depo`, `#date-calculator`), so
-  a link or reload opens the same tool. Nothing is stored.
+- **REQ-11.1** Under the header, two tool cards act as tabs (ARIA tabs pattern:
+  `role="tab"`, `aria-selected`, roving `tabindex`, ← / → / Home / End):
+
+| Tool | Description on the card | Hash |
+| --- | --- | --- |
+| **Depo Shot** (default) | `Next injection · 11–13 weeks` | `#depo` |
+| **General** | `Any interval · days, weeks or months` | `#general` |
+
+- **REQ-11.2** The active tool is kept in the URL hash, so a link or reload opens the
+  same tool. The old `#date-calculator` hash opens **General** and is replaced with
+  `#general`. Nothing is stored.
 - **REQ-11.3** Each tool keeps its own input and result while the other is shown.
 
-### REQ-12 — Date Calculator
+### REQ-14 — Page structure and copy
+
+- **REQ-14.1** Page name **Appointment Date Calculator** (`<title>` and `h1`), subtitle
+  `Find the right dates to book follow-up appointments.` The logo is decorative.
+- **REQ-14.2** Each tool starts with one sentence saying what it does:
+  - Depo Shot: `Enter the date of the patient's last Depo-Provera injection to see when
+    the next one is due and how to book it.`
+  - General: `Pick a start date and how long after it the appointment should be.`
+- **REQ-14.3** Form copy is parallel between tools:
+
+| | Depo Shot | General |
+| --- | --- | --- |
+| Date label | `Last injection date` | `Start date` |
+| Help | `The next dose is due 11–13 weeks (77–91 days) later. Press Esc to clear.` | `The date to count from: a past date, today or a future date.` |
+| Button | `Find injection window` | `Find dates` |
+| Other help | | `Leave Latest empty to get a single date. Press Esc to clear.` |
+
+- **REQ-14.4** From 960 px wide, each tool is laid out in two columns: form on the left
+  (sticky while scrolling), result on the right. Before the first result, the right
+  column shows an empty state: `Your dates will appear here` and a line saying what to
+  enter. Below 960 px everything is one column and there is no empty state.
+- **REQ-14.5** A footer on every view: `Nothing you enter is saved or sent. This is a
+  scheduling aid — always follow clinic protocol.`
+- **REQ-14.6** The protocol wording in REQ-3 and REQ-4 (including the result headings)
+  is unchanged by this structure.
+
+### REQ-12 — General tool
 
 - **REQ-12.1** Inputs, in this order, each with a label that says what it means:
   - **Start date** (defaults to today, past or future allowed), with a **Today** button
@@ -281,7 +316,7 @@ date logic of every criterion in several US time zones.
 | AC-16 | Calculate Aug 20, 2026, then change the date to Jul 25, 2026 | Result updates to `open` without pressing the button. Clearing the date hides it with no message. |
 | AC-17 | Result shown, press Esc | Date, error and result cleared; focus on the input. |
 
-Date Calculator, today = **Nov 30, 2026** unless stated:
+General tool, today = **Nov 30, 2026** unless stated:
 
 | ID | Given | Expected |
 | --- | --- | --- |
@@ -292,8 +327,10 @@ Date Calculator, today = **Nov 30, 2026** unless stated:
 | AC-22 | Starting from Oct 20, 2026, 4 to 6 weeks | Nov 17 – Dec 1, 2026, `Open now · 1 day left`; calendar with Nov 30 ringed. |
 | AC-23 | Earliest 3, Latest 2 | `Latest can’t be less than Earliest.` on the Latest field; no summary sentence. |
 | AC-24 | Earliest `1.5` or `-1` | `Use a whole number from 0 to 365.` |
+| AC-25 | Open `index.html#general` | General tool active. ← / → switch tools. |
 | AC-26 | Start date Nov 30, 2026: empty numbers; then Earliest 1, Latest 2 weeks; then Earliest 6, months | `For example, Earliest 1 and Latest 2 in weeks gives the dates 1 to 2 weeks after Mon, Nov 30, 2026.` → `Dates 1 to 2 weeks after Mon, Nov 30, 2026.` → `The date 6 months after Mon, Nov 30, 2026.` |
-| AC-25 | Open `index.html#date-calculator` | Date Calculator tab active. ← / → switch tabs. |
+| AC-27 | Open `index.html#date-calculator` (old link) | General tool active; the URL now ends in `#general`. |
+| AC-28 | 1280 px wide, no result yet | Two columns: form left, `Your dates will appear here` right. At 375 px: one column, no empty state. |
 
 ## 5. Change process
 

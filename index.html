@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Calculate the next Depo-Provera injection window, appointment dates and the scheduling steps for clinic staff.">
+  <meta name="description" content="Find the right dates to book follow-up appointments: the Depo-Provera injection window and any interval in days, weeks or months.">
   <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#eef3f7" media="(prefers-color-scheme: light)">
   <meta name="color-scheme" content="dark light">
-  <title>Depo Shot Scheduler</title>
+  <title>Appointment Date Calculator</title>
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/logo.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -33,6 +33,9 @@
     <symbol id="icon-rotate-ccw" viewBox="0 0 24 24">
       <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
     </symbol>
+    <symbol id="icon-shield-check" viewBox="0 0 24 24">
+      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>
+    </symbol>
     <symbol id="icon-hourglass" viewBox="0 0 24 24">
       <path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>
     </symbol>
@@ -46,92 +49,122 @@
 
   <main class="app-card">
     <header class="app-header">
-      <div class="header-title">
-        <img src="assets/logo.png" alt="Depo Shot Logo" class="logo" width="48" height="48">
-        <h1>Depo Shot Scheduler</h1>
+      <img src="assets/logo.png" alt="" class="logo" width="48" height="48">
+      <div class="header-text">
+        <h1>Appointment Date Calculator</h1>
+        <p>Find the right dates to book follow-up appointments.</p>
       </div>
-      <p>Calculate next appointment windows and follow-up guidelines</p>
     </header>
 
-    <div class="tabs" role="tablist" aria-label="Tools" data-active="depo">
-      <button type="button" class="tab" role="tab" id="tab-depo" aria-controls="panel-depo" aria-selected="true" data-tab="depo">
-        <svg class="icon" aria-hidden="true"><use href="#icon-syringe"/></svg>
-        Depo Shot
+    <div class="tool-switcher" role="tablist" aria-label="Calculators">
+      <button type="button" class="tool-card" role="tab" id="tab-depo" aria-controls="panel-depo" aria-selected="true" data-tab="depo">
+        <span class="tool-icon"><svg class="icon" aria-hidden="true"><use href="#icon-syringe"/></svg></span>
+        <span class="tool-text">
+          <span class="tool-name">Depo Shot</span>
+          <span class="tool-desc">Next injection · 11–13 weeks</span>
+        </span>
       </button>
-      <button type="button" class="tab" role="tab" id="tab-dates" aria-controls="panel-dates" aria-selected="false" tabindex="-1" data-tab="date-calculator">
-        <svg class="icon" aria-hidden="true"><use href="#icon-calculator"/></svg>
-        Date Calculator
+      <button type="button" class="tool-card" role="tab" id="tab-general" aria-controls="panel-general" aria-selected="false" tabindex="-1" data-tab="general">
+        <span class="tool-icon"><svg class="icon" aria-hidden="true"><use href="#icon-calculator"/></svg></span>
+        <span class="tool-text">
+          <span class="tool-name">General</span>
+          <span class="tool-desc">Any interval · days, weeks or months</span>
+        </span>
       </button>
     </div>
 
     <section id="panel-depo" class="tab-panel" role="tabpanel" aria-labelledby="tab-depo">
-      <form id="depoForm" class="action-section" novalidate>
-        <div class="input-group">
-          <label for="lastShotDate">Date of last injection</label>
-          <input type="date" id="lastShotDate" class="field-input" name="lastShotDate" required aria-describedby="lastShotError lastShotHint">
-          <p id="lastShotError" class="field-error" hidden>
+      <div class="panel-form">
+        <p class="panel-intro">Enter the date of the patient's last Depo-Provera injection to see when the next one is due and how to book it.</p>
+        <form id="depoForm" class="action-section" novalidate>
+          <div class="input-group">
+            <label for="lastShotDate">Last injection date</label>
+            <input type="date" id="lastShotDate" class="field-input" name="lastShotDate" required aria-describedby="lastShotError lastShotHint">
+            <p id="lastShotError" class="field-error" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#icon-circle-alert"/></svg>
+              <span data-error-text></span>
+            </p>
+            <p id="lastShotHint" class="field-hint">The next dose is due 11–13 weeks (77–91 days) later. Press <kbd>Esc</kbd> to clear.</p>
+          </div>
+          <button type="submit" class="btn btn-primary">
+            <svg class="icon" aria-hidden="true"><use href="#icon-calendar-check"/></svg>
+            <span class="btn-text">Find injection window</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="panel-result">
+        <div class="result-empty" aria-hidden="true">
+          <svg class="icon" aria-hidden="true"><use href="#icon-calendar-check"/></svg>
+          <p class="result-empty-title">Your dates will appear here</p>
+          <p>Enter the last injection date and press <strong>Find injection window</strong>.</p>
+        </div>
+        <section id="resultContainer" class="result-box" aria-label="Depo Shot result" hidden></section>
+        <p id="resultAnnouncement" class="sr-only" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="panel-general" class="tab-panel" role="tabpanel" aria-labelledby="tab-general" hidden>
+      <div class="panel-form">
+        <p class="panel-intro">Pick a start date and how long after it the appointment should be.</p>
+        <form id="offsetForm" class="action-section" novalidate>
+          <div class="input-group">
+            <label for="baseDate">Start date</label>
+            <div class="input-row">
+              <input type="date" id="baseDate" class="field-input" name="baseDate" required aria-describedby="baseDateHint offsetError">
+              <button type="button" class="btn btn-ghost" id="baseTodayButton">Today</button>
+            </div>
+            <p id="baseDateHint" class="field-hint">The date to count from: a past date, today or a future date.</p>
+          </div>
+          <fieldset class="offset-group">
+            <legend>How long after the start date?</legend>
+            <div class="offset-row">
+              <div class="input-group">
+                <label for="offsetFrom">Earliest</label>
+                <input type="number" id="offsetFrom" class="field-input" name="offsetFrom" min="0" max="365" step="1" inputmode="numeric" autocomplete="off" placeholder="e.g. 1" required aria-describedby="offsetSummary offsetError offsetHint">
+              </div>
+              <div class="input-group">
+                <label for="offsetTo">Latest <span class="label-optional">(optional)</span></label>
+                <input type="number" id="offsetTo" class="field-input" name="offsetTo" min="0" max="365" step="1" inputmode="numeric" autocomplete="off" placeholder="e.g. 2" aria-describedby="offsetSummary offsetError offsetHint">
+              </div>
+              <div class="input-group">
+                <label for="offsetUnit">Unit</label>
+                <select id="offsetUnit" class="field-input" name="offsetUnit" aria-describedby="offsetSummary offsetError">
+                  <option value="days">days</option>
+                  <option value="weeks" selected>weeks</option>
+                  <option value="months">months</option>
+                </select>
+              </div>
+            </div>
+            <p id="offsetSummary" class="offset-summary"></p>
+          </fieldset>
+          <p id="offsetError" class="field-error" hidden>
             <svg class="icon" aria-hidden="true"><use href="#icon-circle-alert"/></svg>
             <span data-error-text></span>
           </p>
-          <p id="lastShotHint" class="field-hint">The next dose is due 11–13 weeks (77–91 days) after the last one. Press <kbd>Esc</kbd> to clear.</p>
-        </div>
-        <button type="submit" class="btn btn-primary">
+          <p id="offsetHint" class="field-hint">Leave Latest empty to get a single date. Press <kbd>Esc</kbd> to clear.</p>
+          <button type="submit" class="btn btn-primary">
+            <svg class="icon" aria-hidden="true"><use href="#icon-calculator"/></svg>
+            <span class="btn-text">Find dates</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="panel-result">
+        <div class="result-empty" aria-hidden="true">
           <svg class="icon" aria-hidden="true"><use href="#icon-calendar-check"/></svg>
-          <span class="btn-text">Calculate Next Appointment</span>
-        </button>
-      </form>
-
-      <!-- Display result container -->
-      <section id="resultContainer" class="result-box" aria-label="Result" hidden></section>
-      <p id="resultAnnouncement" class="sr-only" aria-live="polite"></p>
-    </section>
-
-    <section id="panel-dates" class="tab-panel" role="tabpanel" aria-labelledby="tab-dates" hidden>
-      <form id="offsetForm" class="action-section" novalidate>
-        <div class="input-group">
-          <label for="baseDate">Start date</label>
-          <div class="input-row">
-            <input type="date" id="baseDate" class="field-input" name="baseDate" required aria-describedby="baseDateHint offsetError">
-            <button type="button" class="btn btn-ghost" id="baseTodayButton">Today</button>
-          </div>
-          <p id="baseDateHint" class="field-hint">The date to count from: a past date, today or a future date.</p>
+          <p class="result-empty-title">Your dates will appear here</p>
+          <p>Pick a start date, enter how long after it and press <strong>Find dates</strong>.</p>
         </div>
-        <fieldset class="offset-group">
-          <legend>How long after the start date?</legend>
-          <div class="offset-row">
-            <div class="input-group">
-              <label for="offsetFrom">Earliest</label>
-              <input type="number" id="offsetFrom" class="field-input" name="offsetFrom" min="0" max="365" step="1" inputmode="numeric" autocomplete="off" placeholder="e.g. 1" required aria-describedby="offsetSummary offsetError offsetHint">
-            </div>
-            <div class="input-group">
-              <label for="offsetTo">Latest <span class="label-optional">(optional)</span></label>
-              <input type="number" id="offsetTo" class="field-input" name="offsetTo" min="0" max="365" step="1" inputmode="numeric" autocomplete="off" placeholder="e.g. 2" aria-describedby="offsetSummary offsetError offsetHint">
-            </div>
-            <div class="input-group">
-              <label for="offsetUnit">Unit</label>
-              <select id="offsetUnit" class="field-input" name="offsetUnit" aria-describedby="offsetSummary offsetError">
-                <option value="days">days</option>
-                <option value="weeks" selected>weeks</option>
-                <option value="months">months</option>
-              </select>
-            </div>
-          </div>
-          <p id="offsetSummary" class="offset-summary"></p>
-        </fieldset>
-        <p id="offsetError" class="field-error" hidden>
-          <svg class="icon" aria-hidden="true"><use href="#icon-circle-alert"/></svg>
-          <span data-error-text></span>
-        </p>
-        <p id="offsetHint" class="field-hint">Leave Latest empty to get a single date. Press <kbd>Esc</kbd> to reset.</p>
-        <button type="submit" class="btn btn-primary">
-          <svg class="icon" aria-hidden="true"><use href="#icon-calculator"/></svg>
-          <span class="btn-text">Calculate Date</span>
-        </button>
-      </form>
-
-      <section id="dateResultContainer" class="result-box" aria-label="Date result" hidden></section>
-      <p id="dateAnnouncement" class="sr-only" aria-live="polite"></p>
+        <section id="dateResultContainer" class="result-box" aria-label="General result" hidden></section>
+        <p id="dateAnnouncement" class="sr-only" aria-live="polite"></p>
+      </div>
     </section>
+
+    <footer class="app-footer">
+      <svg class="icon" aria-hidden="true"><use href="#icon-shield-check"/></svg>
+      <p>Nothing you enter is saved or sent. This is a scheduling aid — always follow clinic protocol.</p>
+    </footer>
   </main>
 
   <!-- Result: next window (upcoming or currently open) -->

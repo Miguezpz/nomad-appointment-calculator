@@ -1,8 +1,10 @@
-# Depo Shot Scheduler
+# Appointment Date Calculator
 
-A lightweight, static web application that helps clinic staff quickly calculate the next
-administration window for Depo-Provera (Depo Shot) injections, and any other appointment
-date that is "X to Y days, weeks or months after" a date.
+A lightweight, static web application that helps clinic staff find the right dates to book
+follow-up appointments. It has two tools:
+
+*   **Depo Shot:** the next Depo-Provera injection window (11–13 weeks) and how to book it.
+*   **General:** the dates X to Y days, weeks or months after any date.
 
 Instead of counting weeks on a calendar, staff enter the date of the patient's last
 injection. The app calculates the 11 to 13-week window, shows whether the patient is
@@ -28,9 +30,9 @@ early, on time or past due, and gives the exact scheduling instructions for that
 *   **Live recalculation:** After the first result, changing the date updates it on its
     own. **Esc** clears everything.
 *   **Light and dark themes:** Follows the device setting.
-*   **Responsive and accessible:** Works on phones and desktop, with keyboard and
-    screen reader support.
-*   **Date Calculator tab:** Find the dates X to Y days, weeks or months after any past,
+*   **Responsive and accessible:** One column on phones; on desktop the form and the
+    result sit side by side. Keyboard and screen reader support.
+*   **General tool:** Find the dates X to Y days, weeks or months after any past,
     present or future date (today by default). Shows the dates with weekdays, a countdown, a
     calendar and a timeline, and flags weekend dates with the closest weekdays. For what
     to book in each case (e.g. postpartum), see the clinic's Notion pages.
@@ -40,15 +42,15 @@ early, on time or past due, and gives the exact scheduling instructions for that
 
 1. Clone or download the repository.
 2. Open `index.html` in any modern web browser.
-3. Select the date of the patient's last injection.
-4. Press **Enter** or click **Calculate Next Appointment**.
+3. In **Depo Shot**, select the **Last injection date**.
+4. Press **Enter** or click **Find injection window**.
 5. Follow the instructions shown to schedule the appointment.
 
-For other appointments, open the **Date Calculator** tab (or `index.html#date-calculator`):
+For other appointments, choose **General** (or open `index.html#general`):
 pick the **Start date**, then say how long after it: **Earliest** and, optionally,
 **Latest**, in days, weeks or months. A sentence under the fields restates what will be
 calculated (e.g. "Dates 1 to 2 weeks after Mon, Nov 30, 2026."). Leave **Latest** empty
-for a single date.
+for a single date, then press **Find dates**.
 
 ## Scheduling Rules
 
