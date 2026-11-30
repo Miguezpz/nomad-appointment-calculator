@@ -88,7 +88,7 @@ tests/run.js    Date logic checks (Node, no dependencies)
 ## Tech Stack
 
 *   HTML5 (`<template>`, native date input, SVG icon sprite)
-*   CSS3 (custom properties, `backdrop-filter`, media queries)
+*   CSS3 (custom properties, grid, `:has()`, media queries)
 *   Vanilla JavaScript (`Intl.DateTimeFormat`, no dependencies)
 
 ## Disclaimer

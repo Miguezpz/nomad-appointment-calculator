@@ -140,11 +140,11 @@ Formatters (all `en-US`): `longDate` (`Nov 5, 2026`), `shortDate` (`Nov 5`),
 ### UI (inside `DOMContentLoaded`)
 
 Three init functions, each with its own state: `initTabs()`, `initDepo()` and
-`initDateCalculator()`. Shared rendering helpers sit below them: `swapResult()` (view
-transition and `data-motion`), `hideResult()`, `revealResult()`, `buildTimeline()`
-(takes labels and day numbers, so both tools use it), `buildCalendar()`,
-`fillFields()`, `countUp()` and `setFieldError()`. `canAnimate()` is false under
-reduced motion or in a hidden tab, where frames don't run.
+`initDateCalculator()`. Shared rendering helpers sit below them: `swapResult()`
+(replaces the result and sets `data-status`), `hideResult()`, `revealResult()`,
+`buildTimeline()` (takes labels and day numbers, so both tools use it),
+`buildCalendar()`, `fillFields()` and `setFieldError()`. There is no animation code in
+JS; the only motion is a CSS fade on `.result-content`.
 
 Depo Shot:
 
@@ -156,10 +156,9 @@ submit ─▶ calculateDepoDates()
                        ├─ getInjectionWindow()
                        ├─ buildResult(): clone template, fillFields(),
                        │    buildCalendar() and buildTimeline() into their slots
-                       ├─ apply: replaceChildren(), data-status, data-motion
-                       │    (inside document.startViewTransition() for later updates)
+                       ├─ swapResult(): replaceChildren(), data-status
                        ├─ announcement text for screen readers
-                       └─ first reveal only: countUp() + revealResult()
+                       └─ first reveal only: revealResult()
 
 input (debounced, after first valid result) ─▶ updateFromInput()   no focus change
 Esc in the form ─▶ resetForm()                 clears everything, live updates off
@@ -174,10 +173,6 @@ submit / input (debounced after the first result) ─▶ calculate(live)
             └─ renderRange() ─▶ getDateRange(), buildRangeResult(), swapResult()
 Esc in the form ─▶ resetForm()                 base date back to today, numbers cleared
 ```
-
-`data-motion` on each result container tells CSS how to animate: `enter` (first reveal:
-stagger, count-up, timeline slide, calendar cascade), `update` (quick fade where view
-transitions aren't supported) or `none` (the browser's view transition handles it).
 
 `fillFields(root, values)` sets `textContent` on every `[data-field]` element, so
 values are never parsed as HTML.
@@ -200,14 +195,15 @@ These rules prevent the off-by-one bugs this app had before:
 Sections, in order: tokens and reset → card → form controls → result → timeline →
 instructions → badges → responsive and accessibility. Section headers are in Spanish.
 
+- **Style.** Flat work-tool look (REQ-10): solid `--bg`, `--surface` and `--surface-2`,
+  1 px `--border`, one accent (`--primary`), sentence-case labels. No blur, glows,
+  gradients or hatch patterns; motion is a 150 ms fade on new results only.
 - **Tokens.** Everything themable is a custom property on `:root`: background and
   surfaces, `--primary` (the logo's teal), text colors, radii, and status colors
   (`--success`, `--info`, `--error`, `--warning`, each with `-bg` and `-border` variants).
 - **Themes.** Dark by default; a `prefers-color-scheme: light` block redefines the same
   tokens, with darker status colors so text stays AA on white. Components never branch
   on the theme.
-- **Registered properties.** `@property` registers `--today` (number) and `--accent*`
-  (colors) so the marker can slide from day 0 and status colors can transition.
 - **Status theming.** `.result-box` defines `--accent`, `--accent-bg` and
   `--accent-border`. `[data-status="upcoming"]` and `[data-status="expired"]` remap them,
   and every status-colored element (icon, pill, callout, timeline window, border) reads
@@ -216,23 +212,22 @@ instructions → badges → responsive and accessibility. Section headers are in
   `--window-start` and `--window-end`. The **Today** label uses
   `translate: calc(var(--today) * -100%)` so it's left-aligned at the start, centered in
   the middle and right-aligned at the end, and never overflows.
-- **Glass card.** `body::before` paints fixed radial glows so the card's
-  `backdrop-filter` has something to blur.
 - **Badges.** `.badge-pcp` (`#33CC33`) and `.badge-dalila` (`#FF009A`) match the colors
   of the clinic's scheduling system, with dark text for contrast.
-- **Inputs.** `.field-input` styles date, text and select inputs alike (hover, focus,
-  `aria-invalid` shake).
+- **Inputs.** `.field-input` styles date, number and select inputs alike (hover,
+  focus ring, red border when `aria-invalid`).
 - **Appointment screenshots** are never scaled above their natural size (stays sharp)
   and link to the full-size image.
 - **Calendar.** Two 7-column grids (weekday header + days); JS sets
   `grid-column-start` on the first day so it falls under its weekday, plus
-  `data-weekend|today|past|edge` flags and `--i` for the cascade delay.
+  `data-weekend|today|past|edge` flags.
 - **Responsive.** One breakpoint at 480 px. The date tiles use
   `repeat(auto-fit, minmax(150px, 1fr))` and stack on narrow screens; the summary strip
   stacks too.
+- **Tool switcher.** A segmented control: the selected tool gets the surface color, a
+  border and its name in `--primary`.
 - **Accessibility.** `[hidden]` is forced to `display: none`, `:focus-visible` rings on
-  all controls, and `prefers-reduced-motion` turns off animations, their delays and view
-  transitions (JS also skips the count-up and view transitions).
+  all controls, and `prefers-reduced-motion` turns off every animation and transition.
 
 ## Constraints and trade-offs
 
