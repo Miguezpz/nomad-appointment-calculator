@@ -222,14 +222,13 @@ body::before {
   gap: var(--space-4);
 }
 
+/* Mismo ícono que la pestaña: esquinas redondeadas de app, no círculo */
 .logo {
   width: 48px;
   height: 48px;
   flex-shrink: 0;
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 4px rgba(50, 194, 171, 0.12),
-    0 8px 24px -6px rgba(50, 194, 171, 0.55);
+  border-radius: 11px;
+  box-shadow: 0 8px 24px -8px var(--primary-glow);
 }
 
 .app-header h1 {
