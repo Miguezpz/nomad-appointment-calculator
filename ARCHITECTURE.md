@@ -198,9 +198,9 @@ These rules prevent the off-by-one bugs this app had before:
 Sections, in order: tokens and reset → card → form controls → result → timeline →
 instructions → badges → responsive and accessibility. Section headers are in Spanish.
 
-- **Style.** Flat work-tool look (REQ-10) in the "Raspberry" palette: solid `--surface`
-  and `--surface-2`, 1 px `--border`, raspberry `--primary` for actions and the active
-  tool (`--primary-bg` / `--primary-border` for its soft fill), teal `--secondary` for
+- **Style.** Work tool with a futuristic finish (REQ-10) in the "Raspberry" palette:
+  `--surface` and `--surface-2`, 1 px `--border`, raspberry `--primary` for actions and
+  the active tool (`--primary-bg` / `--primary-border` for its soft fill), teal `--secondary` for
   module headings, date labels and step numbers, `--secondary-bg` /
   `--secondary-border` behind the instruction steps, and `--header-bg` /
   `--header-text` / `--header-muted` for the solid card header. Modules that show
@@ -209,8 +209,21 @@ instructions → badges → responsive and accessibility. Section headers are in
   equal to `--card-pad-x` / `--card-pad-y`. The page behind the card is `--bg` (soft
   pink) with a dot grid in `--bg-dot` every `--bg-dot-gap`,
   the only pattern. The grid lives on a fixed `body::before` that drifts one gap every
-  4 s (`transform` only, so it stays on the GPU). No blur, glows, visible gradients or
-  hatch patterns. Other motion (REQ-10.3): `.result-content` rises and fades in; the
+  4 s (`transform` only, so it stays on the GPU).
+- **Futuristic finish.** All through tokens:
+  - **Glows:** two static radial glows (`--bg-glow-1` raspberry, `--bg-glow-2` teal) are
+    painted on `body` with `background-attachment: fixed`, under the drifting dots.
+  - **Glass card:** `.app-card` uses a translucent `--card-bg` with
+    `backdrop-filter: blur()`, a `--card-highlight` inset top edge and `--card-shadow`.
+    An `@supports not (backdrop-filter)` fallback paints `--surface` instead.
+  - **Gradients:** `--primary-gradient` on `.btn` (with `--primary-glow` underneath),
+    `--header-gradient` on `.app-header`, `--primary-bg-gradient` on the active tool.
+    Every gradient stop meets AA with the text on it.
+  - **Status glow:** `.result-box` layers a top-down `--accent-bg` fade over `--surface`
+    and a soft `--accent` glow. Both read the `@property`-registered accents, so they
+    cross-fade too.
+  - **Print:** `@media print` strips all of it.
+- **Other motion (REQ-10.3)**: `.result-content` rises and fades in; the
   `--accent*` status colors are registered with `@property` so `.result-box` can
   cross-fade them; buttons scale on `:active`, tool cards lift on hover and focus
   rings ease in (`focus-in` keyframes).

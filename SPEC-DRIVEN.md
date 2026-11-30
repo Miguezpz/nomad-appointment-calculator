@@ -4,7 +4,7 @@ This is the source of truth for what the app does. Behavior changes start here:
 update the spec, then the code, then verify against the acceptance criteria below.
 
 - **Status:** Implemented
-- **Last updated:** 2026-11-30 ("Raspberry" palette: raspberry primary, teal secondary, rose neutrals)
+- **Last updated:** 2026-11-30 (futuristic finish: background glows, glass card, gradients)
 - **Related:** [ARCHITECTURE.md](ARCHITECTURE.md) (how it's built), [README.md](README.md) (how to use it)
 
 ## 1. Purpose
@@ -190,21 +190,32 @@ Heading **Time Window Expired**. Shows the missed deadline (window end), the cal
 
 ### REQ-10 — Visual style and motion
 
-The page is a work tool, so it looks plain and stays out of the way.
+The page is a work tool with an elegant, futuristic finish: soft light and glass behind
+the content, while the content itself (text, dates, statuses) stays crisp and readable.
 
-- **REQ-10.1** Flat surfaces: solid cards with 1 px borders, no glass blur, background
-  glows, visible gradients, glowing shadows or hatch patterns. "Raspberry" palette:
+- **REQ-10.1** "Raspberry" palette with a futuristic finish:
   - **Primary, raspberry** (the logo's color): buttons, links, focus rings and the
-    active tool, which gets a soft raspberry fill. The card header is a solid deep
-    raspberry band with light text.
+    active tool. The main button is a diagonal raspberry gradient with a soft raspberry
+    glow underneath; the active tool has a soft raspberry gradient fill. The card header
+    is a diagonal gradient from deep raspberry to plum with light text.
   - **Secondary, teal**: result module headings, step numbers, date labels and calendar
     weekday names. The instruction steps sit on a soft teal fill. Modules that show
     status colors (summary, date tiles, calendar) stay on neutral surfaces.
-  - **Rose neutrals**: the page background is a soft pink tint with a 1 px raspberry
-    dot grid, the only pattern allowed; cards, fields and lines are white and blush
-    (deep plum-brown in the dark theme).
+  - **Rose neutrals**: the page background is a soft pink tint (deep plum-brown in the
+    dark theme) with two large, blurred glows behind the card (raspberry at the top
+    left, teal at the bottom right) and a 1 px raspberry dot grid, the only pattern
+    allowed. Fields and lines are white and blush.
+  - **Glass card**: the main card is translucent with a background blur, a thin light
+    edge along the top and a soft drop shadow, so the glows show through it. Browsers
+    without blur get a solid card.
+  - **Status glow**: the result box fades from its status tint at the top into the
+    card, with a soft glow in the status color; the timeline's elapsed part fades into
+    the status color.
+  - Not allowed: hatch patterns, gradient text, neon outlines, more glows or colors than
+    the above.
   - Status colors only for status (REQ-2.3). The clinic badge colors stay as they are.
-  - All text meets WCAG AA (4.5:1) in both themes.
+  - All text meets WCAG AA (4.5:1) in both themes, including on every gradient stop.
+  - Printing drops glows, glass, gradients and shadows (plain white page).
 - **REQ-10.2** Labels and headings in sentence case (no all-caps letter-spaced labels).
   Figures use tabular numbers.
 - **REQ-10.3** Motion is short and, apart from the background, only answers something
@@ -393,6 +404,7 @@ General tool, today = **Nov 30, 2026** unless stated:
 | AC-34 | Press the theme button (reduced motion off) | The new theme grows as a circle from the button and the icon turns in. With reduced motion, or a browser without view transitions, the theme switches at once. Printing never animates. |
 | AC-35 | Depo: Aug 20, 2026, then change the date to Jul 25, 2026 | The result rises into place; the blue `upcoming` colors cross-fade to the green `open` colors. |
 | AC-36 | Any result, both themes | Card header is a solid deep-raspberry band with light text; the active tool has a soft raspberry fill; the button is raspberry; module headings and step numbers are teal and the steps sit on soft teal. Summary, date tiles and calendar stay neutral, so `upcoming` (blue), `open` (green), `expired` (red) and the weekend warning (amber) read clearly. Printed: header without a fill, dark text. |
+| AC-37 | Desktop, both themes, Depo result `open` | Raspberry glow top-left and teal glow bottom-right show softly through the translucent card; header and button are raspberry gradients, the button glows; the result box fades from green at the top and has a faint green glow. All text stays readable. Printed: no glows, glass, gradients or shadows. |
 
 ## 5. Change process
 
