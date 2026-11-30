@@ -13,14 +13,6 @@ const MAX_OFFSET = 365;
 const OFFSET_UNITS = ['days', 'weeks', 'months'];
 const CALENDAR_MAX_DAYS = 42; // Longer windows make the calendar too tall to scan
 
-// Postpartum protocol presets: numbers only; the protocol wording lives in index.html
-const POSTPARTUM_PRESETS = {
-    pain: { asap: true },
-    natural: { from: 4, to: 6, unit: 'weeks', baseLabel: 'Delivery date', baseNoun: 'delivery date', timelineLabel: 'Delivery' },
-    csection: { from: 1, to: 2, unit: 'weeks', baseLabel: 'Discharge date', baseNoun: 'discharge date', timelineLabel: 'Discharge' },
-};
-const DEFAULT_BASE = { baseLabel: 'Starting from', baseNoun: 'start date', timelineLabel: 'Start' };
-
 // US date formats (Example: Mar 19, 2026)
 const longDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
@@ -279,9 +271,9 @@ function describeRangeCountdown(range) {
 }
 
 // Second summary figure: how far the window is from the base date, in days
-function describeOffsetSpan(range, baseNoun) {
+function describeOffsetSpan(range) {
     const value = range.isSingleDay ? range.startDay : `${range.startDay}–${range.endDay}`;
-    return { value, unit: dayUnit(range.endDay), caption: `after the ${baseNoun}` };
+    return { value, unit: dayUnit(range.endDay), caption: 'after the start date' };
 }
 
 // "1 week", "6 weeks", "0 days"
@@ -348,7 +340,6 @@ document.addEventListener('DOMContentLoaded', () => {
         onTime: document.getElementById('onTimeTemplate'),
         expired: document.getElementById('expiredTemplate'),
         range: document.getElementById('rangeTemplate'),
-        asap: document.getElementById('asapTemplate'),
         timeline: document.getElementById('timelineTemplate'),
         calendar: document.getElementById('calendarTemplate'),
         calendarDay: document.getElementById('calendarDayTemplate'),
@@ -573,15 +564,10 @@ document.addEventListener('DOMContentLoaded', () => {
             to: document.getElementById('offsetTo'),
             unit: document.getElementById('offsetUnit'),
         };
-        const baseLabel = document.getElementById('baseDateLabel');
         const todayButton = document.getElementById('baseTodayButton');
         const errorElement = document.getElementById('offsetError');
         const resultContainer = document.getElementById('dateResultContainer');
         const announcement = document.getElementById('dateAnnouncement');
-        const guide = document.getElementById('postpartumGuide');
-        const presetButtons = [...document.querySelectorAll('[data-preset]')];
-
-        let activePreset = null;
         let liveUpdates = false;
         let liveTimer = 0;
         let renderedKey = '';
@@ -594,11 +580,9 @@ document.addEventListener('DOMContentLoaded', () => {
             calculate(false);
         });
 
-        Object.entries(fields).forEach(([name, field]) => {
+        Object.values(fields).forEach((field) => {
             field.addEventListener('input', () => {
                 showError('');
-                // A preset owns the offset: editing it by hand means the preset no longer applies
-                if (name !== 'base' && activePreset) setPreset(null);
                 scheduleLiveUpdate(LIVE_UPDATE_DELAY_MS);
             });
         });
@@ -607,10 +591,6 @@ document.addEventListener('DOMContentLoaded', () => {
             fields.base.value = toInputValue(startOfToday());
             showError('');
             scheduleLiveUpdate(0);
-        });
-
-        presetButtons.forEach((button) => {
-            button.addEventListener('click', () => applyPreset(button.dataset.preset));
         });
 
         form.addEventListener('keydown', (event) => {
@@ -633,8 +613,8 @@ document.addEventListener('DOMContentLoaded', () => {
         function calculate(live) {
             const raw = {
                 base: fields.base.value,
-                from: fields.from.value,
-                to: fields.to.value,
+                from: readNumber(fields.from),
+                to: readNumber(fields.to),
                 unit: fields.unit.value,
             };
             if (live && (!raw.base || !raw.from.trim())) {
@@ -657,14 +637,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         function renderRange(value) {
             const today = startOfToday();
-            const key = [value.base.getTime(), value.from, value.to, value.unit, today.getTime(), activePreset].join('|');
+            const key = [value.base.getTime(), value.from, value.to, value.unit, today.getTime()].join('|');
             if (!resultContainer.hidden && key === renderedKey) {
                 revealResult(resultContainer);
                 return;
             }
 
             const range = getDateRange(value, today);
-            const content = buildRangeResult(range, currentBase(), today);
+            const content = buildRangeResult(range, today);
             const countdownValue = content.querySelector('[data-field="countdownValue"]');
             const isFirstReveal = swapResult(resultContainer, content, range.status);
             renderedKey = key;
@@ -681,10 +661,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        function buildRangeResult(range, base, today) {
+        function buildRangeResult(range, today) {
             const content = templates.range.content.cloneNode(true);
             const countdown = describeRangeCountdown(range);
-            const span = describeOffsetSpan(range, base.baseNoun);
+            const span = describeOffsetSpan(range);
             const weekendNote = describeWeekendNote(range);
 
             fillFields(content, {
@@ -717,7 +697,7 @@ document.addEventListener('DOMContentLoaded', () => {
             else calendarSlot.remove();
 
             content.querySelector('[data-slot="timeline"]').replaceWith(buildTimeline({
-                startLabel: `${base.timelineLabel} · ${shortDate.format(range.base)}`,
+                startLabel: `Start · ${shortDate.format(range.base)}`,
                 windowLabel: formatOffsetShort(range),
                 totalDays: getTimelineDays(range),
                 windowStartDay: range.startDay,
@@ -728,67 +708,9 @@ document.addEventListener('DOMContentLoaded', () => {
             return content;
         }
 
-        function applyPreset(id) {
-            clearTimeout(liveTimer);
-            showError('');
-
-            // Pressing the active preset again turns it off
-            if (activePreset === id) {
-                setPreset(null);
-                scheduleLiveUpdate(0);
-                return;
-            }
-
-            const preset = POSTPARTUM_PRESETS[id];
-            setPreset(id);
-            guide.open = true;
-
-            if (preset.asap) {
-                renderAsap();
-                return;
-            }
-
-            fields.from.value = preset.from;
-            fields.to.value = preset.to;
-            fields.unit.value = preset.unit;
-            calculate(false);
-            // Staff next enter the delivery or discharge date
-            fields.base.focus();
-        }
-
-        function setPreset(id) {
-            const wasAsap = Boolean(POSTPARTUM_PRESETS[activePreset]?.asap);
-            activePreset = id;
-
-            presetButtons.forEach((button) => {
-                button.setAttribute('aria-pressed', String(button.dataset.preset === id));
-            });
-            guide.querySelectorAll('[data-case]').forEach((item) => {
-                item.toggleAttribute('data-active', item.dataset.case === id);
-            });
-            baseLabel.textContent = currentBase().baseLabel;
-
-            if (wasAsap) hide();
-        }
-
-        function currentBase() {
-            const preset = POSTPARTUM_PRESETS[activePreset];
-            return preset && !preset.asap ? preset : DEFAULT_BASE;
-        }
-
-        function renderAsap() {
-            // The ASAP answer doesn't depend on the form, so form edits mustn't replace it
-            liveUpdates = false;
-            swapResult(resultContainer, templates.asap.content.cloneNode(true), 'asap');
-            renderedKey = 'asap';
-            announcement.textContent = 'Book as soon as possible. No waiting period.';
-            revealResult(resultContainer);
-        }
-
         function resetForm() {
             clearTimeout(liveTimer);
             liveUpdates = false;
-            setPreset(null);
             fields.base.value = toInputValue(startOfToday());
             fields.from.value = '';
             fields.to.value = '';
@@ -796,6 +718,11 @@ document.addEventListener('DOMContentLoaded', () => {
             showError('');
             hide();
             fields.from.focus();
+        }
+
+        // A number input reports '' for text it can't parse; pass something invalid instead
+        function readNumber(input) {
+            return input.validity.badInput ? 'invalid' : input.value;
         }
 
         // The error is shared; aria-invalid goes on the field that failed
