@@ -117,7 +117,7 @@ Heading **Time Window Expired**. Shows the missed deadline (window end), the cal
 - **REQ-5.1** A horizontal track runs from the last shot (day 0) to day 105 (15 weeks),
   with a faint tick at every week.
 - **REQ-5.2** The window (days 77–91) is highlighted in the status color. Days 92–105
-  are marked as overdue with a red hatch.
+  are marked as overdue with a flat light-red band.
 - **REQ-5.3** A **Today** marker shows days since the last shot, clamped to the track
   when today is past day 105. Its label reads `Today · day N` with the real N, even
   when the marker is clamped.
@@ -155,8 +155,8 @@ Heading **Time Window Expired**. Shows the missed deadline (window end), the cal
 - **REQ-7.2** The input is marked `aria-invalid="true"` while an error is shown, and is
   described by the error and the hint text.
 - **REQ-7.3** A polite live region announces a one-line summary of each result.
-- **REQ-7.4** Animations are disabled when the user prefers reduced motion, including
-  the count-up of the main figure, staggered delays and view transitions.
+- **REQ-7.4** Animations and transitions are disabled when the user prefers reduced
+  motion.
 - **REQ-7.5** Text meets WCAG AA contrast, including the appointment badges, in both
   themes.
 - **REQ-7.6** The page follows the device theme: dark by default, light when
@@ -178,17 +178,20 @@ Heading **Time Window Expired**. Shows the missed deadline (window end), the cal
 - **REQ-9.3** The month is shown on the first day and on the 1st of a month.
 - **REQ-9.4** Each day has a screen reader label, e.g. `Thu, Nov 5, 2026, window opens`.
 
-### REQ-10 — Motion
+### REQ-10 — Visual style and motion
 
-Decorative only; every state is reachable without it (see REQ-7.4).
+The page is a work tool, so it looks plain and stays out of the way.
 
-- **REQ-10.1** The first result reveals its sections in a short stagger; the main figure
-  counts up; the timeline window grows and the Today marker slides into place; calendar
-  days appear in sequence.
-- **REQ-10.2** Later recalculations (REQ-6.6) cross-fade instead of replaying the
-  entrance, with the Today marker moving to its new position where the browser supports
-  view transitions.
-- **REQ-10.3** An error shakes the input briefly. The open status dot pulses.
+- **REQ-10.1** Flat surfaces: solid background and cards with 1 px borders. No glass
+  blur, background glows, gradients, glowing shadows or hatch patterns. One accent
+  color (the logo's teal) for actions and the active tool; status colors only for
+  status (REQ-2.3).
+- **REQ-10.2** Labels and headings in sentence case (no all-caps letter-spaced labels).
+  Figures use tabular numbers.
+- **REQ-10.3** Motion is limited to a 150 ms fade when a result appears or changes, and
+  short color transitions on hover and focus. No count-ups, staggered entrances,
+  sliding markers, pulsing, shaking or view-transition morphs. With reduced motion
+  (REQ-7.4) the fade is off too.
 
 ### REQ-11 — Navigation
 

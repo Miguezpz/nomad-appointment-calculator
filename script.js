@@ -8,7 +8,6 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 // Old links to the General tool used #date-calculator (REQ-11.2)
 const TAB_ALIASES = { 'date-calculator': 'general' };
 const LIVE_UPDATE_DELAY_MS = 400; // Long enough to type a year without flashing year 0002
-const COUNT_UP_MS = 600;
 
 // Date Calculator
 const MAX_OFFSET = 365;
@@ -365,7 +364,6 @@ document.addEventListener('DOMContentLoaded', () => {
         calendarDay: document.getElementById('calendarDayTemplate'),
     };
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let countUpFrame = 0;
 
     initTabs();
     initDepo();
@@ -518,7 +516,6 @@ document.addEventListener('DOMContentLoaded', () => {
         function renderResult(lastShotDate, today) {
             const injectionWindow = getInjectionWindow(lastShotDate, today);
             const content = buildResult(injectionWindow, lastShotDate, today);
-            const countdownValue = content.querySelector('[data-field="countdownValue"]');
             const isFirstReveal = swapResult(resultContainer, content, injectionWindow.status);
             renderedKey = resultKey(lastShotDate, today);
 
@@ -526,10 +523,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? `Time window expired. The deadline was ${weekdayDate.format(injectionWindow.end)}. Treatment must be restarted.`
                 : `Next injection window: ${weekdayDate.format(injectionWindow.start)} to ${weekdayDate.format(injectionWindow.end)}. ${describeStatus(injectionWindow)}.`;
 
-            if (isFirstReveal) {
-                countUp(countdownValue, describeCountdown(injectionWindow).value);
-                revealResult(resultContainer);
-            }
+            if (isFirstReveal) revealResult(resultContainer);
         }
 
         function buildResult(injectionWindow, lastShotDate, today) {
@@ -679,7 +673,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const range = getDateRange(value, today);
             const content = buildRangeResult(range, today);
-            const countdownValue = content.querySelector('[data-field="countdownValue"]');
             const isFirstReveal = swapResult(resultContainer, content, range.status);
             renderedKey = key;
 
@@ -689,10 +682,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const weekendNote = describeWeekendNote(range);
             announcement.textContent = `${range.isSingleDay ? 'Appointment date' : 'Appointment window'}: ${when}. ${describeRangeStatus(range)}.${weekendNote ? ` ${weekendNote}` : ''}`;
 
-            if (isFirstReveal) {
-                countUp(countdownValue, describeRangeCountdown(range).value);
-                revealResult(resultContainer);
-            }
+            if (isFirstReveal) revealResult(resultContainer);
         }
 
         function buildRangeResult(range, today) {
@@ -777,28 +767,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // Puts new content in a result box; returns true when it was hidden before
     function swapResult(container, content, status) {
         const isFirstReveal = container.hidden;
-        const useViewTransition = !isFirstReveal && canAnimate()
-            && typeof document.startViewTransition === 'function';
-
-        const apply = () => {
-            container.replaceChildren(content);
-            container.dataset.status = status;
-            // enter: staggered reveal; update: quick fade where view transitions aren't supported
-            container.dataset.motion = isFirstReveal ? 'enter' : (useViewTransition ? 'none' : 'update');
-            container.hidden = false;
-        };
-
-        if (useViewTransition) {
-            // A newer update or a hidden tab skips the animation; the content still changes
-            document.startViewTransition(apply).ready.catch(() => {});
-        } else {
-            apply();
-        }
+        container.replaceChildren(content);
+        container.dataset.status = status;
+        container.hidden = false;
         return isFirstReveal;
     }
 
     function hideResult(container, announcement) {
-        cancelAnimationFrame(countUpFrame);
         container.hidden = true;
         container.replaceChildren();
         announcement.textContent = '';
@@ -847,7 +822,6 @@ document.addEventListener('DOMContentLoaded', () => {
             cell.toggleAttribute('data-today', day.isToday);
             cell.toggleAttribute('data-past', day.isPast);
             cell.toggleAttribute('data-edge', day.isStart || day.isEnd);
-            cell.style.setProperty('--i', index);
             // Sunday-first grid: the first day starts under its weekday
             if (index === 0) cell.style.gridColumnStart = day.date.getDay() + 1;
 
@@ -863,34 +837,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Animates the main figure from 0; the final value is already in the DOM for reduced motion
-    function countUp(element, target) {
-        cancelAnimationFrame(countUpFrame);
-        if (!canAnimate() || typeof target !== 'number' || target < 2) return;
-
-        const startTime = performance.now();
-        const step = (now) => {
-            const progress = Math.min((now - startTime) / COUNT_UP_MS, 1);
-            const eased = 1 - Math.pow(1 - progress, 3);
-            element.textContent = Math.round(target * eased);
-            if (progress < 1) countUpFrame = requestAnimationFrame(step);
-        };
-        element.textContent = 0;
-        countUpFrame = requestAnimationFrame(step);
-    }
-
-    // A background tab draws no frames, so frame-based updates would stall until it's shown
-    function canAnimate() {
-        return !reducedMotion.matches && document.visibilityState === 'visible';
-    }
-
     function setFieldError(input, errorElement, message) {
         errorElement.querySelector('[data-error-text]').textContent = message;
         errorElement.hidden = !message;
         input.removeAttribute('aria-invalid');
-        if (message) {
-            void input.offsetWidth; // Restart the shake when the same error repeats
-            input.setAttribute('aria-invalid', 'true');
-        }
+        if (message) input.setAttribute('aria-invalid', 'true');
     }
 });

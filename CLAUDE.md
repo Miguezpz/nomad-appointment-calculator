@@ -74,8 +74,10 @@ for each new acceptance criterion), then check the UI by hand against SPEC-DRIVE
   `--accent*` on `.result-box[data-status]`, not per-element overrides.
 - Keep accessibility intact: `aria-invalid`, `aria-describedby`, the
   `#resultAnnouncement` live region, `:focus-visible` styles, reduced-motion support.
-- **Motion is decorative.** Gate entrance animations on `data-motion="enter"`, and make
-  sure the reduced-motion block (and `reducedMotion` in JS) turns any new animation off.
+- **Keep the design plain (REQ-10).** Flat surfaces, 1 px borders, one accent color,
+  sentence-case labels. Don't add glass blur, background glows, gradients, glowing
+  shadows, icon tiles, count-ups, staggered or pulsing animations. The only motion is
+  the short fade on new results; the reduced-motion block must turn off anything new.
 
 ## Conventions
 
