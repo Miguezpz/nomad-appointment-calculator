@@ -1,32 +1,42 @@
 /* ==========================================================================
    Variables Globales & Reset
-   Estilo plano de herramienta de trabajo: superficies sólidas, bordes de 1 px,
-   un solo color de acento. Sin vidrio, brillos, degradados ni animaciones
-   decorativas (REQ-10). Única excepción: la cuadrícula de puntos del fondo, que
-   deriva despacio (REQ-10.3).
+   Estilo plano de herramienta de trabajo: superficies sólidas, bordes de 1 px.
+   Paleta "Atardecer" (REQ-10.1): naranja primario, índigo secundario, neutros
+   cálidos. Sin vidrio, brillos ni degradados; única excepción: la cuadrícula de
+   puntos del fondo, que deriva despacio (REQ-10.3).
    ========================================================================== */
 :root {
   color-scheme: dark;
 
-  /* Fondo con tinte teal y cuadrícula de puntos (REQ-10.1) */
-  --bg: #0b1312;
-  --bg-dot: rgba(45, 212, 191, 0.09);
+  /* Fondo arena tostado y cuadrícula de puntos naranja (REQ-10.1) */
+  --bg: #1a1009;
+  --bg-dot: rgba(251, 146, 60, 0.1);
   --bg-dot-gap: 20px;
-  --surface: #16191d;
-  --surface-2: #1c2025;
-  --border: #2a2f36;
-  --border-strong: #3c434c;
-  --tick: rgba(255, 255, 255, 0.12);
+  --surface: #221912;
+  --surface-2: #2b2019;
+  --border: #3d2f24;
+  --border-strong: #5a4535;
+  --tick: rgba(255, 237, 220, 0.12);
   --card-shadow: none;
 
-  /* Teal del logo */
-  --primary: #2dd4bf;
-  --primary-hover: #5eead4;
-  --primary-ink: #04221e;
-  --focus-ring: rgba(45, 212, 191, 0.35);
+  /* Naranja del logo: acciones, foco y herramienta activa */
+  --primary: #fb923c;
+  --primary-hover: #fdba74;
+  --primary-ink: #2a1205;
+  --primary-bg: #3a1f0e;
+  --primary-border: #7c3a12;
+  --focus-ring: rgba(251, 146, 60, 0.35);
 
-  --text-main: #e8eaed;
-  --text-muted: #9aa3ad;
+  /* Índigo: encabezado, títulos de módulo y módulos del resultado */
+  --secondary: #a5b4fc;
+  --secondary-bg: #1c1f45;
+  --secondary-border: #2f3470;
+  --header-bg: #1c1f45;
+  --header-text: #f6ece3;
+  --header-muted: #a5b4fc;
+
+  --text-main: #f6ece3;
+  --text-muted: #bba796;
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   --radius-sm: 6px;
@@ -47,22 +57,22 @@
   --text-lg: 1.25rem;
   --text-xl: 1.5rem;
 
-  /* Colores de Estado */
+  /* Colores de Estado: tonos lejos del naranja y del índigo (REQ-2.3) */
   --success: #4ade80;
-  --success-bg: rgba(74, 222, 128, 0.1);
-  --success-border: rgba(74, 222, 128, 0.3);
+  --success-bg: rgba(74, 222, 128, 0.12);
+  --success-border: rgba(74, 222, 128, 0.32);
 
-  --info: #60a5fa;
-  --info-bg: rgba(96, 165, 250, 0.1);
-  --info-border: rgba(96, 165, 250, 0.3);
+  --info: #38bdf8;
+  --info-bg: rgba(56, 189, 248, 0.12);
+  --info-border: rgba(56, 189, 248, 0.32);
 
-  --error: #f87171;
-  --error-bg: rgba(248, 113, 113, 0.1);
-  --error-border: rgba(248, 113, 113, 0.32);
+  --error: #fb7185;
+  --error-bg: rgba(251, 113, 133, 0.12);
+  --error-border: rgba(251, 113, 133, 0.34);
 
   --warning: #facc15;
-  --warning-bg: rgba(250, 204, 21, 0.08);
-  --warning-border: rgba(250, 204, 21, 0.28);
+  --warning-bg: rgba(250, 204, 21, 0.1);
+  --warning-border: rgba(250, 204, 21, 0.3);
 }
 
 /* Tema claro: lo elige data-theme en <html> (REQ-15); el script del <head> lo pone
@@ -71,38 +81,47 @@
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --bg: #eef3f2;
-  --bg-dot: rgba(15, 118, 110, 0.12);
+  --bg: #f7e7d6;
+  --bg-dot: rgba(194, 65, 12, 0.14);
   --surface: #ffffff;
-  --surface-2: #f7f8fa;
-  --border: #e1e4e8;
-  --border-strong: #c6cbd2;
-  --tick: rgba(15, 23, 42, 0.12);
-  --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --surface-2: #fdf7f1;
+  --border: #ecd9c6;
+  --border-strong: #d6bba2;
+  --tick: rgba(67, 20, 7, 0.12);
+  --card-shadow: 0 1px 2px rgba(67, 20, 7, 0.06);
 
-  --primary: #0f766e;
-  --primary-hover: #115e59;
+  --primary: #c2410c;
+  --primary-hover: #9a3412;
   --primary-ink: #ffffff;
-  --focus-ring: rgba(15, 118, 110, 0.25);
+  --primary-bg: #fff1e6;
+  --primary-border: #f8c9a6;
+  --focus-ring: rgba(194, 65, 12, 0.25);
 
-  --text-main: #15191e;
-  --text-muted: #5b6470;
+  --secondary: #4338ca;
+  --secondary-bg: #eef0fe;
+  --secondary-border: #c7cdfa;
+  --header-bg: #312e81;
+  --header-text: #ffffff;
+  --header-muted: #c7d2fe;
+
+  --text-main: #22170f;
+  --text-muted: #6b5a4c;
 
   --success: #15803d;
-  --success-bg: #effaf3;
-  --success-border: #b9e2c6;
+  --success-bg: #ecfbf1;
+  --success-border: #b6e3c4;
 
-  --info: #1d4ed8;
-  --info-bg: #eff4ff;
-  --info-border: #c3d4fd;
+  --info: #0369a1;
+  --info-bg: #e9f6fd;
+  --info-border: #b3dcf2;
 
-  --error: #b91c1c;
-  --error-bg: #fef2f2;
-  --error-border: #f3c4c4;
+  --error: #be123c;
+  --error-bg: #fff0f3;
+  --error-border: #f5bccb;
 
   --warning: #a16207;
-  --warning-bg: #fefbea;
-  --warning-border: #eedfa4;
+  --warning-bg: #fef8e1;
+  --warning-border: #ecd98f;
 }
 
 *, *::before, *::after {
@@ -189,22 +208,32 @@ kbd {
    Estructura Principal
    ========================================================================== */
 .app-card {
+  /* El encabezado sangra hasta el borde con estos mismos valores */
+  --card-pad-y: var(--space-6);
+  --card-pad-x: var(--space-6);
+
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
   width: 100%;
   max-width: 600px;
-  padding: var(--space-6);
+  padding: var(--card-pad-y) var(--card-pad-x);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--card-shadow);
 }
 
+/* Encabezado: franja índigo sólida de borde a borde de la tarjeta (REQ-10.1) */
 .app-header {
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  margin: calc(var(--card-pad-y) * -1) calc(var(--card-pad-x) * -1) 0;
+  padding: var(--space-5) var(--card-pad-x);
+  color: var(--header-text);
+  background: var(--header-bg);
+  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
 }
 
 .theme-toggle {
@@ -214,21 +243,22 @@ kbd {
   height: 36px;
   margin-left: auto;
   flex-shrink: 0;
-  color: var(--text-muted);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  color: var(--header-muted);
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: var(--radius-md);
   cursor: pointer;
   transition: color 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
 }
 
 .theme-toggle:hover {
-  color: var(--text-main);
-  border-color: var(--border-strong);
+  color: var(--header-text);
+  border-color: rgba(255, 255, 255, 0.5);
 }
 
+/* Sobre el índigo, el anillo naranja no contrasta lo suficiente */
 .theme-toggle:focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--header-text);
   outline-offset: 2px;
 }
 
@@ -260,7 +290,7 @@ kbd {
 .app-header p {
   margin-top: 0.125rem;
   font-size: var(--text-sm);
-  color: var(--text-muted);
+  color: var(--header-muted);
 }
 
 .app-footer {
@@ -307,8 +337,8 @@ kbd {
 
 .tool-card[aria-selected="true"] {
   color: var(--text-main);
-  background: var(--surface);
-  border-color: var(--border);
+  background: var(--primary-bg);
+  border-color: var(--primary-border);
   box-shadow: var(--card-shadow);
 }
 
@@ -709,7 +739,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 .result-content h3 {
   font-size: var(--text-sm);
   font-weight: 650;
-  color: var(--text-main);
+  color: var(--secondary);
 }
 
 .callout {
@@ -732,7 +762,8 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 .summary {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  border: 1px solid var(--border);
+  background: var(--secondary-bg);
+  border: 1px solid var(--secondary-border);
   border-radius: var(--radius-md);
 }
 
@@ -741,7 +772,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 }
 
 .summary-stat + .summary-stat {
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--secondary-border);
 }
 
 .summary-value {
@@ -779,7 +810,8 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   display: flex;
   flex-direction: column;
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border);
+  background: var(--secondary-bg);
+  border: 1px solid var(--secondary-border);
   border-radius: var(--radius-md);
 }
 
@@ -792,8 +824,8 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 
 .date-label {
   font-size: var(--text-xs);
-  font-weight: 500;
-  color: var(--text-muted);
+  font-weight: 600;
+  color: var(--secondary);
 }
 
 .date-weekday {
@@ -821,6 +853,10 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--secondary-bg);
+  border: 1px solid var(--secondary-border);
+  border-radius: var(--radius-md);
 }
 
 .calendar-head {
@@ -875,7 +911,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   font-size: var(--text-xs);
   font-weight: 600;
   text-align: center;
-  color: var(--text-muted);
+  color: var(--secondary);
 }
 
 .calendar-grid {
@@ -1063,7 +1099,8 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   position: relative;
   padding: var(--space-3) var(--space-4) var(--space-3) 2.75rem;
   color: var(--text-muted);
-  border: 1px solid var(--border);
+  background: var(--secondary-bg);
+  border: 1px solid var(--secondary-border);
   border-radius: var(--radius-md);
   counter-increment: step;
 }
@@ -1075,7 +1112,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   left: var(--space-4);
   font-size: var(--text-sm);
   font-weight: 650;
-  color: var(--text-main);
+  color: var(--secondary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1238,7 +1275,8 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   }
 
   .app-card {
-    padding: var(--space-5) var(--space-4);
+    --card-pad-y: var(--space-5);
+    --card-pad-x: var(--space-4);
   }
 
   .app-header h1 {
@@ -1297,7 +1335,14 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   }
 
   .app-header {
-    margin-bottom: var(--space-4);
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    color: #0a0a0a;
+    background: none;
+  }
+
+  .app-header p {
+    color: #555555;
   }
 
   .theme-toggle,

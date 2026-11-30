@@ -4,7 +4,7 @@ This is the source of truth for what the app does. Behavior changes start here:
 update the spec, then the code, then verify against the acceptance criteria below.
 
 - **Status:** Implemented
-- **Last updated:** 2026-11-30 (motion: background drift, theme reveal, result rise, press feedback)
+- **Last updated:** 2026-11-30 ("Sunset" palette: orange primary, indigo secondary, warm neutrals)
 - **Related:** [ARCHITECTURE.md](ARCHITECTURE.md) (how it's built), [README.md](README.md) (how to use it)
 
 ## 1. Purpose
@@ -75,8 +75,9 @@ Today is compared with the window to pick exactly one status:
 
 - **REQ-2.1** Both window edges are inclusive: day 77 and day 91 are `open`.
 - **REQ-2.2** Counts use singular for 1 (`1 day`) and plural otherwise.
-- **REQ-2.3** Each status has its own color: `upcoming` = blue (info),
-  `open` = green (success), `expired` = red (error).
+- **REQ-2.3** Each status has its own color: `upcoming` = sky blue (info),
+  `open` = green (success), `expired` = crimson (error). They are picked to stay apart
+  from the orange primary and the indigo secondary (REQ-10.1).
 - **REQ-2.4** Under the heading, a summary strip shows two figures at a glance:
 
 | Status | Main figure | Caption |
@@ -125,7 +126,7 @@ Heading **Time Window Expired**. Shows the missed deadline (window end), the cal
 - **REQ-5.1** A horizontal track runs from the last shot (day 0) to day 105 (15 weeks),
   with a faint tick at every week.
 - **REQ-5.2** The window (days 77–91) is highlighted in the status color. Days 92–105
-  are marked as overdue with a flat light-red band.
+  are marked as overdue with a flat light-crimson band.
 - **REQ-5.3** A **Today** marker shows days since the last shot, clamped to the track
   when today is past day 105. Its label reads `Today · day N` with the real N, even
   when the marker is clamped.
@@ -190,11 +191,19 @@ Heading **Time Window Expired**. Shows the missed deadline (window end), the cal
 
 The page is a work tool, so it looks plain and stays out of the way.
 
-- **REQ-10.1** Flat surfaces: solid cards with 1 px borders. The page background
-  around the card is a neutral with a faint teal tint and a static 1 px dot grid, the
-  only pattern allowed. No glass blur, background glows, visible gradients, glowing
-  shadows or hatch patterns. One accent color (the logo's teal) for actions and the
-  active tool; status colors only for status (REQ-2.3).
+- **REQ-10.1** Flat surfaces: solid cards with 1 px borders, no glass blur, background
+  glows, visible gradients, glowing shadows or hatch patterns. "Sunset" palette:
+  - **Primary, burnt orange** (the logo's color): buttons, links, focus rings and the
+    active tool, which gets a soft orange fill.
+  - **Secondary, indigo**: the card header (solid indigo band with light text),
+    result module headings, step numbers, date labels and calendar weekday names.
+    Result modules (summary, date tiles, calendar, timeline, steps) sit on a soft
+    indigo fill.
+  - **Warm neutrals**: the page background is a sand/peach tint with a 1 px dot grid in
+    orange, the only pattern allowed; cards, fields and lines are warm white and beige
+    (dark brown in the dark theme).
+  - Status colors only for status (REQ-2.3). The clinic badge colors stay as they are.
+  - All text meets WCAG AA (4.5:1) in both themes.
 - **REQ-10.2** Labels and headings in sentence case (no all-caps letter-spaced labels).
   Figures use tabular numbers.
 - **REQ-10.3** Motion is short and, apart from the background, only answers something
@@ -379,9 +388,10 @@ General tool, today = **Nov 30, 2026** unless stated:
 | AC-30 | Depo result, `upcoming` or `open` | Both screenshots are collapsed under `Show example`; opening one shows it. |
 | AC-31 | Device in dark theme, first visit; press the theme button; reload | Dark → light; after reload still light. With the saved choice cleared, the page follows the device again. |
 | AC-32 | Print a result in the dark theme | Only the result, in light colors, screenshots expanded. |
-| AC-33 | Any width, both themes | Page background has a faint teal tint and a dot grid that drifts slowly down-right with no visible jump when it loops; the card and everything in it stay solid and still. With reduced motion the dots don't move. Printed pages have a plain white background. |
+| AC-33 | Any width, both themes | Page background has a warm sand tint and an orange dot grid that drifts slowly down-right with no visible jump when it loops; the card and everything in it stay solid and still. With reduced motion the dots don't move. Printed pages have a plain white background. |
 | AC-34 | Press the theme button (reduced motion off) | The new theme grows as a circle from the button and the icon turns in. With reduced motion, or a browser without view transitions, the theme switches at once. Printing never animates. |
-| AC-35 | Depo: Aug 20, 2026, then change the date to Jul 25, 2026 | The result rises into place; the blue `upcoming` colors cross-fade to the green `open` colors. |
+| AC-35 | Depo: Aug 20, 2026, then change the date to Jul 25, 2026 | The result rises into place; the sky-blue `upcoming` colors cross-fade to the green `open` colors. |
+| AC-36 | Any result, both themes | Card header is a solid indigo band with light text; the active tool has a soft orange fill; module headings are indigo and modules sit on soft indigo; the button is orange. `upcoming` (sky), `open` (green), `expired` (crimson) and the weekend warning (amber) are each clearly different from the orange and the indigo. Printed: header without a fill, dark text. |
 
 ## 5. Change process
 

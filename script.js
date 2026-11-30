@@ -16,7 +16,7 @@ const CALENDAR_MAX_DAYS = 42; // Longer windows make the calendar too tall to sc
 
 // Theme (REQ-15): 'theme' is the only key this app ever stores, and only 'light' or 'dark'
 const THEME_STORAGE_KEY = 'theme';
-const THEME_COLORS = { light: '#eef3f2', dark: '#0b1312' }; // Same as --bg in styles.css
+const THEME_COLORS = { light: '#f7e7d6', dark: '#1a1009' }; // Same as --bg in styles.css
 const THEME_REVEAL_MS = 350;
 
 // US date formats (Example: Mar 19, 2026)
