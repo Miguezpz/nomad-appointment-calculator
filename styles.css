@@ -1,9 +1,9 @@
 /* ==========================================================================
    Variables Globales & Reset
-   Estilo plano de herramienta de trabajo: superficies sólidas, bordes de 1 px.
-   Paleta "Frambuesa" (REQ-10.1): frambuesa primario, teal secundario, neutros
-   rosados. Sin vidrio, brillos ni degradados; única excepción: la cuadrícula de
-   puntos del fondo, que deriva despacio (REQ-10.3).
+   Herramienta de trabajo con acabado futurista (REQ-10.1): paleta "Frambuesa"
+   (frambuesa primario, teal secundario, neutros rosados), dos brillos de fondo,
+   tarjeta de vidrio y degradados en botón, encabezado, pestaña activa y resultado.
+   Todo por tokens; el contenido (texto, fechas, estados) queda nítido.
    ========================================================================== */
 :root {
   color-scheme: dark;
@@ -34,6 +34,18 @@
   --secondary: #2dd4bf;
   --secondary-bg: #0f2e2a;
   --secondary-border: #1f5f57;
+
+  /* Acabado futurista: brillos, vidrio y degradados (REQ-10.1).
+     Cada parada de degradado cumple AA con el texto que lleva encima. */
+  --bg-glow-1: rgba(244, 114, 182, 0.18);
+  --bg-glow-2: rgba(45, 212, 191, 0.12);
+  --card-bg: rgba(36, 19, 27, 0.72);
+  --card-highlight: rgba(255, 255, 255, 0.06);
+  --card-elevation: 0 24px 48px -16px rgba(0, 0, 0, 0.6);
+  --primary-gradient: linear-gradient(135deg, #f9a8d4, #f472b6);
+  --primary-glow: rgba(244, 114, 182, 0.45);
+  --primary-bg-gradient: linear-gradient(135deg, #4a1832, #2d1822);
+  --header-gradient: linear-gradient(135deg, #5a1433, #2a1240);
 
   --text-main: #f8e9f0;
   --text-muted: #c4a1b2;
@@ -104,6 +116,16 @@
   --secondary-bg: #e6f6f3;
   --secondary-border: #a8ddd3;
 
+  --bg-glow-1: rgba(236, 72, 153, 0.22);
+  --bg-glow-2: rgba(20, 184, 166, 0.16);
+  --card-bg: rgba(255, 255, 255, 0.72);
+  --card-highlight: rgba(255, 255, 255, 0.9);
+  --card-elevation: 0 24px 48px -24px rgba(131, 24, 67, 0.3);
+  --primary-gradient: linear-gradient(135deg, #be185d, #831843);
+  --primary-glow: rgba(190, 24, 93, 0.35);
+  --primary-bg-gradient: linear-gradient(135deg, #fce4ef, #fdf6f9);
+  --header-gradient: linear-gradient(135deg, #9d174d, #5b1a5e);
+
   --text-main: #26111b;
   --text-muted: #6e5560;
 
@@ -147,7 +169,12 @@ body {
   padding: var(--space-5);
   font-family: var(--font-sans);
   color: var(--text-main);
+  /* Dos brillos fijos detrás de la tarjeta; los puntos derivan por encima */
   background-color: var(--bg);
+  background-image:
+    radial-gradient(40rem 30rem at 15% 0%, var(--bg-glow-1), transparent 70%),
+    radial-gradient(36rem 28rem at 90% 100%, var(--bg-glow-2), transparent 70%);
+  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -218,10 +245,20 @@ kbd {
   width: 100%;
   max-width: 600px;
   padding: var(--card-pad-y) var(--card-pad-x);
-  background: var(--surface);
+  /* Vidrio: los brillos y puntos del fondo se ven desenfocados a través */
+  background: var(--card-bg);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--card-shadow);
+  box-shadow: inset 0 1px 0 var(--card-highlight), var(--card-elevation);
+}
+
+/* Sin desenfoque el vidrio translúcido se lee mal: tarjeta sólida */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .app-card {
+    background: var(--surface);
+  }
 }
 
 /* Encabezado: franja frambuesa oscura de borde a borde de la tarjeta (REQ-10.1) */
@@ -232,7 +269,8 @@ kbd {
   margin: calc(var(--card-pad-y) * -1) calc(var(--card-pad-x) * -1) 0;
   padding: var(--space-5) var(--card-pad-x);
   color: var(--header-text);
-  background: var(--header-bg);
+  background-color: var(--header-bg);
+  background-image: var(--header-gradient);
   border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
 }
 
@@ -337,7 +375,7 @@ kbd {
 
 .tool-card[aria-selected="true"] {
   color: var(--text-main);
-  background: var(--primary-bg);
+  background: var(--primary-bg-gradient);
   border-color: var(--primary-border);
   box-shadow: var(--card-shadow);
 }
@@ -588,16 +626,19 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   font-size: var(--text-md);
   font-weight: 600;
   color: var(--primary-ink);
-  background: var(--primary);
-  border: 1px solid var(--primary);
+  background: var(--primary-gradient) border-box;
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px -8px var(--primary-glow);
   cursor: pointer;
-  transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
+  transition: background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.2s ease,
+    filter 0.12s ease, transform 0.1s ease;
 }
 
+/* Un degradado no se transiciona: el hover aclara con filter y crece el brillo */
 .btn:hover {
-  background: var(--primary-hover);
-  border-color: var(--primary-hover);
+  filter: brightness(1.08);
+  box-shadow: 0 12px 28px -8px var(--primary-glow);
 }
 
 .btn:focus-visible {
@@ -610,11 +651,14 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   color: var(--text-main);
   background: var(--surface);
   border-color: var(--border-strong);
+  box-shadow: none;
 }
 
 .btn-ghost:hover {
   background: var(--surface-2);
   border-color: var(--text-muted);
+  filter: none;
+  box-shadow: none;
 }
 
 /* ==========================================================================
@@ -628,9 +672,11 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   padding: var(--space-5);
   font-size: 0.95rem;
   line-height: 1.55;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  /* Tinte del estado arriba que se funde en la superficie, y un brillo suave */
+  background: linear-gradient(180deg, var(--accent-bg) 0%, transparent 160px), var(--surface);
+  border: 1px solid var(--accent-border);
   border-radius: var(--radius-lg);
+  box-shadow: 0 10px 28px -18px var(--accent);
   scroll-margin-top: var(--space-4);
   /* Los hijos se reemplazan en cada cálculo, pero heredan estos valores animados:
      así el cambio de estado funde los colores en vez de saltar (REQ-10.3) */
@@ -1009,7 +1055,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   position: absolute;
   inset: 0 auto 0 0;
   width: calc(var(--today) * 100%);
-  background: var(--border-strong);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 45%, transparent));
   border-radius: inherit;
 }
 
@@ -1330,6 +1376,9 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
     display: block;
     max-width: none;
     padding: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     border: none;
     box-shadow: none;
   }
@@ -1360,7 +1409,9 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 
   .result-box {
     padding: 0;
+    background: none;
     border: none;
+    box-shadow: none;
   }
 
   .result-content {
