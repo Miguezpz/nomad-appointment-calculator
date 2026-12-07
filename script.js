@@ -20,6 +20,278 @@ const THEME_COLORS = { light: '#f4f4ff', dark: '#07071a' }; // Same as --bg in s
 const THEME_REVEAL_MS = 350;
 const COUNT_UP_MS = 500;
 
+// Language (REQ-17): stored under 'lang', only 'en' or 'es'. Dates stay en-US in both.
+const LANG_STORAGE_KEY = 'lang';
+const LANGUAGES = ['en', 'es'];
+let currentLang = 'en';
+
+// Every string the page shows or announces. {name} is filled by t(); a key ending in
+// _one is used instead when params.count is 1. The protocol* keys are clinic protocol
+// (REQ-3, REQ-4, REQ-17.5): copy them exactly, never reword.
+const STRINGS = {
+    en: {
+        pageTitle: 'Appointment Date Calculator',
+        pageDescription: 'Find the right dates to book follow-up appointments: the Depo-Provera injection window and any interval in days, weeks or months.',
+        subtitle: 'Find the right dates to book follow-up appointments.',
+        themeToLight: 'Switch to light theme',
+        themeToDark: 'Switch to dark theme',
+        tools: 'Calculators',
+        depoName: 'Depo Shot',
+        depoDesc: 'Next injection · 11–13 weeks',
+        generalName: 'General',
+        generalDesc: 'Any interval · days, weeks or months',
+        depoIntro: 'Enter the date of the patient\'s last Depo-Provera injection to see when the next one is due and how to book it.',
+        lastShotLabel: 'Last injection date',
+        lastShotHint: 'The next dose is due 11–13 weeks (77–91 days) later. Press ',
+        escToClear: ' to clear.',
+        findWindow: 'Find injection window',
+        emptyTitle: 'Your dates will appear here',
+        depoEmptyBefore: 'Enter the last injection date and press ',
+        emptyAfter: '.',
+        depoResult: 'Depo Shot result',
+        generalIntro: 'Pick a start date and how long after it the appointment should be.',
+        startDateLabel: 'Start date',
+        todayButton: 'Today',
+        startDateHint: 'The date to count from: a past date, today or a future date.',
+        offsetLegend: 'How long after the start date?',
+        earliest: 'Earliest',
+        latest: 'Latest',
+        optional: '(optional)',
+        unit: 'Unit',
+        fromPlaceholder: 'e.g. 1',
+        toPlaceholder: 'e.g. 2',
+        days: 'days',
+        weeks: 'weeks',
+        months: 'months',
+        offsetHint: 'Leave Latest empty to get a single date. Press ',
+        findDates: 'Find dates',
+        generalEmptyBefore: 'Pick a start date, enter how long after it and press ',
+        generalResult: 'General result',
+        footer: 'Nothing you enter is saved or sent. This is a scheduling aid — always follow clinic protocol.',
+
+        // Results
+        scheduledBetween: 'The next injection must be scheduled between:',
+        earliestWeeks: 'Earliest · 11 weeks',
+        latestWeeks: 'Latest · 13 weeks',
+        windowCalendar: 'Window calendar',
+        weekend: 'Weekend',
+        today: 'Today',
+        showExample: 'Show example',
+        openFullSize: 'Open full size',
+        pcpExampleAlt: 'PCP Appointment Example',
+        dalilaExampleAlt: 'Dalila Appointment Example',
+        appointmentDate: 'Appointment Date',
+        appointmentWindow: 'Appointment Window',
+        dateLabel: 'Date',
+        lastShotTimeline: 'Last shot · {date}',
+        startTimeline: 'Start · {date}',
+        todayDay: 'Today · day {day}',
+        depoWindowShort: '11–13 wks',
+        announceExpired: 'Time window expired. The deadline was {date}. Treatment must be restarted.',
+        announceWindow: 'Next injection window: {start} to {end}. {status}.',
+        announceRange: '{kind}: {when}. {status}.',
+        dateRange: '{start} to {end}',
+
+        // Protocol: onTimeTemplate (REQ-3)
+        protocolOnTimeTitle: 'Next Injection Window',
+        protocolOnTimeHeading: 'Instructions (Depo Follow-Up)',
+        protocolReasonLabel: 'Reason:',
+        protocolReasonFollowUp: 'Depo Follow-Up.',
+        protocolPcpLabel: 'Schedule with PCP:',
+        protocolDalilaLabel: 'Schedule with Dalila:',
+        protocolKaren: 'Karen DOES NOT perform Depo follow-ups',
+        protocolNoteLabel: 'Internal Note:',
+        protocolNote: 'Dalila will convert this appointment into a 15M-FP.',
+        // Protocol: expiredTemplate (REQ-4)
+        protocolExpiredTitle: 'Time Window Expired',
+        protocolMissedBefore: 'The patient missed their injection window (deadline was ',
+        protocolMissedAfter: ').',
+        protocolRestart: 'Treatment must be restarted.',
+        protocolExpiredHeading: 'Instructions',
+        protocolScheduleWithLabel: 'Schedule with:',
+        protocolScheduleWithPcp: 'PCP (Primary Care Provider).',
+        protocolTypeLabel: 'Appointment Type:',
+        protocolReasonInitial: 'Initial Depo Shot',
+
+        // Status and summary
+        statusExpired: 'Expired {days} ago',
+        statusUpcoming: 'Opens in {days}',
+        statusLastDay: 'Last day is today',
+        statusOpen: 'Open now · {days} left',
+        pastDeadline: 'past the deadline',
+        untilOpens: 'until the window opens',
+        lastDayCaption: 'is the last day of the window',
+        leftInWindow: 'left in the window',
+        sinceShot: 'since the last shot',
+        sinceShotWeeks: 'since the last shot · {weeks}',
+        dayToday: 'today',
+        dayOpens: 'window opens',
+        dayLast: 'last day',
+        statusPassed: 'Passed {days} ago',
+        statusIn: 'In {days}',
+        pastDate: 'past this date',
+        untilDate: 'until this date',
+        isTheDate: 'is the date',
+        afterStart: 'after the start date',
+
+        // Validation
+        errorStartDate: 'Please select the start date.',
+        errorValidDate: 'Please enter a valid date.',
+        errorEarliest: 'Enter how long after the start date (Earliest).',
+        errorWholeNumber: 'Use a whole number from 0 to 365.',
+        errorLatestOrder: 'Latest can’t be less than Earliest.',
+        errorUnit: 'Choose days, weeks or months.',
+        errorLastShot: 'Please select the date of the last injection.',
+        errorFuture: 'The last injection date can’t be in the future.',
+
+        // Query sentence and weekend notes
+        theStartDate: 'the start date',
+        queryExample: 'For example, Earliest 1 and Latest 2 in weeks gives the dates 1 to 2 weeks after {after}.',
+        querySingle: 'The date {offset} after {after}.',
+        queryRange: 'Dates {from} to {offset} after {after}.',
+        weekendDay: '{weekday} is a weekend day',
+        noWeekdays: 'This window has no weekdays',
+        closestWeekdays: '{subject}. Closest weekdays: {before} or {after}.',
+        earliestWeekday: 'Earliest weekday: {date}.',
+        latestWeekday: 'Latest weekday: {date}.',
+        weekendWindow: 'The window starts or ends on a weekend. {notes}',
+    },
+    es: {
+        pageTitle: 'Calculadora de fechas de citas',
+        pageDescription: 'Encuentra las fechas correctas para agendar citas de seguimiento: la ventana de inyección de Depo-Provera y cualquier intervalo en días, semanas o meses.',
+        subtitle: 'Encuentra las fechas correctas para agendar citas de seguimiento.',
+        themeToLight: 'Cambiar a tema claro',
+        themeToDark: 'Cambiar a tema oscuro',
+        tools: 'Calculadoras',
+        depoName: 'Inyección Depo',
+        depoDesc: 'Próxima inyección · 11–13 semanas',
+        generalName: 'General',
+        generalDesc: 'Cualquier intervalo · días, semanas o meses',
+        depoIntro: 'Escribe la fecha de la última inyección de Depo-Provera del paciente para ver cuándo toca la siguiente y cómo agendarla.',
+        lastShotLabel: 'Fecha de la última inyección',
+        lastShotHint: 'La siguiente dosis toca 11–13 semanas (77–91 días) después. Pulsa ',
+        escToClear: ' para borrar.',
+        findWindow: 'Buscar ventana de inyección',
+        emptyTitle: 'Aquí aparecerán tus fechas',
+        depoEmptyBefore: 'Escribe la fecha de la última inyección y pulsa ',
+        emptyAfter: '.',
+        depoResult: 'Resultado de Inyección Depo',
+        generalIntro: 'Elige una fecha de inicio y cuánto tiempo después debe ser la cita.',
+        startDateLabel: 'Fecha de inicio',
+        todayButton: 'Hoy',
+        startDateHint: 'La fecha desde la que se cuenta: pasada, hoy o futura.',
+        offsetLegend: '¿Cuánto tiempo después de la fecha de inicio?',
+        earliest: 'Desde',
+        latest: 'Hasta',
+        optional: '(opcional)',
+        unit: 'Unidad',
+        fromPlaceholder: 'p. ej. 1',
+        toPlaceholder: 'p. ej. 2',
+        days: 'días',
+        weeks: 'semanas',
+        months: 'meses',
+        offsetHint: 'Deja Hasta vacío para obtener una sola fecha. Pulsa ',
+        findDates: 'Buscar fechas',
+        generalEmptyBefore: 'Elige una fecha de inicio, indica cuánto tiempo después y pulsa ',
+        generalResult: 'Resultado de General',
+        footer: 'Nada de lo que escribes se guarda ni se envía. Es una ayuda para agendar: sigue siempre el protocolo de la clínica.',
+
+        scheduledBetween: 'La próxima inyección debe agendarse entre:',
+        earliestWeeks: 'Desde · 11 semanas',
+        latestWeeks: 'Hasta · 13 semanas',
+        windowCalendar: 'Calendario de la ventana',
+        weekend: 'Fin de semana',
+        today: 'Hoy',
+        showExample: 'Ver ejemplo',
+        openFullSize: 'Abrir en tamaño completo',
+        pcpExampleAlt: 'Ejemplo de cita con PCP',
+        dalilaExampleAlt: 'Ejemplo de cita con Dalila',
+        appointmentDate: 'Fecha de la cita',
+        appointmentWindow: 'Ventana de la cita',
+        dateLabel: 'Fecha',
+        lastShotTimeline: 'Última inyección · {date}',
+        startTimeline: 'Inicio · {date}',
+        todayDay: 'Hoy · día {day}',
+        depoWindowShort: '11–13 sem',
+        announceExpired: 'Ventana de tiempo vencida. La fecha límite fue {date}. Se debe reiniciar el tratamiento.',
+        announceWindow: 'Próxima ventana de inyección: {start} a {end}. {status}.',
+        announceRange: '{kind}: {when}. {status}.',
+        dateRange: '{start} a {end}',
+
+        protocolOnTimeTitle: 'Próxima ventana de inyección',
+        protocolOnTimeHeading: 'Instrucciones (seguimiento de Depo)',
+        protocolReasonLabel: 'Motivo:',
+        protocolReasonFollowUp: 'Seguimiento de Depo.',
+        protocolPcpLabel: 'Agendar con PCP:',
+        protocolDalilaLabel: 'Agendar con Dalila:',
+        protocolKaren: 'Karen NO realiza seguimientos de Depo',
+        protocolNoteLabel: 'Nota interna:',
+        protocolNote: 'Dalila convertirá esta cita en una 15M-FP.',
+        protocolExpiredTitle: 'Ventana de tiempo vencida',
+        protocolMissedBefore: 'El paciente perdió su ventana de inyección (la fecha límite fue ',
+        protocolMissedAfter: ').',
+        protocolRestart: 'Se debe reiniciar el tratamiento.',
+        protocolExpiredHeading: 'Instrucciones',
+        protocolScheduleWithLabel: 'Agendar con:',
+        protocolScheduleWithPcp: 'PCP (médico de atención primaria).',
+        protocolTypeLabel: 'Tipo de cita:',
+        protocolReasonInitial: 'Inyección inicial de Depo',
+
+        statusExpired: 'Venció hace {days}',
+        statusUpcoming: 'Abre en {days}',
+        statusLastDay: 'Hoy es el último día',
+        statusOpen: 'Abierta · quedan {days}',
+        statusOpen_one: 'Abierta · queda {days}',
+        pastDeadline: 'después de la fecha límite',
+        untilOpens: 'para que abra la ventana',
+        lastDayCaption: 'es el último día de la ventana',
+        leftInWindow: 'quedan en la ventana',
+        leftInWindow_one: 'queda en la ventana',
+        sinceShot: 'desde la última inyección',
+        sinceShotWeeks: 'desde la última inyección · {weeks}',
+        dayToday: 'hoy',
+        dayOpens: 'abre la ventana',
+        dayLast: 'último día',
+        statusPassed: 'Pasó hace {days}',
+        statusIn: 'En {days}',
+        pastDate: 'después de esta fecha',
+        untilDate: 'para esta fecha',
+        isTheDate: 'es la fecha',
+        afterStart: 'después de la fecha de inicio',
+
+        errorStartDate: 'Selecciona la fecha de inicio.',
+        errorValidDate: 'Escribe una fecha válida.',
+        errorEarliest: 'Indica cuánto tiempo después de la fecha de inicio (Desde).',
+        errorWholeNumber: 'Usa un número entero del 0 al 365.',
+        errorLatestOrder: 'Hasta no puede ser menor que Desde.',
+        errorUnit: 'Elige días, semanas o meses.',
+        errorLastShot: 'Selecciona la fecha de la última inyección.',
+        errorFuture: 'La fecha de la última inyección no puede ser futura.',
+
+        theStartDate: 'la fecha de inicio',
+        queryExample: 'Por ejemplo, Desde 1 y Hasta 2 en semanas da las fechas de 1 a 2 semanas después de {after}.',
+        querySingle: 'La fecha {offset} después de {after}.',
+        queryRange: 'Fechas de {from} a {offset} después de {after}.',
+        weekendDay: '{weekday} es fin de semana',
+        noWeekdays: 'Esta ventana no tiene días entre semana',
+        closestWeekdays: '{subject}. Días entre semana más cercanos: {before} o {after}.',
+        earliestWeekday: 'Primer día entre semana: {date}.',
+        latestWeekday: 'Último día entre semana: {date}.',
+        weekendWindow: 'La ventana empieza o termina en fin de semana. {notes}',
+    },
+};
+
+// Singular and plural of each unit; Spanish plurals aren't just "+s" (mes → meses)
+const UNIT_WORDS = {
+    en: { day: ['day', 'days'], week: ['week', 'weeks'], month: ['month', 'months'] },
+    es: { day: ['día', 'días'], week: ['semana', 'semanas'], month: ['mes', 'meses'] },
+};
+// Timeline window label: "1–2 wks", "10 days", "3 mo"
+const SHORT_UNITS = {
+    en: { days: ['day', 'days'], weeks: ['wk', 'wks'], months: ['mo', 'mo'] },
+    es: { days: ['día', 'días'], weeks: ['sem', 'sem'], months: ['mes', 'meses'] },
+};
+
 // US date formats (Example: Mar 19, 2026)
 const longDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
@@ -97,12 +369,36 @@ function shiftToWeekday(date, direction) {
     return result;
 }
 
-function dayUnit(count) {
-    return count === 1 ? 'day' : 'days';
+/* --------------------------------------------------------------------------
+   Language (REQ-17)
+   -------------------------------------------------------------------------- */
+function setLanguage(lang) {
+    currentLang = LANGUAGES.includes(lang) ? lang : 'en';
 }
 
+// A saved choice wins; otherwise Spanish for a Spanish browser, English for the rest
+function resolveLanguage(saved, browserLanguage) {
+    if (LANGUAGES.includes(saved)) return saved;
+    return /^es\b/i.test(browserLanguage || '') ? 'es' : 'en';
+}
+
+function t(key, params = {}) {
+    const strings = STRINGS[currentLang];
+    const text = (params.count === 1 && strings[`${key}_one`]) || strings[key] || STRINGS.en[key];
+    return text.replace(/\{(\w+)\}/g, (match, name) => String(params[name]));
+}
+
+function unitWord(count, word) {
+    return UNIT_WORDS[currentLang][word][count === 1 ? 0 : 1];
+}
+
+function dayUnit(count) {
+    return unitWord(count, 'day');
+}
+
+// pluralize(3, 'week') → "3 weeks" / "3 semanas"
 function pluralize(count, word) {
-    return `${count} ${count === 1 ? word : `${word}s`}`;
+    return `${count} ${unitWord(count, word)}`;
 }
 
 // 99 → "14 weeks, 1 day"; staff count the dose interval in weeks
@@ -142,13 +438,13 @@ function getInjectionWindow(lastShotDate, today) {
 function describeStatus(injectionWindow) {
     switch (injectionWindow.status) {
         case 'expired':
-            return `Expired ${pluralize(-injectionWindow.daysUntilEnd, 'day')} ago`;
+            return t('statusExpired', { days: pluralize(-injectionWindow.daysUntilEnd, 'day') });
         case 'upcoming':
-            return `Opens in ${pluralize(injectionWindow.daysUntilStart, 'day')}`;
+            return t('statusUpcoming', { days: pluralize(injectionWindow.daysUntilStart, 'day') });
         default:
             return injectionWindow.daysUntilEnd === 0
-                ? 'Last day is today'
-                : `Open now · ${pluralize(injectionWindow.daysUntilEnd, 'day')} left`;
+                ? t('statusLastDay')
+                : t('statusOpen', { days: pluralize(injectionWindow.daysUntilEnd, 'day'), count: injectionWindow.daysUntilEnd });
     }
 }
 
@@ -157,24 +453,24 @@ function describeCountdown(injectionWindow) {
     switch (injectionWindow.status) {
         case 'expired': {
             const days = -injectionWindow.daysUntilEnd;
-            return { value: days, unit: dayUnit(days), caption: 'past the deadline' };
+            return { value: days, unit: dayUnit(days), caption: t('pastDeadline') };
         }
         case 'upcoming': {
             const days = injectionWindow.daysUntilStart;
-            return { value: days, unit: dayUnit(days), caption: 'until the window opens' };
+            return { value: days, unit: dayUnit(days), caption: t('untilOpens') };
         }
         default: {
             const days = injectionWindow.daysUntilEnd;
             return days === 0
-                ? { value: 'Today', unit: '', caption: 'is the last day of the window' }
-                : { value: days, unit: dayUnit(days), caption: 'left in the window' };
+                ? { value: t('today'), unit: '', caption: t('lastDayCaption') }
+                : { value: days, unit: dayUnit(days), caption: t('leftInWindow', { count: days }) };
         }
     }
 }
 
 function describeSinceShot(injectionWindow) {
     const days = injectionWindow.daysSinceShot;
-    const caption = days >= 7 ? `since the last shot · ${formatWeeks(days)}` : 'since the last shot';
+    const caption = days >= 7 ? t('sinceShotWeeks', { weeks: formatWeeks(days) }) : t('sinceShot');
     return { value: days, unit: dayUnit(days), caption };
 }
 
@@ -198,9 +494,9 @@ function getWindowDays(dateWindow, today) {
 
 function describeWindowDay(day) {
     const notes = [];
-    if (day.isToday) notes.push('today');
-    if (day.isStart) notes.push('window opens');
-    if (day.isEnd) notes.push('last day');
+    if (day.isToday) notes.push(t('dayToday'));
+    if (day.isStart) notes.push(t('dayOpens'));
+    if (day.isEnd) notes.push(t('dayLast'));
     return [weekdayDate.format(day.date), ...notes].join(', ');
 }
 
@@ -214,22 +510,22 @@ function parseWholeNumber(value) {
 
 // Raw form values → { value } or { error, field } (field gets aria-invalid)
 function validateOffset({ base, from, to, unit }) {
-    if (!base) return { error: 'Please select the start date.', field: 'base' };
+    if (!base) return { error: t('errorStartDate'), field: 'base' };
     const baseDate = parseInputValue(base);
-    if (!baseDate) return { error: 'Please enter a valid date.', field: 'base' };
+    if (!baseDate) return { error: t('errorValidDate'), field: 'base' };
 
-    if (String(from).trim() === '') return { error: 'Enter how long after the start date (Earliest).', field: 'from' };
+    if (String(from).trim() === '') return { error: t('errorEarliest'), field: 'from' };
     const fromAmount = parseWholeNumber(from);
-    if (fromAmount === null) return { error: 'Use a whole number from 0 to 365.', field: 'from' };
+    if (fromAmount === null) return { error: t('errorWholeNumber'), field: 'from' };
 
     let toAmount = fromAmount;
     if (String(to).trim() !== '') {
         toAmount = parseWholeNumber(to);
-        if (toAmount === null) return { error: 'Use a whole number from 0 to 365.', field: 'to' };
-        if (toAmount < fromAmount) return { error: 'Latest can’t be less than Earliest.', field: 'to' };
+        if (toAmount === null) return { error: t('errorWholeNumber'), field: 'to' };
+        if (toAmount < fromAmount) return { error: t('errorLatestOrder'), field: 'to' };
     }
 
-    if (!OFFSET_UNITS.includes(unit)) return { error: 'Choose days, weeks or months.', field: 'unit' };
+    if (!OFFSET_UNITS.includes(unit)) return { error: t('errorUnit'), field: 'unit' };
 
     return { value: { base: baseDate, from: fromAmount, to: toAmount, unit } };
 }
@@ -237,10 +533,10 @@ function validateOffset({ base, from, to, unit }) {
 // Restates the form as a sentence while it's being filled; '' when the numbers don't fit
 function describeOffsetQuery({ base, from, to, unit }) {
     const baseDate = parseInputValue(base);
-    const after = baseDate ? weekdayDate.format(baseDate) : 'the start date';
+    const after = baseDate ? weekdayDate.format(baseDate) : t('theStartDate');
     const fromAmount = parseWholeNumber(from);
     if (String(from).trim() === '' || !OFFSET_UNITS.includes(unit)) {
-        return `For example, Earliest 1 and Latest 2 in weeks gives the dates 1 to 2 weeks after ${after}.`;
+        return t('queryExample', { after });
     }
     if (fromAmount === null) return '';
 
@@ -248,8 +544,8 @@ function describeOffsetQuery({ base, from, to, unit }) {
     if (toAmount === null || toAmount < fromAmount) return '';
 
     return toAmount === fromAmount
-        ? `The date ${formatOffset(fromAmount, unit)} after ${after}.`
-        : `Dates ${fromAmount} to ${formatOffset(toAmount, unit)} after ${after}.`;
+        ? t('querySingle', { offset: formatOffset(fromAmount, unit), after })
+        : t('queryRange', { from: fromAmount, offset: formatOffset(toAmount, unit), after });
 }
 
 function getDateRange({ base, from, to, unit }, today) {
@@ -274,9 +570,9 @@ function getDateRange({ base, from, to, unit }, today) {
 }
 
 function describeRangeStatus(range) {
-    if (range.status === 'expired') return `Passed ${pluralize(-range.daysUntilEnd, 'day')} ago`;
+    if (range.status === 'expired') return t('statusPassed', { days: pluralize(-range.daysUntilEnd, 'day') });
     if (!range.isSingleDay) return describeStatus(range);
-    return range.status === 'upcoming' ? `In ${pluralize(range.daysUntilStart, 'day')}` : 'Today';
+    return range.status === 'upcoming' ? t('statusIn', { days: pluralize(range.daysUntilStart, 'day') }) : t('today');
 }
 
 function describeRangeCountdown(range) {
@@ -284,35 +580,32 @@ function describeRangeCountdown(range) {
     switch (range.status) {
         case 'expired': {
             const days = -range.daysUntilEnd;
-            return { value: days, unit: dayUnit(days), caption: 'past this date' };
+            return { value: days, unit: dayUnit(days), caption: t('pastDate') };
         }
         case 'upcoming': {
             const days = range.daysUntilStart;
-            return { value: days, unit: dayUnit(days), caption: 'until this date' };
+            return { value: days, unit: dayUnit(days), caption: t('untilDate') };
         }
         default:
-            return { value: 'Today', unit: '', caption: 'is the date' };
+            return { value: t('today'), unit: '', caption: t('isTheDate') };
     }
 }
 
 // Second summary figure: how far the window is from the base date, in days
 function describeOffsetSpan(range) {
     const value = range.isSingleDay ? range.startDay : `${range.startDay}–${range.endDay}`;
-    return { value, unit: dayUnit(range.endDay), caption: 'after the start date' };
+    return { value, unit: dayUnit(range.endDay), caption: t('afterStart') };
 }
 
-// "1 week", "6 weeks", "0 days"
+// "1 week", "6 weeks", "0 days" (unit is 'days', 'weeks' or 'months')
 function formatOffset(amount, unit) {
     return pluralize(amount, unit.replace(/s$/, ''));
 }
 
 // Short label under the timeline window: "1–2 wks", "10 days", "3 mo"
 function formatOffsetShort(range) {
-    const short = { days: 'days', weeks: 'wks', months: 'mo' }[range.unit];
     const amount = range.from === range.to ? range.from : `${range.from}–${range.to}`;
-    if (range.unit === 'days' && range.to === 1) return `${amount} day`;
-    if (range.unit === 'weeks' && range.to === 1) return `${amount} wk`;
-    return `${amount} ${short}`;
+    return `${amount} ${SHORT_UNITS[currentLang][range.unit][range.to === 1 ? 0 : 1]}`;
 }
 
 // Timeline length: the window end plus ~15% to show how late "late" is
@@ -336,15 +629,15 @@ function describeWeekendNote(range) {
         const before = weekdayDate.format(shiftToWeekday(range.start, -1));
         const after = weekdayDate.format(shiftToWeekday(range.end, 1));
         const subject = range.isSingleDay
-            ? `${weekdayName.format(range.start)} is a weekend day`
-            : 'This window has no weekdays';
-        return `${subject}. Closest weekdays: ${before} or ${after}.`;
+            ? t('weekendDay', { weekday: weekdayName.format(range.start) })
+            : t('noWeekdays');
+        return t('closestWeekdays', { subject, before, after });
     }
 
     const notes = [];
-    if (startOnWeekend) notes.push(`Earliest weekday: ${weekdayDate.format(earliest)}.`);
-    if (endOnWeekend) notes.push(`Latest weekday: ${weekdayDate.format(latest)}.`);
-    return `The window starts or ends on a weekend. ${notes.join(' ')}`;
+    if (startOnWeekend) notes.push(t('earliestWeekday', { date: weekdayDate.format(earliest) }));
+    if (endOnWeekend) notes.push(t('latestWeekday', { date: weekdayDate.format(latest) }));
+    return t('weekendWindow', { notes: notes.join(' ') });
 }
 
 // A saved choice wins; otherwise follow the device. The <head> script mirrors this rule.
@@ -354,11 +647,11 @@ function resolveTheme(saved, deviceIsLight) {
 }
 
 function validateLastShot(value, today) {
-    if (!value) return { error: 'Please select the date of the last injection.' };
+    if (!value) return { error: t('errorLastShot') };
 
     const date = parseInputValue(value);
-    if (!date) return { error: 'Please enter a valid date.' };
-    if (date > today) return { error: 'The last injection date can’t be in the future.' };
+    if (!date) return { error: t('errorValidDate') };
+    if (date > today) return { error: t('errorFuture') };
 
     return { date };
 }
@@ -376,7 +669,9 @@ document.addEventListener('DOMContentLoaded', () => {
         calendarDay: document.getElementById('calendarDayTemplate'),
     };
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const languageListeners = []; // Each tool redraws what it shows when the language changes
 
+    initLanguage();
     initTheme();
     initPrinting();
     initTabs();
@@ -418,28 +713,79 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!readSavedTheme()) applyTheme(resolveTheme(null, deviceLight.matches));
         });
 
+        languageListeners.push(() => applyTheme(document.documentElement.dataset.theme));
+
         function applyTheme(theme) {
             document.documentElement.dataset.theme = theme;
             document.querySelector('meta[name="theme-color"]').content = THEME_COLORS[theme];
-            button.setAttribute('aria-label', theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
+            button.setAttribute('aria-label', t(theme === 'light' ? 'themeToDark' : 'themeToLight'));
         }
     }
 
-    // Storage can be off (private mode, some file:// setups); the button still works for this page
     function readSavedTheme() {
+        return readSaved(THEME_STORAGE_KEY);
+    }
+
+    function saveTheme(theme) {
+        save(THEME_STORAGE_KEY, theme);
+    }
+
+    // Storage can be off (private mode, some file:// setups); the buttons still work for this page
+    function readSaved(key) {
         try {
-            return localStorage.getItem(THEME_STORAGE_KEY);
+            return localStorage.getItem(key);
         } catch {
             return null;
         }
     }
 
-    function saveTheme(theme) {
+    function save(key, value) {
         try {
-            localStorage.setItem(THEME_STORAGE_KEY, theme);
+            localStorage.setItem(key, value);
         } catch {
             // Not saved; the choice lasts until the page is closed
         }
+    }
+
+    /* ----- Language (REQ-17) ----- */
+    function initLanguage() {
+        const button = document.getElementById('langToggle');
+        const names = { en: 'English', es: 'Español' };
+
+        setLanguage(resolveLanguage(readSaved(LANG_STORAGE_KEY), navigator.language));
+        applyLanguage();
+
+        button.addEventListener('click', () => {
+            setLanguage(currentLang === 'es' ? 'en' : 'es');
+            save(LANG_STORAGE_KEY, currentLang);
+            applyLanguage();
+            languageListeners.forEach((redraw) => redraw());
+        });
+
+        // Static copy lives in the page and the templates; results are cloned from these
+        function applyLanguage() {
+            document.documentElement.lang = currentLang;
+            translate(document);
+            Object.values(templates).forEach((template) => translate(template.content));
+
+            // The button offers the other language, named in that language
+            const other = currentLang === 'es' ? 'en' : 'es';
+            button.lang = other;
+            button.setAttribute('aria-label', names[other]);
+            button.querySelector('.lang-code').textContent = other.toUpperCase();
+        }
+    }
+
+    function translate(root) {
+        root.querySelectorAll('[data-i18n]').forEach((element) => {
+            element.textContent = t(element.dataset.i18n);
+        });
+        root.querySelectorAll('[data-i18n-attr]').forEach((element) => {
+            element.dataset.i18nAttr.split(' ').forEach((pair) => {
+                const [attribute, key] = pair.split(':');
+                element.setAttribute(attribute, t(key));
+            });
+        });
     }
 
     /* ----- Printing (REQ-16) ----- */
@@ -558,6 +904,15 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!resultContainer.hidden) updateFromInput();
         });
 
+        // Shows the error or result on screen again in the new language, focus untouched
+        languageListeners.push(() => {
+            if (!errorElement.hidden) showError(validateLastShot(inputElement.value, startOfToday()).error || '');
+            if (!resultContainer.hidden) {
+                renderedKey = '';
+                updateFromInput();
+            }
+        });
+
         function calculateDepoDates() {
             const today = startOfToday();
             const { date, error } = validateLastShot(inputElement.value, today);
@@ -616,8 +971,12 @@ document.addEventListener('DOMContentLoaded', () => {
             renderedKey = resultKey(lastShotDate, today);
 
             announcement.textContent = injectionWindow.status === 'expired'
-                ? `Time window expired. The deadline was ${weekdayDate.format(injectionWindow.end)}. Treatment must be restarted.`
-                : `Next injection window: ${weekdayDate.format(injectionWindow.start)} to ${weekdayDate.format(injectionWindow.end)}. ${describeStatus(injectionWindow)}.`;
+                ? t('announceExpired', { date: weekdayDate.format(injectionWindow.end) })
+                : t('announceWindow', {
+                    start: weekdayDate.format(injectionWindow.start),
+                    end: weekdayDate.format(injectionWindow.end),
+                    status: describeStatus(injectionWindow),
+                });
 
             if (isFirstReveal) revealResult(resultContainer);
         }
@@ -653,8 +1012,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const weekendSlot = content.querySelector('[data-slot="weekend"]');
             if (weekendSlot) weekendSlot.hidden = !weekendNote;
             content.querySelector('[data-slot="timeline"]').replaceWith(buildTimeline({
-                startLabel: `Last shot · ${shortDate.format(lastShotDate)}`,
-                windowLabel: '11–13 wks',
+                startLabel: t('lastShotTimeline', { date: shortDate.format(lastShotDate) }),
+                windowLabel: t('depoWindowShort'),
                 totalDays: TIMELINE_DAYS,
                 windowStartDay: WINDOW_START_DAYS,
                 windowEndDay: WINDOW_END_DAYS,
@@ -729,6 +1088,18 @@ document.addEventListener('DOMContentLoaded', () => {
             if (document.visibilityState === 'visible' && !resultContainer.hidden) scheduleLiveUpdate(0);
         });
 
+        languageListeners.push(() => {
+            updateSummary();
+            if (!errorElement.hidden) {
+                const { error, field } = validateOffset(readForm());
+                showError(error || '', fields[field]);
+            }
+            if (!resultContainer.hidden) {
+                renderedKey = '';
+                calculate(true);
+            }
+        });
+
         function scheduleLiveUpdate(delay) {
             if (!liveUpdates) return;
             clearTimeout(liveTimer);
@@ -784,9 +1155,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const when = range.isSingleDay
                 ? weekdayDate.format(range.start)
-                : `${weekdayDate.format(range.start)} to ${weekdayDate.format(range.end)}`;
+                : t('dateRange', { start: weekdayDate.format(range.start), end: weekdayDate.format(range.end) });
             const weekendNote = describeWeekendNote(range);
-            announcement.textContent = `${range.isSingleDay ? 'Appointment date' : 'Appointment window'}: ${when}. ${describeRangeStatus(range)}.${weekendNote ? ` ${weekendNote}` : ''}`;
+            const kind = t(range.isSingleDay ? 'appointmentDate' : 'appointmentWindow');
+            announcement.textContent = t('announceRange', { kind, when, status: describeRangeStatus(range) })
+                + (weekendNote ? ` ${weekendNote}` : '');
 
             if (isFirstReveal) revealResult(resultContainer);
         }
@@ -798,7 +1171,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const weekendNote = describeWeekendNote(range);
 
             fillFields(content, {
-                title: range.isSingleDay ? 'Appointment Date' : 'Appointment Window',
+                title: t(range.isSingleDay ? 'appointmentDate' : 'appointmentWindow'),
                 status: describeRangeStatus(range),
                 countdownValue: countdown.value,
                 countdownUnit: countdown.unit,
@@ -806,8 +1179,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 spanValue: span.value,
                 spanUnit: span.unit,
                 spanCaption: span.caption,
-                startLabel: `${range.isSingleDay ? 'Date' : 'Earliest'} · ${formatOffset(range.from, range.unit)}`,
-                endLabel: `Latest · ${formatOffset(range.to, range.unit)}`,
+                startLabel: `${t(range.isSingleDay ? 'dateLabel' : 'earliest')} · ${formatOffset(range.from, range.unit)}`,
+                endLabel: `${t('latest')} · ${formatOffset(range.to, range.unit)}`,
                 startWeekday: weekdayName.format(range.start),
                 endWeekday: weekdayName.format(range.end),
                 start: longDate.format(range.start),
@@ -827,7 +1200,7 @@ document.addEventListener('DOMContentLoaded', () => {
             else calendarSlot.remove();
 
             content.querySelector('[data-slot="timeline"]').replaceWith(buildTimeline({
-                startLabel: `Start · ${shortDate.format(range.base)}`,
+                startLabel: t('startTimeline', { date: shortDate.format(range.base) }),
                 windowLabel: formatOffsetShort(range),
                 totalDays: getTimelineDays(range),
                 windowStartDay: range.startDay,
@@ -926,7 +1299,7 @@ document.addEventListener('DOMContentLoaded', () => {
         fillFields(timeline, {
             startLabel,
             windowLabel,
-            todayLabel: todayDay >= 0 ? `Today · day ${todayDay}` : 'Today',
+            todayLabel: todayDay >= 0 ? t('todayDay', { day: todayDay }) : t('today'),
         });
 
         return timeline;

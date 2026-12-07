@@ -29,8 +29,11 @@ early, on time or past due, and gives the exact scheduling instructions for that
 *   **Inline validation:** Empty, invalid and future dates are flagged under the input.
 *   **Live recalculation:** After the first result, changing the date updates it on its
     own. **Esc** clears everything.
+*   **English and Spanish:** The `ES` / `EN` button in the header switches the whole page,
+    including the scheduling instructions. It starts in Spanish when the browser is in
+    Spanish, and remembers the choice. Dates stay in US format (`Nov 5, 2026`).
 *   **Light and dark themes:** Follows the device setting until you press the sun/moon
-    button in the header; that choice is remembered (it's the only thing the page saves).
+    button in the header; that choice is remembered (with the language, the only things the page saves).
 *   **Weekend warnings:** Both tools flag window dates that fall on a Saturday or Sunday
     and give the closest weekday inside the window.
 *   **Printing:** Prints just the result, in light colors, with the screenshots open.

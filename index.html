@@ -3,23 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Find the right dates to book follow-up appointments: the Depo-Provera injection window and any interval in days, weeks or months.">
+  <meta name="description" data-i18n-attr="content:pageDescription" content="Find the right dates to book follow-up appointments: the Depo-Provera injection window and any interval in days, weeks or months.">
   <meta name="theme-color" content="#07071a">
   <meta name="color-scheme" content="dark light">
-  <title>Appointment Date Calculator</title>
+  <title data-i18n="pageTitle">Appointment Date Calculator</title>
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/logo.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <script>
-    // Applies the saved or device theme before the first paint so it never flashes (REQ-15).
-    // Same rule as resolveTheme() in script.js; 'theme' is the only key the app stores.
+    // Applies the saved or device theme before the first paint so it never flashes (REQ-15),
+    // and sets the page language early (REQ-17). Same rules as resolveTheme() and
+    // resolveLanguage() in script.js; 'theme' and 'lang' are the only keys the app stores.
     (function () {
       var saved = null;
-      try { saved = localStorage.getItem('theme'); } catch (e) {}
+      var lang = null;
+      try {
+        saved = localStorage.getItem('theme');
+        lang = localStorage.getItem('lang');
+      } catch (e) {}
       document.documentElement.dataset.theme = saved === 'light' || saved === 'dark'
         ? saved
         : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.lang = lang === 'en' || lang === 'es'
+        ? lang
+        : (/^es\b/i.test(navigator.language || '') ? 'es' : 'en');
     })();
   </script>
   <link rel="stylesheet" href="styles.css">
@@ -56,6 +64,9 @@
     <symbol id="icon-arrow-right" viewBox="0 0 24 24">
       <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
     </symbol>
+    <symbol id="icon-languages" viewBox="0 0 24 24">
+      <path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>
+    </symbol>
     <symbol id="icon-lock" viewBox="0 0 24 24">
       <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
     </symbol>
@@ -74,47 +85,53 @@
     <header class="app-header">
       <img src="assets/logo.png" alt="" class="logo" width="48" height="48">
       <div class="header-text">
-        <h1>Appointment Date Calculator</h1>
-        <p>Find the right dates to book follow-up appointments.</p>
+        <h1 data-i18n="pageTitle">Appointment Date Calculator</h1>
+        <p data-i18n="subtitle">Find the right dates to book follow-up appointments.</p>
       </div>
-      <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to light theme">
-        <svg class="icon icon-sun" aria-hidden="true"><use href="#icon-sun"/></svg>
-        <svg class="icon icon-moon" aria-hidden="true"><use href="#icon-moon"/></svg>
-      </button>
+      <div class="header-actions">
+        <button type="button" class="lang-toggle" id="langToggle" lang="es" aria-label="Español">
+          <svg class="icon" aria-hidden="true"><use href="#icon-languages"/></svg>
+          <span class="lang-code" aria-hidden="true">ES</span>
+        </button>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to light theme">
+          <svg class="icon icon-sun" aria-hidden="true"><use href="#icon-sun"/></svg>
+          <svg class="icon icon-moon" aria-hidden="true"><use href="#icon-moon"/></svg>
+        </button>
+      </div>
     </header>
 
-    <div class="tool-switcher" role="tablist" aria-label="Calculators">
+    <div class="tool-switcher" role="tablist" aria-label="Calculators" data-i18n-attr="aria-label:tools">
       <button type="button" class="tool-card" role="tab" id="tab-depo" aria-controls="panel-depo" aria-selected="true" data-tab="depo">
         <span class="tool-icon-tile"><svg class="icon" aria-hidden="true"><use href="#icon-syringe"/></svg></span>
         <span class="tool-text">
-          <span class="tool-name">Depo Shot</span>
-          <span class="tool-desc">Next injection · 11–13 weeks</span>
+          <span class="tool-name" data-i18n="depoName">Depo Shot</span>
+          <span class="tool-desc" data-i18n="depoDesc">Next injection · 11–13 weeks</span>
         </span>
       </button>
       <button type="button" class="tool-card" role="tab" id="tab-general" aria-controls="panel-general" aria-selected="false" tabindex="-1" data-tab="general">
         <span class="tool-icon-tile"><svg class="icon" aria-hidden="true"><use href="#icon-calendar-range"/></svg></span>
         <span class="tool-text">
-          <span class="tool-name">General</span>
-          <span class="tool-desc">Any interval · days, weeks or months</span>
+          <span class="tool-name" data-i18n="generalName">General</span>
+          <span class="tool-desc" data-i18n="generalDesc">Any interval · days, weeks or months</span>
         </span>
       </button>
     </div>
 
     <section id="panel-depo" class="tab-panel" role="tabpanel" aria-labelledby="tab-depo">
       <div class="panel-form">
-        <p class="panel-intro">Enter the date of the patient's last Depo-Provera injection to see when the next one is due and how to book it.</p>
+        <p class="panel-intro" data-i18n="depoIntro">Enter the date of the patient's last Depo-Provera injection to see when the next one is due and how to book it.</p>
         <form id="depoForm" class="action-section" novalidate>
           <div class="input-group">
-            <label for="lastShotDate">Last injection date</label>
+            <label for="lastShotDate" data-i18n="lastShotLabel">Last injection date</label>
             <input type="date" id="lastShotDate" class="field-input" name="lastShotDate" required aria-describedby="lastShotError lastShotHint">
             <p id="lastShotError" class="field-error" hidden>
               <svg class="icon" aria-hidden="true"><use href="#icon-circle-alert"/></svg>
               <span data-error-text></span>
             </p>
-            <p id="lastShotHint" class="field-hint">The next dose is due 11–13 weeks (77–91 days) later. Press <kbd>Esc</kbd> to clear.</p>
+            <p id="lastShotHint" class="field-hint"><span data-i18n="lastShotHint">The next dose is due 11–13 weeks (77–91 days) later. Press </span><kbd>Esc</kbd><span data-i18n="escToClear"> to clear.</span></p>
           </div>
           <button type="submit" class="btn btn-primary">
-            <span class="btn-text">Find injection window</span>
+            <span class="btn-text" data-i18n="findWindow">Find injection window</span>
             <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
           </button>
         </form>
@@ -127,43 +144,43 @@
             <span class="orbit-ring"></span>
             <span class="orbit-core"><svg class="icon"><use href="#icon-calendar-check"/></svg></span>
           </div>
-          <p class="result-empty-title">Your dates will appear here</p>
-          <p>Enter the last injection date and press <strong>Find injection window</strong>.</p>
+          <p class="result-empty-title" data-i18n="emptyTitle">Your dates will appear here</p>
+          <p><span data-i18n="depoEmptyBefore">Enter the last injection date and press </span><strong data-i18n="findWindow">Find injection window</strong><span data-i18n="emptyAfter">.</span></p>
         </div>
-        <section id="resultContainer" class="result-box" aria-label="Depo Shot result" hidden></section>
+        <section id="resultContainer" class="result-box" aria-label="Depo Shot result" data-i18n-attr="aria-label:depoResult" hidden></section>
         <p id="resultAnnouncement" class="sr-only" aria-live="polite"></p>
       </div>
     </section>
 
     <section id="panel-general" class="tab-panel" role="tabpanel" aria-labelledby="tab-general" hidden>
       <div class="panel-form">
-        <p class="panel-intro">Pick a start date and how long after it the appointment should be.</p>
+        <p class="panel-intro" data-i18n="generalIntro">Pick a start date and how long after it the appointment should be.</p>
         <form id="offsetForm" class="action-section" novalidate>
           <div class="input-group">
-            <label for="baseDate">Start date</label>
+            <label for="baseDate" data-i18n="startDateLabel">Start date</label>
             <div class="input-row">
               <input type="date" id="baseDate" class="field-input" name="baseDate" required aria-describedby="baseDateHint offsetError">
-              <button type="button" class="btn btn-ghost" id="baseTodayButton">Today</button>
+              <button type="button" class="btn btn-ghost" id="baseTodayButton" data-i18n="todayButton">Today</button>
             </div>
-            <p id="baseDateHint" class="field-hint">The date to count from: a past date, today or a future date.</p>
+            <p id="baseDateHint" class="field-hint" data-i18n="startDateHint">The date to count from: a past date, today or a future date.</p>
           </div>
           <fieldset class="offset-group">
-            <legend>How long after the start date?</legend>
+            <legend data-i18n="offsetLegend">How long after the start date?</legend>
             <div class="offset-row">
               <div class="input-group">
-                <label for="offsetFrom">Earliest</label>
-                <input type="number" id="offsetFrom" class="field-input" name="offsetFrom" min="0" max="365" step="1" inputmode="numeric" autocomplete="off" placeholder="e.g. 1" required aria-describedby="offsetSummary offsetError offsetHint">
+                <label for="offsetFrom" data-i18n="earliest">Earliest</label>
+                <input type="number" id="offsetFrom" class="field-input" name="offsetFrom" min="0" max="365" step="1" inputmode="numeric" autocomplete="off" placeholder="e.g. 1" data-i18n-attr="placeholder:fromPlaceholder" required aria-describedby="offsetSummary offsetError offsetHint">
               </div>
               <div class="input-group">
-                <label for="offsetTo">Latest <span class="label-optional">(optional)</span></label>
-                <input type="number" id="offsetTo" class="field-input" name="offsetTo" min="0" max="365" step="1" inputmode="numeric" autocomplete="off" placeholder="e.g. 2" aria-describedby="offsetSummary offsetError offsetHint">
+                <label for="offsetTo"><span data-i18n="latest">Latest</span> <span class="label-optional" data-i18n="optional">(optional)</span></label>
+                <input type="number" id="offsetTo" class="field-input" name="offsetTo" min="0" max="365" step="1" inputmode="numeric" autocomplete="off" placeholder="e.g. 2" data-i18n-attr="placeholder:toPlaceholder" aria-describedby="offsetSummary offsetError offsetHint">
               </div>
               <div class="input-group">
-                <label for="offsetUnit">Unit</label>
+                <label for="offsetUnit" data-i18n="unit">Unit</label>
                 <select id="offsetUnit" class="field-input" name="offsetUnit" aria-describedby="offsetSummary offsetError">
-                  <option value="days">days</option>
-                  <option value="weeks" selected>weeks</option>
-                  <option value="months">months</option>
+                  <option value="days" data-i18n="days">days</option>
+                  <option value="weeks" selected data-i18n="weeks">weeks</option>
+                  <option value="months" data-i18n="months">months</option>
                 </select>
               </div>
             </div>
@@ -173,9 +190,9 @@
             <svg class="icon" aria-hidden="true"><use href="#icon-circle-alert"/></svg>
             <span data-error-text></span>
           </p>
-          <p id="offsetHint" class="field-hint">Leave Latest empty to get a single date. Press <kbd>Esc</kbd> to clear.</p>
+          <p id="offsetHint" class="field-hint"><span data-i18n="offsetHint">Leave Latest empty to get a single date. Press </span><kbd>Esc</kbd><span data-i18n="escToClear"> to clear.</span></p>
           <button type="submit" class="btn btn-primary">
-            <span class="btn-text">Find dates</span>
+            <span class="btn-text" data-i18n="findDates">Find dates</span>
             <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"/></svg>
           </button>
         </form>
@@ -188,17 +205,17 @@
             <span class="orbit-ring"></span>
             <span class="orbit-core"><svg class="icon"><use href="#icon-calendar-check"/></svg></span>
           </div>
-          <p class="result-empty-title">Your dates will appear here</p>
-          <p>Pick a start date, enter how long after it and press <strong>Find dates</strong>.</p>
+          <p class="result-empty-title" data-i18n="emptyTitle">Your dates will appear here</p>
+          <p><span data-i18n="generalEmptyBefore">Pick a start date, enter how long after it and press </span><strong data-i18n="findDates">Find dates</strong><span data-i18n="emptyAfter">.</span></p>
         </div>
-        <section id="dateResultContainer" class="result-box" aria-label="General result" hidden></section>
+        <section id="dateResultContainer" class="result-box" aria-label="General result" data-i18n-attr="aria-label:generalResult" hidden></section>
         <p id="dateAnnouncement" class="sr-only" aria-live="polite"></p>
       </div>
     </section>
 
     <footer class="app-footer">
       <svg class="icon" aria-hidden="true"><use href="#icon-lock"/></svg>
-      <p>Nothing you enter is saved or sent. This is a scheduling aid — always follow clinic protocol.</p>
+      <p data-i18n="footer">Nothing you enter is saved or sent. This is a scheduling aid — always follow clinic protocol.</p>
     </footer>
   </main>
 
@@ -208,7 +225,7 @@
       <div class="result-header">
         <span class="result-icon"><svg class="icon" aria-hidden="true"><use href="#icon-circle-check"/></svg></span>
         <div>
-          <h2>Next Injection Window</h2>
+          <h2 data-i18n="protocolOnTimeTitle">Next Injection Window</h2>
           <span class="status-pill" data-field="status"></span>
         </div>
       </div>
@@ -222,15 +239,15 @@
           <p class="summary-caption" data-field="sinceShotCaption"></p>
         </div>
       </div>
-      <p>The next injection must be scheduled between:</p>
+      <p data-i18n="scheduledBetween">The next injection must be scheduled between:</p>
       <div class="window-dates">
         <div class="date-tile">
-          <span class="date-label">Earliest · 11 weeks</span>
+          <span class="date-label" data-i18n="earliestWeeks">Earliest · 11 weeks</span>
           <span class="date-weekday" data-field="startWeekday"></span>
           <strong class="date-value" data-field="start"></strong>
         </div>
         <div class="date-tile">
-          <span class="date-label">Latest · 13 weeks</span>
+          <span class="date-label" data-i18n="latestWeeks">Latest · 13 weeks</span>
           <span class="date-weekday" data-field="endWeekday"></span>
           <strong class="date-value" data-field="end"></strong>
         </div>
@@ -242,32 +259,32 @@
       <div data-slot="calendar"></div>
       <div data-slot="timeline"></div>
       <hr>
-      <h3>Instructions (Depo Follow-Up)</h3>
+      <h3 data-i18n="protocolOnTimeHeading">Instructions (Depo Follow-Up)</h3>
       <ul class="instructions-list">
-        <li><strong>Reason:</strong> Depo Follow-Up.</li>
+        <li><strong data-i18n="protocolReasonLabel">Reason:</strong> <span data-i18n="protocolReasonFollowUp">Depo Follow-Up.</span></li>
         <li>
-          <strong>Schedule with PCP:</strong> <span class="badge-appt badge-pcp">15M-OV/FU (Office/FU visit)</span>
+          <strong data-i18n="protocolPcpLabel">Schedule with PCP:</strong> <span class="badge-appt badge-pcp">15M-OV/FU (Office/FU visit)</span>
           <details class="appt-example">
-            <summary>Show example</summary>
-            <a class="appt-img-wrapper" href="assets/ov-appt.png" target="_blank" rel="noopener" title="Open full size">
-              <img src="assets/ov-appt.png" alt="PCP Appointment Example" class="appt-img" width="203" height="125" loading="lazy">
+            <summary data-i18n="showExample">Show example</summary>
+            <a class="appt-img-wrapper" href="assets/ov-appt.png" target="_blank" rel="noopener" title="Open full size" data-i18n-attr="title:openFullSize">
+              <img src="assets/ov-appt.png" alt="PCP Appointment Example" data-i18n-attr="alt:pcpExampleAlt" class="appt-img" width="203" height="125" loading="lazy">
             </a>
           </details>
         </li>
         <li>
-          <strong>Schedule with Dalila:</strong> <span class="badge-appt badge-dalila">30M-FP (Family Planning Education)</span>
+          <strong data-i18n="protocolDalilaLabel">Schedule with Dalila:</strong> <span class="badge-appt badge-dalila">30M-FP (Family Planning Education)</span>
           <p class="note-warn">
             <svg class="icon" aria-hidden="true"><use href="#icon-circle-alert"/></svg>
-            Karen DOES NOT perform Depo follow-ups
+            <span data-i18n="protocolKaren">Karen DOES NOT perform Depo follow-ups</span>
           </p>
           <details class="appt-example">
-            <summary>Show example</summary>
-            <a class="appt-img-wrapper" href="assets/dalila-appt.png" target="_blank" rel="noopener" title="Open full size">
-              <img src="assets/dalila-appt.png" alt="Dalila Appointment Example" class="appt-img" width="597" height="381" loading="lazy">
+            <summary data-i18n="showExample">Show example</summary>
+            <a class="appt-img-wrapper" href="assets/dalila-appt.png" target="_blank" rel="noopener" title="Open full size" data-i18n-attr="title:openFullSize">
+              <img src="assets/dalila-appt.png" alt="Dalila Appointment Example" data-i18n-attr="alt:dalilaExampleAlt" class="appt-img" width="597" height="381" loading="lazy">
             </a>
           </details>
         </li>
-        <li><strong>Internal Note:</strong> Dalila will convert this appointment into a 15M-FP.</li>
+        <li><strong data-i18n="protocolNoteLabel">Internal Note:</strong> <span data-i18n="protocolNote">Dalila will convert this appointment into a 15M-FP.</span></li>
       </ul>
     </div>
   </template>
@@ -278,7 +295,7 @@
       <div class="result-header">
         <span class="result-icon"><svg class="icon" aria-hidden="true"><use href="#icon-triangle-alert"/></svg></span>
         <div>
-          <h2>Time Window Expired</h2>
+          <h2 data-i18n="protocolExpiredTitle">Time Window Expired</h2>
           <span class="status-pill" data-field="status"></span>
         </div>
       </div>
@@ -292,18 +309,18 @@
           <p class="summary-caption" data-field="sinceShotCaption"></p>
         </div>
       </div>
-      <p>The patient missed their injection window (deadline was <strong class="date-inline" data-field="deadline"></strong>).</p>
+      <p><span data-i18n="protocolMissedBefore">The patient missed their injection window (deadline was </span><strong class="date-inline" data-field="deadline"></strong><span data-i18n="protocolMissedAfter">).</span></p>
       <div data-slot="timeline"></div>
       <p class="callout">
         <svg class="icon" aria-hidden="true"><use href="#icon-rotate-ccw"/></svg>
-        <strong>Treatment must be restarted.</strong>
+        <strong data-i18n="protocolRestart">Treatment must be restarted.</strong>
       </p>
       <hr>
-      <h3>Instructions</h3>
+      <h3 data-i18n="protocolExpiredHeading">Instructions</h3>
       <ul class="instructions-list">
-        <li><strong>Schedule with:</strong> PCP (Primary Care Provider).</li>
-        <li><strong>Appointment Type:</strong> <span class="badge-appt badge-pcp">15M-OV/FU (Office/FU visit)</span></li>
-        <li><strong>Reason:</strong> Initial Depo Shot</li>
+        <li><strong data-i18n="protocolScheduleWithLabel">Schedule with:</strong> <span data-i18n="protocolScheduleWithPcp">PCP (Primary Care Provider).</span></li>
+        <li><strong data-i18n="protocolTypeLabel">Appointment Type:</strong> <span class="badge-appt badge-pcp">15M-OV/FU (Office/FU visit)</span></li>
+        <li><strong data-i18n="protocolReasonLabel">Reason:</strong> <span data-i18n="protocolReasonInitial">Initial Depo Shot</span></li>
       </ul>
     </div>
   </template>
@@ -370,10 +387,10 @@
   <template id="calendarTemplate">
     <div class="window-calendar">
       <div class="calendar-head">
-        <h3>Window calendar</h3>
+        <h3 data-i18n="windowCalendar">Window calendar</h3>
         <ul class="calendar-legend" aria-hidden="true">
-          <li class="legend-weekend">Weekend</li>
-          <li class="legend-today">Today</li>
+          <li class="legend-weekend" data-i18n="weekend">Weekend</li>
+          <li class="legend-today" data-i18n="today">Today</li>
         </ul>
       </div>
       <div class="calendar-weekdays" aria-hidden="true">

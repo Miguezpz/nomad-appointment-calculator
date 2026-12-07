@@ -251,6 +251,27 @@ badges → micro-interactions → responsive, print and accessibility. Section h
   tested in Node). `initTheme()` wires the header button, saves the choice under the
   `theme` key, updates the `theme-color` meta and follows the device until a choice is
   saved.
+
+## Language (REQ-17)
+
+- **Strings.** Every visible or announced string is in `STRINGS.en` / `STRINGS.es` at
+  the top of `script.js`. `t(key, params)` fills `{name}` placeholders and uses a
+  `key_one` variant when `params.count` is 1 (Spanish "queda 1 día" / "quedan 4 días").
+  Unit words come from `UNIT_WORDS` and `SHORT_UNITS` (Spanish plurals aren't "+s").
+  The `protocol*` keys are clinic protocol in both languages.
+- **State.** `currentLang` is a top-level `let`, changed only by `setLanguage()`. The
+  pure functions read it through `t()`, so tests switch with `app.setLanguage('es')`.
+  `resolveLanguage(saved, navigator.language)` picks the start language; the `<head>`
+  script mirrors it to set `<html lang>` before the first paint.
+- **Markup.** Static copy carries `data-i18n="key"` (sets `textContent`) or
+  `data-i18n-attr="attribute:key …"`. Copy with markup inside (a `<kbd>`, a
+  `<strong>` date) is split into spans. `applyLanguage()` translates the document and
+  the `<template>` contents, so results cloned later are already in the right language.
+- **Switching.** The header button saves `lang`, calls `applyLanguage()` and then every
+  function in `languageListeners`: the theme button's name, and each tool re-validating
+  a shown error, refreshing the query sentence and redrawing a shown result (focus is
+  not moved).
+- **Dates** use the `en-US` formatters in both languages (REQ-17.4).
 - **Printing.** `@media print` hides everything but the active result; `initPrinting()`
   switches to the light theme and opens the screenshot `<details>` on `beforeprint`, and
   restores both on `afterprint`.

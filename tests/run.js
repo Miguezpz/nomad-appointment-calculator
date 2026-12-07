@@ -298,6 +298,80 @@ test('AC-31 theme choice', () => {
     assert.strictEqual(app.resolveTheme('blue', false), 'dark');
 });
 
+// Runs fn with the page in Spanish, then puts English back for the other tests
+function inSpanish(fn) {
+    app.setLanguage('es');
+    try {
+        fn();
+    } finally {
+        app.setLanguage('en');
+    }
+}
+
+test('REQ-17 every string exists in both languages', () => {
+    const strings = app.STRINGS;
+    const missing = Object.keys(strings.en).filter((key) => !(key in strings.es));
+    const extra = Object.keys(strings.es).filter((key) => !(key in strings.en) && !(key.replace(/_one$/, '') in strings.en));
+    assert.deepStrictEqual(plain({ missing, extra }), { missing: [], extra: [] });
+});
+
+test('AC-38 Spanish status, summary and dates in US format', () => {
+    inSpanish(() => {
+        const upcoming = windowFor('2026-08-20');
+        assert.strictEqual(app.describeStatus(upcoming), 'Abre en 16 días');
+        assert.deepStrictEqual(plain(app.describeCountdown(upcoming)),
+            { value: 16, unit: 'días', caption: 'para que abra la ventana' });
+        assert.strictEqual(app.longDate.format(upcoming.start), 'Nov 5, 2026');
+
+        const open = windowFor('2026-07-25'); // ends Oct 24: 4 days left
+        assert.strictEqual(app.describeStatus(open), 'Abierta · quedan 4 días');
+        assert.strictEqual(app.describeStatus(windowFor('2026-07-21')), 'Hoy es el último día');
+        assert.strictEqual(app.describeStatus(windowFor('2026-07-21', date('2026-10-19'))), 'Abierta · queda 1 día');
+        assert.strictEqual(app.describeCountdown(windowFor('2026-07-21', date('2026-10-19'))).caption, 'queda en la ventana');
+
+        assert.strictEqual(app.describeStatus(windowFor('2026-06-01')), 'Venció hace 50 días');
+        assert.strictEqual(app.describeSinceShot(windowFor('2026-07-13')).caption, 'desde la última inyección · 14 semanas, 1 día');
+        assert.strictEqual(app.formatWeeks(30), '4 semanas, 2 días');
+    });
+});
+
+test('AC-39 Spanish validation', () => {
+    inSpanish(() => {
+        assert.strictEqual(app.validateLastShot('', TODAY).error, 'Selecciona la fecha de la última inyección.');
+        assert.strictEqual(app.validateLastShot('2026-10-21', TODAY).error, 'La fecha de la última inyección no puede ser futura.');
+        assert.strictEqual(app.validateLastShot('2026-02-30', TODAY).error, 'Escribe una fecha válida.');
+        assert.strictEqual(app.validateOffset({ base: '2026-11-30', from: '3', to: '2', unit: 'weeks' }).error,
+            'Hasta no puede ser menor que Desde.');
+    });
+});
+
+test('AC-40 Spanish query sentence, offsets and weekend note', () => {
+    inSpanish(() => {
+        const query = { base: '2026-11-30', from: '1', to: '2', unit: 'weeks' };
+        assert.strictEqual(app.describeOffsetQuery(query), 'Fechas de 1 a 2 semanas después de Mon, Nov 30, 2026.');
+        assert.strictEqual(app.describeOffsetQuery({ ...query, from: '6', to: '', unit: 'months' }),
+            'La fecha 6 meses después de Mon, Nov 30, 2026.');
+        assert.strictEqual(app.formatOffset(1, 'months'), '1 mes');
+
+        const range = app.getDateRange(app.validateOffset(query).value, TODAY);
+        assert.strictEqual(app.formatOffsetShort(range), '1–2 sem');
+        assert.strictEqual(app.describeWeekendNote(windowFor('2026-09-05')),
+            'La ventana empieza o termina en fin de semana. Primer día entre semana: Mon, Nov 23, 2026. Último día entre semana: Fri, Dec 4, 2026.');
+    });
+    // Back in English, nothing leaked
+    assert.strictEqual(app.describeStatus(windowFor('2026-08-20')), 'Opens in 16 days');
+});
+
+test('AC-41 language choice', () => {
+    assert.strictEqual(app.resolveLanguage(null, 'es-MX'), 'es');
+    assert.strictEqual(app.resolveLanguage(null, 'es'), 'es');
+    assert.strictEqual(app.resolveLanguage(null, 'en-US'), 'en');
+    assert.strictEqual(app.resolveLanguage(null, undefined), 'en');
+    assert.strictEqual(app.resolveLanguage('en', 'es-MX'), 'en');
+    assert.strictEqual(app.resolveLanguage('es', 'en-US'), 'es');
+    assert.strictEqual(app.resolveLanguage('fr', 'en-US'), 'en');
+});
+
 let failures = 0;
 for (const { name, fn } of tests) {
     try {
