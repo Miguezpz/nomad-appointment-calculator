@@ -4,7 +4,7 @@ This is the source of truth for what the app does. Behavior changes start here:
 update the spec, then the code, then verify against the acceptance criteria below.
 
 - **Status:** Implemented
-- **Last updated:** 2026-11-30 (futuristic finish: background glows, glass card, gradients)
+- **Last updated:** 2026-12-07 ("Nebula" redesign: new palette, neon finish, richer motion)
 - **Related:** [ARCHITECTURE.md](ARCHITECTURE.md) (how it's built), [README.md](README.md) (how to use it)
 
 ## 1. Purpose
@@ -77,8 +77,8 @@ Today is compared with the window to pick exactly one status:
 - **REQ-2.2** Counts use singular for 1 (`1 day`) and plural otherwise.
 - **REQ-2.3** Each status has its own color: `upcoming` = blue (info),
   `open` = green (success), `expired` = red (error). Status-colored elements sit on
-  neutral surfaces, never on the teal secondary fill, so green and blue stay apart from
-  the teal (REQ-10.1).
+  neutral surfaces, never on the cyan secondary fill, so green and blue stay apart from
+  the cyan (REQ-10.1).
 - **REQ-2.4** Under the heading, a summary strip shows two figures at a glance:
 
 | Status | Main figure | Caption |
@@ -190,48 +190,50 @@ Heading **Time Window Expired**. Shows the missed deadline (window end), the cal
 
 ### REQ-10 — Visual style and motion
 
-The page is a work tool with an elegant, futuristic finish: soft light and glass behind
-the content, while the content itself (text, dates, statuses) stays crisp and readable.
+The page is a work tool with a bold, futuristic "Nebula" look: neon light, glass and
+gradients around the content, while the content itself (text, dates, statuses) stays
+crisp and readable. Style is free within the rules below.
 
-- **REQ-10.1** "Raspberry" palette with a futuristic finish:
-  - **Primary, raspberry** (the logo's color): buttons, links, focus rings and the
-    active tool. The main button is a diagonal raspberry gradient with a soft raspberry
-    glow underneath; the active tool has a soft raspberry gradient fill. The card header
-    is a diagonal gradient from deep raspberry to plum with light text.
-  - **Secondary, teal**: result module headings, step numbers, date labels and calendar
-    weekday names. The instruction steps sit on a soft teal fill. Modules that show
-    status colors (summary, date tiles, calendar) stay on neutral surfaces.
-  - **Rose neutrals**: the page background is a soft pink tint (deep plum-brown in the
-    dark theme) with two large, blurred glows behind the card (raspberry at the top
-    left, teal at the bottom right) and a 1 px raspberry dot grid, the only pattern
-    allowed. Fields and lines are white and blush.
-  - **Glass card**: the main card is translucent with a background blur, a thin light
-    edge along the top and a soft drop shadow, so the glows show through it. Browsers
-    without blur get a solid card.
-  - **Status glow**: the result box fades from its status tint at the top into the
-    card, with a soft glow in the status color; the timeline's elapsed part fades into
-    the status color.
-  - Not allowed: hatch patterns, gradient text, neon outlines, more glows or colors than
-    the above.
+- **REQ-10.1** "Nebula" palette and finish:
+  - **Background:** near-black indigo (`#07071a`) in the dark theme, a cool silver-lilac
+    (`#f4f4ff`) in the light theme. Behind the card, a soft aurora of three blurred
+    glows (violet, magenta, cyan) and a thin line grid in perspective, like a horizon,
+    fading upward.
+  - **Primary, electric violet** (`#a78bfa` dark / `#6d28d9` light): links, focus rings,
+    the active tool. Main buttons, the active tool indicator, step numbers and the page
+    title use the **violet → cyan** gradient. Magenta is only used in glows.
+  - **Secondary, cyan** (`#22d3ee` dark / `#0e7490` light): module headings, date labels
+    and calendar weekday names.
+  - **Glass card** with a thin animated gradient border (violet → cyan → magenta) and a
+    faint outer glow. Browsers without blur get a solid card.
+  - **Status neon:** the result box has a status-colored line along its top, a status
+    tint fading into the card and a glow in the status color. Summary figures glow in the
+    status color. The highlighted date tile, window edges in the calendar and the
+    timeline window glow in the status color.
   - Status colors only for status (REQ-2.3). The clinic badge colors stay as they are.
   - All text meets WCAG AA (4.5:1) in both themes, including on every gradient stop.
-  - Printing drops glows, glass, gradients and shadows (plain white page).
+    Gradient text has a solid-color fallback.
+  - Printing drops glows, glass, gradients, borders and animation (plain white page,
+    dark text).
 - **REQ-10.2** Labels and headings in sentence case (no all-caps letter-spaced labels).
   Figures use tabular numbers.
-- **REQ-10.3** Motion is short and, apart from the background, only answers something
-  the user did. Allowed:
-  - The background dot grid drifting slowly down and to the right (one grid step every
-    4 s, continuous loop, behind the card only).
-  - A new or changed result fades in while rising 8 px (200 ms). When the status
-    changes, the status colors cross-fade (200 ms) instead of switching at once.
-  - Switching the theme with the button: the new theme opens as a circle growing from
-    the button (350 ms), and the new sun/moon icon turns in.
-  - Press and hover feedback: buttons shrink slightly while pressed, tool cards that
-    aren't selected rise 1 px on hover, and focus rings ease in. Short color
-    transitions on hover and focus.
+- **REQ-10.3** Motion. Allowed:
+  - Ambient: the aurora drifting slowly (about 30 s loop), the horizon grid scrolling,
+    the card border's gradient turning (about 8 s), and an orbit illustration in the
+    empty state.
+  - On a new or changed result: the sections rise in one after another (40 ms apart,
+    200 ms each), the summary figures count up to their value (about 500 ms) and status
+    colors cross-fade (200 ms) when the status changes.
+  - Status: the pill's dot pulses while the window is `open`; the timeline's today
+    marker and today's calendar ring pulse softly.
+  - Tools: the active tool indicator slides between the two tools.
+  - Theme: switching with the button opens the new theme as a circle growing from the
+    button (350 ms), and the new sun/moon icon turns in.
+  - Press, hover and focus feedback: buttons shrink while pressed, a light sweep crosses
+    the main button on hover, glows grow on hover and focus.
 
-  No count-ups, staggered entrances, sliding markers, pulsing, shaking or page-content
-  morphs. With reduced motion (REQ-7.4) all of it is off: the dots stay still, results
+  The text a screen reader announces never animates. With reduced motion (REQ-7.4)
+  everything above is off: nothing moves, figures appear at their final value, results
   and themes switch at once.
 
 ### REQ-11 — Navigation
@@ -400,11 +402,11 @@ General tool, today = **Nov 30, 2026** unless stated:
 | AC-30 | Depo result, `upcoming` or `open` | Both screenshots are collapsed under `Show example`; opening one shows it. |
 | AC-31 | Device in dark theme, first visit; press the theme button; reload | Dark → light; after reload still light. With the saved choice cleared, the page follows the device again. |
 | AC-32 | Print a result in the dark theme | Only the result, in light colors, screenshots expanded. |
-| AC-33 | Any width, both themes | Page background has a soft pink tint and a raspberry dot grid that drifts slowly down-right with no visible jump when it loops; the card and everything in it stay solid and still. With reduced motion the dots don't move. Printed pages have a plain white background. |
+| AC-33 | Any width, both themes | Near-black indigo (dark) or silver-lilac (light) background with a violet, magenta and cyan aurora and a horizon line grid behind the card, moving slowly with no visible jump when it loops; the card's gradient border turns slowly. With reduced motion nothing moves. Printed pages have a plain white background. |
 | AC-34 | Press the theme button (reduced motion off) | The new theme grows as a circle from the button and the icon turns in. With reduced motion, or a browser without view transitions, the theme switches at once. Printing never animates. |
-| AC-35 | Depo: Aug 20, 2026, then change the date to Jul 25, 2026 | The result rises into place; the blue `upcoming` colors cross-fade to the green `open` colors. |
-| AC-36 | Any result, both themes | Card header is a solid deep-raspberry band with light text; the active tool has a soft raspberry fill; the button is raspberry; module headings and step numbers are teal and the steps sit on soft teal. Summary, date tiles and calendar stay neutral, so `upcoming` (blue), `open` (green), `expired` (red) and the weekend warning (amber) read clearly. Printed: header without a fill, dark text. |
-| AC-37 | Desktop, both themes, Depo result `open` | Raspberry glow top-left and teal glow bottom-right show softly through the translucent card; header and button are raspberry gradients, the button glows; the result box fades from green at the top and has a faint green glow. All text stays readable. Printed: no glows, glass, gradients or shadows. |
+| AC-35 | Depo: Aug 20, 2026, then change the date to Jul 25, 2026 | The result sections rise in one after another and the figures count up; the blue `upcoming` colors cross-fade to the green `open` colors. With reduced motion the result and figures appear at once. |
+| AC-36 | Any result, both themes | Title in a violet → cyan gradient; the active tool has a sliding violet → cyan indicator; the main button is a violet → cyan gradient with a glow; module headings and date labels are cyan; step numbers sit in violet → cyan circles. `upcoming` (blue), `open` (green), `expired` (red) and the weekend warning (amber) read clearly and never sit on a cyan fill. Printed: dark text, no fills. |
+| AC-37 | Desktop, both themes, Depo result `open` | The aurora shows softly through the glass card; the result box has a green line on top, a green tint and glow; the figures glow green; the pill's dot and today's marker pulse. All text stays readable (AA). Printed: no glows, glass, gradients, shadows or animation. |
 
 ## 5. Change process
 

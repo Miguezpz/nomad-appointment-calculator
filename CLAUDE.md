@@ -76,17 +76,13 @@ for each new acceptance criterion), then check the UI by hand against SPEC-DRIVE
   `--accent*` on `.result-box[data-status]`, not per-element overrides.
 - Keep accessibility intact: `aria-invalid`, `aria-describedby`, the
   `#resultAnnouncement` live region, `:focus-visible` styles, reduced-motion support.
-- **Keep the design as REQ-10 describes it.** "Raspberry" palette (raspberry
-  `--primary`, teal `--secondary`, rose neutrals; no new hues; keep status colors off
-  the teal fill), sentence-case labels. The futuristic finish is a fixed set: two
-  background glows, the glass card, gradients on the button / header / active tool, and
-  the status tint and glow on the result box, all through tokens (`--bg-glow-*`,
-  `--card-*`, `--*-gradient`, `--primary-glow`). Don't add more glows, gradient text,
-  neon outlines, hatch patterns or other patterns besides the dot grid, icon tiles,
-  count-ups, staggered or pulsing animations. Motion is
-  limited to what REQ-10.3 lists (background drift, result rise, status cross-fade,
-  theme reveal, press/hover/focus feedback); the reduced-motion block (and the
-  `reducedMotion` check in JS) must turn off anything new.
+- **Design follows REQ-10 ("Nebula").** Violet `--primary`, cyan `--secondary`,
+  magenta only in glows, indigo neutrals; sentence-case labels. Gradients, neon glows,
+  gradient text and motion are welcome, as long as: everything goes through the tokens
+  in `:root`, every text (and every gradient stop under text) meets AA in both themes,
+  status colors stay for status and off the cyan fill, the clinic badge colors don't
+  change, print stays plain, and the reduced-motion block (and the `reducedMotion`
+  check in JS) turns off anything that moves. Add new motion to REQ-10.3.
 
 ## Conventions
 
