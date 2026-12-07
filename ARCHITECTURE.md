@@ -195,41 +195,54 @@ These rules prevent the off-by-one bugs this app had before:
 
 ## `styles.css`
 
-Sections, in order: tokens and reset → card → form controls → result → timeline →
-instructions → badges → responsive and accessibility. Section headers are in Spanish.
+Sections, in order: tokens and reset → background → card and header → tool switcher →
+panels and empty state → form controls → result → calendar → timeline → instructions →
+badges → micro-interactions → responsive, print and accessibility. Section headers are in Spanish.
 
-- **Style.** Work tool with a futuristic finish (REQ-10) in the "Raspberry" palette:
-  `--surface` and `--surface-2`, 1 px `--border`, raspberry `--primary` for actions and
-  the active tool (`--primary-bg` / `--primary-border` for its soft fill), teal `--secondary` for
-  module headings, date labels and step numbers, `--secondary-bg` /
-  `--secondary-border` behind the instruction steps, and `--header-bg` /
-  `--header-text` / `--header-muted` for the solid card header. Modules that show
-  status colors (summary, date tiles, calendar) stay on `--surface-2` so green and
-  blue never sit on teal. The header bleeds to the card edges with negative margins
-  equal to `--card-pad-x` / `--card-pad-y`. The page behind the card is `--bg` (soft
-  pink) with a dot grid in `--bg-dot` every `--bg-dot-gap`,
-  the only pattern. The grid lives on a fixed `body::before` that drifts one gap every
-  4 s (`transform` only, so it stays on the GPU).
-- **Futuristic finish.** All through tokens:
-  - **Glows:** two static radial glows (`--bg-glow-1` raspberry, `--bg-glow-2` teal) are
-    painted on `body` with `background-attachment: fixed`, under the drifting dots.
-  - **Glass card:** `.app-card` uses a translucent `--card-bg` with
-    `backdrop-filter: blur()`, a `--card-highlight` inset top edge and `--card-shadow`.
-    An `@supports not (backdrop-filter)` fallback paints `--surface` instead.
-  - **Gradients:** `--primary-gradient` on `.btn` (with `--primary-glow` underneath),
-    `--header-gradient` on `.app-header`, `--primary-bg-gradient` on the active tool.
-    Every gradient stop meets AA with the text on it.
-  - **Status glow:** `.result-box` layers a top-down `--accent-bg` fade over `--surface`
-    and a soft `--accent` glow. Both read the `@property`-registered accents, so they
-    cross-fade too.
-  - **Print:** `@media print` strips all of it.
-- **Other motion (REQ-10.3)**: `.result-content` rises and fades in; the
-  `--accent*` status colors are registered with `@property` so `.result-box` can
-  cross-fade them; buttons scale on `:active`, tool cards lift on hover and focus
-  rings ease in (`focus-in` keyframes).
+- **Style.** Work tool with a bold "Nebula" look (REQ-10): near-black indigo `--bg`,
+  violet `--primary` for actions, links, focus and the active tool, cyan `--secondary`
+  for module headings, date labels and calendar weekday names, and magenta only in
+  light effects (`--neon-*`). Modules inside the result (summary, date tiles, calendar,
+  steps) sit on the translucent `--panel-bg`, never on a cyan fill, so green and blue
+  status colors stay apart from the cyan.
+- **Background.** A fixed, decorative `.backdrop` in `index.html` holds `.aurora`
+  (three radial glows, `--aurora-1/2/3`, drifting on a 30 s loop) and `.horizon`, a
+  line grid (`--grid-line`) tilted in perspective and masked toward the top. Its inner
+  `.horizon-grid` is one grid step taller than the box and moves exactly one step per
+  loop, so the loop never jumps. Both animate `transform` only.
+- **Glass card.** `.app-card` uses a translucent `--card-bg` with `backdrop-filter`, a
+  `--card-highlight` inset top edge and `--card-elevation` (shadow plus a violet glow).
+  Its `::before` is the light border: a conic gradient turned by the
+  `@property --border-angle` and cut down to 1 px with a mask. An
+  `@supports not (backdrop-filter)` fallback paints `--surface` instead.
+- **Header and tools.** The header sits inside the glass with a gradient hairline
+  under it; the `h1` uses `--title-gradient` as clipped text (solid color without
+  `background-clip: text`). The tool switcher is a segmented control: its `::before`
+  is the indicator (`--indicator-bg`), moved under the selected tab with
+  `:has(.tool-card:last-child[aria-selected="true"])`; without `:has` the selected tab
+  paints its own fill.
+- **Gradients.** `--primary-gradient` (violet → cyan) on `.btn`, the selected tool's
+  icon tile, the empty-state core and the step number circles, all with
+  `--primary-ink` text. Every gradient stop meets AA with the text on it.
+- **Status neon.** `.result-box` layers a top-down `--accent-bg` fade over `--surface`,
+  a neon line (`::before`) along its top and glows made with
+  `color-mix(in srgb, var(--accent) var(--glow-mix), transparent)`; `--glow-mix` is
+  lower in the light theme. Summary figures, the highlighted date tile, window-edge
+  days, the timeline window and the today marker glow the same way. Everything reads
+  the `@property`-registered accents, so a status change cross-fades.
+- **Motion (REQ-10.3).** Ambient: aurora, horizon grid, card border, empty-state orbit.
+  On a result: the children of `.result-content` rise in with a `--i`-based delay
+  (40 ms steps, set with `:nth-child`), and `countUp()` in `script.js` counts integer
+  `.summary-value`s up over `COUNT_UP_MS`, stopping if the element was replaced. Status:
+  the pill's dot pulses while `open`, today's calendar ring and the timeline marker's
+  halo pulse. Feedback: the button's light sweep (`::after`), `:active` scale, tool
+  hover lift, focus rings easing in. The reduced-motion block turns every animation
+  and transition off, and `countUp()` returns early when `reducedMotion` matches.
+- **Print.** `@media print` drops the backdrop, the card border, neon lines, shadows,
+  glows, gradient text and all animation.
 - **Tokens.** Everything themable is a custom property on `:root`: background and
-  surfaces, `--primary` (the logo's raspberry), `--secondary` (teal), the header
-  colors, text colors, radii, and status colors (`--success` green, `--info` blue,
+  surfaces, `--primary` (violet), `--secondary` (cyan), the neon and aurora colors,
+  gradients, text colors, radii, and status colors (`--success` green, `--info` blue,
   `--error` red, `--warning` amber, each with `-bg` and `-border` variants).
 - **Themes.** Dark tokens on `:root`; `:root[data-theme="light"]` redefines them, with
   darker status colors so text stays AA on white. Components never branch on the theme.
