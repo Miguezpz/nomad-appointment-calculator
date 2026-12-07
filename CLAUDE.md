@@ -55,7 +55,8 @@ for each new acceptance criterion), then check the UI by hand against SPEC-DRIVE
 - **Clinic wording is protocol.** Text in `#onTimeTemplate` and `#expiredTemplate`
   (appointment types, staff names, "Karen DOES NOT perform Depo follow-ups", reasons,
   internal note) must not be reworded, reordered or "improved". Change it only when the
-  user gives new wording, and copy it exactly.
+  user gives new wording, and copy it exactly. The same goes for their Spanish wording
+  (the `protocol*` keys in `STRINGS.es`, REQ-17.5).
 - **Dates:**
   - Never add milliseconds to dates. Use `addDays()`.
   - Never `new Date('YYYY-MM-DD')` or `toISOString()` for calendar dates. Use
@@ -64,9 +65,9 @@ for each new acceptance criterion), then check the UI by hand against SPEC-DRIVE
 - **Must open from `file://`.** No ES modules, no `fetch` of local files, no CDN or
   external fonts/scripts, no build step.
 - **No patient data handling.** No storage (`localStorage`, cookies), analytics or
-  network requests. The one exception is the theme choice: `localStorage` key `theme`
-  with `light` or `dark` (REQ-15). Never store anything else, and never anything the
-  user typed.
+  network requests. The two exceptions are the theme and language choices:
+  `localStorage` keys `theme` (`light` / `dark`, REQ-15) and `lang` (`en` / `es`,
+  REQ-17). Never store anything else, and never anything the user typed.
 - **Render through templates.** Put markup in `<template>` and fill it with
   `[data-field]` + `textContent`. Don't build HTML strings or use `innerHTML`.
 - **Pure logic stays testable.** Date math and copy that depends on it go in top-level
@@ -86,7 +87,10 @@ for each new acceptance criterion), then check the UI by hand against SPEC-DRIVE
 
 ## Conventions
 
-- UI copy and docs in English; dates in US format (`Nov 5, 2026`).
+- UI copy in English and Spanish (REQ-17): every visible or announced string lives in
+  `STRINGS` in `script.js`, read with `t(key, params)`; markup gets it through
+  `data-i18n` / `data-i18n-attr`. Add each new string to both languages. Docs stay in
+  English; dates stay in US format (`Nov 5, 2026`) in both languages.
 - JS: 4-space indent, single quotes, `'use strict'`, named function declarations,
   short comments explaining *why*.
 - HTML/CSS: 2-space indent. CSS section headers (`/* ===== … */`) are in Spanish; keep

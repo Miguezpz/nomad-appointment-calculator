@@ -4,7 +4,7 @@ This is the source of truth for what the app does. Behavior changes start here:
 update the spec, then the code, then verify against the acceptance criteria below.
 
 - **Status:** Implemented
-- **Last updated:** 2026-12-07 ("Nebula" redesign: new palette, neon finish, richer motion)
+- **Last updated:** 2026-12-07 (English and Spanish, with a language button: REQ-17)
 - **Related:** [ARCHITECTURE.md](ARCHITECTURE.md) (how it's built), [README.md](README.md) (how to use it)
 
 ## 1. Purpose
@@ -30,12 +30,14 @@ Notion pages, not in this app.
 ### Non-goals
 
 - Storing patient data. Nothing the user enters is saved, sent or logged; the app is
-  fully client-side. The only thing kept in the browser is the theme choice (REQ-15).
+  fully client-side. The only things kept in the browser are the theme and language
+  choices (REQ-15, REQ-17).
 - Clinical decision-making beyond the 11–13 week rule. The app is a scheduling aid.
 - Protocols other than Depo (postpartum, etc.). The General tool only does the date
   math; the guidance stays in the clinic's Notion pages.
 - Booking appointments. Staff book in the clinic's scheduling system.
-- Localization. The UI is English-only with US date formats.
+- Other languages and date formats. The UI is in English and Spanish; dates stay in
+  US format in both (REQ-17.4).
 
 ## 2. Glossary
 
@@ -285,12 +287,33 @@ crisp and readable. Style is free within the rules below.
 - **REQ-15.2** On a first visit the page follows the device theme, and keeps following it
   while the user hasn't pressed the button.
 - **REQ-15.3** Pressing the button saves the choice in `localStorage` under the key
-  `theme` (`light` or `dark`); that choice wins on later visits. This is the only value
-  the app ever stores, and it never contains patient data. If storage is unavailable the
+  `theme` (`light` or `dark`); that choice wins on later visits. Together with the
+  language (REQ-17.3) these are the only values the app ever stores, and they never
+  contain patient data. If storage is unavailable the
   button still works for the open page.
 - **REQ-15.4** The saved theme is applied before the first paint, so the page never
   flashes the wrong theme. The browser's own controls (date picker, scrollbars) and the
   `theme-color` follow the active theme.
+
+### REQ-17 — Language
+
+- **REQ-17.1** A button in the header, next to the theme button, switches the whole page
+  between English and Spanish. It shows the code of the other language (`ES` in
+  English, `EN` in Spanish) and its accessible name is that language's own name
+  (`Español` / `English`, marked with its `lang`).
+- **REQ-17.2** Everything the page says changes: page title, header, tools, forms,
+  hints, errors, the query sentence, results, calendar, timeline, the screen reader
+  announcement, accessible names and the footer. A result or error on screen is shown
+  again in the new language, without moving focus. `<html lang>` follows the language.
+- **REQ-17.3** On a first visit the page uses Spanish when the browser's language is
+  Spanish and English otherwise. Pressing the button saves the choice in
+  `localStorage` under the key `lang` (`en` or `es`); that choice wins on later visits.
+  If storage is unavailable the button still works for the open page.
+- **REQ-17.4** Dates keep the US format in both languages (`Nov 5, 2026`,
+  `Thursday`, `S M T W T F S`), as in the clinic's scheduling system.
+- **REQ-17.5** The Spanish wording of the protocol (REQ-3, REQ-4) is clinic protocol
+  too, under the same rule: appointment codes (`15M-OV/FU`, `30M-FP`, `15M-FP`), their
+  badge labels and staff names stay as they are.
 
 ### REQ-16 — Printing
 
@@ -407,6 +430,10 @@ General tool, today = **Nov 30, 2026** unless stated:
 | AC-35 | Depo: Aug 20, 2026, then change the date to Jul 25, 2026 | The result sections rise in one after another and the figures count up; the blue `upcoming` colors cross-fade to the green `open` colors. With reduced motion the result and figures appear at once. |
 | AC-36 | Any result, both themes | Title in a violet → cyan gradient; the active tool has a sliding violet → cyan indicator; the main button is a violet → cyan gradient with a glow; module headings and date labels are cyan; step numbers sit in violet → cyan circles. `upcoming` (blue), `open` (green), `expired` (red) and the weekend warning (amber) read clearly and never sit on a cyan fill. Printed: dark text, no fills. |
 | AC-37 | Desktop, both themes, Depo result `open` | The aurora shows softly through the glass card; the result box has a green line on top, a green tint and glow; the figures glow green; the pill's dot and today's marker pulse. All text stays readable (AA). Printed: no glows, glass, gradients, shadows or animation. |
+| AC-38 | English page, press `ES` | Everything is in Spanish, e.g. `Fecha de la última inyección`, `Buscar ventana de inyección`; the button now shows `EN`. A result on screen is redrawn in Spanish (`Abre en 16 días`, `Próxima ventana de inyección`); dates still read `Nov 5, 2026`. |
+| AC-39 | Spanish, Depo: empty date, then a future date | `Selecciona la fecha de la última inyección.`, then `La fecha de la última inyección no puede ser futura.` |
+| AC-40 | Spanish, General: start Nov 30, 2026, Earliest 1, Latest 2 weeks | `Fechas de 1 a 2 semanas después de Mon, Nov 30, 2026.`; timeline label `1–2 sem`. |
+| AC-41 | First visit with the browser in Spanish; press `EN`; reload | Opens in Spanish; after pressing `EN` and reloading, still English. |
 
 ## 5. Change process
 
