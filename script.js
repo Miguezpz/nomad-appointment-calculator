@@ -16,8 +16,9 @@ const CALENDAR_MAX_DAYS = 42; // Longer windows make the calendar too tall to sc
 
 // Theme (REQ-15): 'theme' is the only key this app ever stores, and only 'light' or 'dark'
 const THEME_STORAGE_KEY = 'theme';
-const THEME_COLORS = { light: '#f8e9f0', dark: '#1a0d13' }; // Same as --bg in styles.css
+const THEME_COLORS = { light: '#f4f4ff', dark: '#07071a' }; // Same as --bg in styles.css
 const THEME_REVEAL_MS = 350;
+const COUNT_UP_MS = 500;
 
 // US date formats (Example: Mar 19, 2026)
 const longDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -875,7 +876,28 @@ document.addEventListener('DOMContentLoaded', () => {
         container.replaceChildren(content);
         container.dataset.status = status;
         container.hidden = false;
+        countUp(container);
         return isFirstReveal;
+    }
+
+    // Summary figures count up to their value (REQ-10.3). The live region already has
+    // the final text, and each frame stops once a newer result replaced this one.
+    function countUp(container) {
+        if (reducedMotion.matches) return;
+        container.querySelectorAll('.summary-value').forEach((element) => {
+            const target = Number(element.textContent);
+            if (!Number.isInteger(target) || target <= 0) return;
+
+            const startTime = performance.now();
+            element.textContent = '0';
+            requestAnimationFrame(function step(now) {
+                if (!element.isConnected) return;
+                const progress = Math.min((now - startTime) / COUNT_UP_MS, 1);
+                const eased = 1 - (1 - progress) ** 3;
+                element.textContent = String(progress < 1 ? Math.round(target * eased) : target);
+                if (progress < 1) requestAnimationFrame(step);
+            });
+        });
     }
 
     function hideResult(container, announcement) {

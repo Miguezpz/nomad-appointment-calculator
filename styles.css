@@ -1,59 +1,63 @@
 /* ==========================================================================
    Variables Globales & Reset
-   Herramienta de trabajo con acabado futurista (REQ-10.1): paleta "Frambuesa"
-   (frambuesa primario, teal secundario, neutros rosados), dos brillos de fondo,
-   tarjeta de vidrio y degradados en botón, encabezado, pestaña activa y resultado.
-   Todo por tokens; el contenido (texto, fechas, estados) queda nítido.
+   Diseño "Nebula" (REQ-10): índigo casi negro, violeta eléctrico (primario),
+   cian (secundario) y magenta solo en brillos. Aurora, rejilla de horizonte,
+   vidrio con borde animado y neón de estado. Todo por tokens; el contenido
+   (texto, fechas, estados) queda nítido y cumple AA.
    ========================================================================== */
 :root {
   color-scheme: dark;
 
-  /* Fondo rosado y cuadrícula de puntos frambuesa (REQ-10.1) */
-  --bg: #1a0d13;
-  --bg-dot: rgba(244, 114, 182, 0.1);
-  --bg-dot-gap: 20px;
-  --surface: #24131b;
-  --surface-2: #2d1822;
-  --border: #47263a;
-  --border-strong: #643a51;
-  --tick: rgba(255, 228, 240, 0.12);
+  /* Fondo índigo y superficies */
+  --bg: #07071a;
+  --surface: #0f0f2a;
+  --surface-2: #15153a;
+  --panel-bg: rgba(21, 21, 58, 0.62);
+  --field-bg: rgba(7, 7, 26, 0.6);
+  --border: rgba(167, 139, 250, 0.16);
+  --border-strong: rgba(167, 139, 250, 0.34);
+  --tick: rgba(236, 234, 255, 0.14);
   --card-shadow: none;
 
-  /* Frambuesa del logo: acciones, foco, herramienta activa y encabezado */
-  --primary: #f472b6;
-  --primary-hover: #f9a8d4;
-  --primary-ink: #3a0a20;
-  --primary-bg: #3a1428;
-  --primary-border: #6b2447;
-  --focus-ring: rgba(244, 114, 182, 0.35);
-  --header-bg: #4a1029;
-  --header-text: #f8e9f0;
-  --header-muted: #f9a8d4;
+  /* Violeta eléctrico: acciones, foco, herramienta activa */
+  --primary: #a78bfa;
+  --primary-hover: #c4b5fd;
+  --primary-ink: #0b0820;
+  --primary-bg: rgba(167, 139, 250, 0.14);
+  --primary-border: rgba(167, 139, 250, 0.45);
+  --focus-ring: rgba(167, 139, 250, 0.4);
 
-  /* Teal: títulos de módulo y pasos. Nunca detrás de colores de estado */
-  --secondary: #2dd4bf;
-  --secondary-bg: #0f2e2a;
-  --secondary-border: #1f5f57;
+  /* Cian: títulos de módulo y etiquetas. Nunca detrás de colores de estado */
+  --secondary: #22d3ee;
+  --secondary-bg: rgba(34, 211, 238, 0.08);
+  --secondary-border: rgba(34, 211, 238, 0.28);
 
-  /* Acabado futurista: brillos, vidrio y degradados (REQ-10.1).
-     Cada parada de degradado cumple AA con el texto que lleva encima. */
-  --bg-glow-1: rgba(244, 114, 182, 0.18);
-  --bg-glow-2: rgba(45, 212, 191, 0.12);
-  --card-bg: rgba(36, 19, 27, 0.72);
-  --card-highlight: rgba(255, 255, 255, 0.06);
-  --card-elevation: 0 24px 48px -16px rgba(0, 0, 0, 0.6);
-  --primary-gradient: linear-gradient(135deg, #f9a8d4, #f472b6);
-  --primary-glow: rgba(244, 114, 182, 0.45);
-  --primary-bg-gradient: linear-gradient(135deg, #4a1832, #2d1822);
-  --header-gradient: linear-gradient(135deg, #5a1433, #2a1240);
+  /* Neón: solo luz y degradados; el magenta nunca lleva texto */
+  --neon-violet: #8b5cf6;
+  --neon-cyan: #22d3ee;
+  --neon-magenta: #e879f9;
+  --aurora-1: rgba(139, 92, 246, 0.38);
+  --aurora-2: rgba(232, 121, 249, 0.22);
+  --aurora-3: rgba(34, 211, 238, 0.24);
+  --grid-line: rgba(167, 139, 250, 0.28);
+  --glow-mix: 55%;
 
-  --text-main: #f8e9f0;
-  --text-muted: #c4a1b2;
+  /* Vidrio y degradados. Cada parada cumple AA con el texto que lleva encima */
+  --card-bg: rgba(13, 13, 38, 0.64);
+  --card-highlight: rgba(255, 255, 255, 0.08);
+  --card-elevation: 0 40px 80px -32px rgba(0, 0, 0, 0.85), 0 0 80px -28px rgba(139, 92, 246, 0.5);
+  --primary-gradient: linear-gradient(120deg, #a78bfa, #67e8f9);
+  --primary-glow: rgba(139, 92, 246, 0.6);
+  --title-gradient: linear-gradient(90deg, #c4b5fd 10%, #67e8f9 90%);
+  --indicator-bg: linear-gradient(120deg, rgba(139, 92, 246, 0.32), rgba(34, 211, 238, 0.16));
+
+  --text-main: #eceaff;
+  --text-muted: #a5a3c9;
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
 
   /* Escala de espacios y texto */
   --space-1: 0.25rem;
@@ -67,24 +71,24 @@
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-lg: 1.25rem;
-  --text-xl: 1.5rem;
+  --text-xl: 1.625rem;
 
   /* Colores de Estado (REQ-2.3) */
   --success: #4ade80;
   --success-bg: rgba(74, 222, 128, 0.12);
-  --success-border: rgba(74, 222, 128, 0.32);
+  --success-border: rgba(74, 222, 128, 0.36);
 
   --info: #60a5fa;
   --info-bg: rgba(96, 165, 250, 0.12);
-  --info-border: rgba(96, 165, 250, 0.32);
+  --info-border: rgba(96, 165, 250, 0.36);
 
   --error: #f87171;
   --error-bg: rgba(248, 113, 113, 0.12);
-  --error-border: rgba(248, 113, 113, 0.34);
+  --error-border: rgba(248, 113, 113, 0.38);
 
   --warning: #facc15;
   --warning-bg: rgba(250, 204, 21, 0.1);
-  --warning-border: rgba(250, 204, 21, 0.3);
+  --warning-border: rgba(250, 204, 21, 0.32);
 }
 
 /* Tema claro: lo elige data-theme en <html> (REQ-15); el script del <head> lo pone
@@ -93,41 +97,46 @@
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --bg: #f8e9f0;
-  --bg-dot: rgba(190, 24, 93, 0.12);
+  --bg: #f4f4ff;
   --surface: #ffffff;
-  --surface-2: #fdf6f9;
-  --border: #f0d9e3;
-  --border-strong: #dcb6c7;
-  --tick: rgba(80, 7, 36, 0.12);
-  --card-shadow: 0 1px 2px rgba(80, 7, 36, 0.06);
+  --surface-2: #f6f5ff;
+  --panel-bg: rgba(255, 255, 255, 0.78);
+  --field-bg: #ffffff;
+  --border: #e3e0fb;
+  --border-strong: #c9c3f5;
+  --tick: rgba(20, 18, 43, 0.12);
+  --card-shadow: 0 1px 2px rgba(20, 18, 43, 0.06);
 
-  --primary: #be185d;
-  --primary-hover: #9d174d;
+  --primary: #6d28d9;
+  --primary-hover: #5b21b6;
   --primary-ink: #ffffff;
-  --primary-bg: #fdeef5;
-  --primary-border: #f5c2da;
-  --focus-ring: rgba(190, 24, 93, 0.25);
-  --header-bg: #831843;
-  --header-text: #ffffff;
-  --header-muted: #fbcfe8;
+  --primary-bg: #f1ebff;
+  --primary-border: #d6c8fb;
+  --focus-ring: rgba(109, 40, 217, 0.25);
 
-  --secondary: #0f766e;
-  --secondary-bg: #e6f6f3;
-  --secondary-border: #a8ddd3;
+  --secondary: #0e7490;
+  --secondary-bg: #e6f7fb;
+  --secondary-border: #a5dcea;
 
-  --bg-glow-1: rgba(236, 72, 153, 0.22);
-  --bg-glow-2: rgba(20, 184, 166, 0.16);
-  --card-bg: rgba(255, 255, 255, 0.72);
-  --card-highlight: rgba(255, 255, 255, 0.9);
-  --card-elevation: 0 24px 48px -24px rgba(131, 24, 67, 0.3);
-  --primary-gradient: linear-gradient(135deg, #be185d, #831843);
-  --primary-glow: rgba(190, 24, 93, 0.35);
-  --primary-bg-gradient: linear-gradient(135deg, #fce4ef, #fdf6f9);
-  --header-gradient: linear-gradient(135deg, #9d174d, #5b1a5e);
+  --neon-violet: #8b5cf6;
+  --neon-cyan: #06b6d4;
+  --neon-magenta: #d946ef;
+  --aurora-1: rgba(139, 92, 246, 0.24);
+  --aurora-2: rgba(217, 70, 239, 0.14);
+  --aurora-3: rgba(6, 182, 212, 0.2);
+  --grid-line: rgba(109, 40, 217, 0.16);
+  --glow-mix: 22%;
 
-  --text-main: #26111b;
-  --text-muted: #6e5560;
+  --card-bg: rgba(255, 255, 255, 0.7);
+  --card-highlight: rgba(255, 255, 255, 0.95);
+  --card-elevation: 0 40px 70px -36px rgba(76, 29, 149, 0.4), 0 0 60px -30px rgba(139, 92, 246, 0.4);
+  --primary-gradient: linear-gradient(120deg, #6d28d9, #0e7490);
+  --primary-glow: rgba(109, 40, 217, 0.42);
+  --title-gradient: linear-gradient(90deg, #6d28d9 10%, #0e7490 90%);
+  --indicator-bg: linear-gradient(120deg, #efe7ff, #e3f6fb);
+
+  --text-main: #14122b;
+  --text-muted: #55527a;
 
   --success: #15803d;
   --success-bg: #ecfbf1;
@@ -169,34 +178,74 @@ body {
   padding: var(--space-5);
   font-family: var(--font-sans);
   color: var(--text-main);
-  /* Dos brillos fijos detrás de la tarjeta; los puntos derivan por encima */
   background-color: var(--bg);
-  background-image:
-    radial-gradient(40rem 30rem at 15% 0%, var(--bg-glow-1), transparent 70%),
-    radial-gradient(36rem 28rem at 90% 100%, var(--bg-glow-2), transparent 70%);
-  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Cuadrícula de puntos del fondo. Capa fija un paso más grande que la ventana:
-   se mueve exactamente un paso y vuelve, así el bucle no salta. Solo transform,
-   para no repintar en cada frame. Reduced-motion la deja quieta. */
-body::before {
-  content: '';
+/* ==========================================================================
+   Fondo: aurora + rejilla de horizonte (REQ-10.1)
+   Capa fija decorativa; solo transform para no repintar en cada frame.
+   Reduced-motion la deja quieta.
+   ========================================================================== */
+.backdrop {
   position: fixed;
-  inset: calc(var(--bg-dot-gap) * -1) 0 0 calc(var(--bg-dot-gap) * -1);
+  inset: 0;
   z-index: -1;
+  overflow: hidden;
   pointer-events: none;
-  /* Borde duro: dibuja puntos de 1 px, no un degradado */
-  background-image: radial-gradient(var(--bg-dot) 1px, transparent 1.5px);
-  background-size: var(--bg-dot-gap) var(--bg-dot-gap);
-  animation: bg-drift 4s linear infinite;
+}
+
+.aurora {
+  position: absolute;
+  inset: -25%;
+  background:
+    radial-gradient(34% 30% at 22% 18%, var(--aurora-1), transparent 70%),
+    radial-gradient(30% 28% at 82% 42%, var(--aurora-2), transparent 70%),
+    radial-gradient(36% 30% at 48% 92%, var(--aurora-3), transparent 70%);
+  animation: aurora-drift 30s ease-in-out infinite alternate;
   will-change: transform;
 }
 
-@keyframes bg-drift {
+@keyframes aurora-drift {
+  50% {
+    transform: translate(4%, -3%) rotate(8deg) scale(1.05);
+  }
   to {
-    transform: translate(var(--bg-dot-gap), var(--bg-dot-gap));
+    transform: translate(-3%, 4%) rotate(-6deg) scale(1);
+  }
+}
+
+/* Suelo en perspectiva que se desvanece hacia el horizonte */
+.horizon {
+  --grid-gap: 48px;
+
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: -10%;
+  height: 65%;
+  overflow: hidden;
+  transform: perspective(420px) rotateX(62deg);
+  transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 85%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 85%);
+}
+
+/* Un paso más alta que su caja: se mueve exactamente un paso y vuelve sin salto */
+.horizon-grid {
+  position: absolute;
+  inset: calc(var(--grid-gap) * -1) 0 0;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid-gap) var(--grid-gap);
+  animation: grid-scroll 3s linear infinite;
+  will-change: transform;
+}
+
+@keyframes grid-scroll {
+  to {
+    transform: translateY(var(--grid-gap));
   }
 }
 
@@ -223,35 +272,70 @@ body::before {
 }
 
 kbd {
-  padding: 0 0.3rem;
+  padding: 0 0.35rem;
   font-family: inherit;
   font-size: var(--text-xs);
-  border: 1px solid var(--border);
-  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
   background: var(--surface-2);
 }
 
 /* ==========================================================================
-   Estructura Principal
+   Estructura Principal: tarjeta de vidrio con borde animado
    ========================================================================== */
 .app-card {
-  /* El encabezado sangra hasta el borde con estos mismos valores */
   --card-pad-y: var(--space-6);
   --card-pad-x: var(--space-6);
 
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
   width: 100%;
   max-width: 600px;
   padding: var(--card-pad-y) var(--card-pad-x);
-  /* Vidrio: los brillos y puntos del fondo se ven desenfocados a través */
   background: var(--card-bg);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: inset 0 1px 0 var(--card-highlight), var(--card-elevation);
+}
+
+/* Borde de luz: un degradado cónico que gira, recortado a 1 px con máscara */
+@property --border-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.app-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--border-angle),
+    transparent 0deg,
+    var(--neon-violet) 50deg,
+    var(--neon-cyan) 110deg,
+    transparent 170deg,
+    transparent 190deg,
+    var(--neon-magenta) 250deg,
+    var(--neon-violet) 300deg,
+    transparent 350deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: border-spin 8s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes border-spin {
+  to {
+    --border-angle: 360deg;
+  }
 }
 
 /* Sin desenfoque el vidrio translúcido se lee mal: tarjeta sólida */
@@ -261,42 +345,82 @@ kbd {
   }
 }
 
-/* Encabezado: franja frambuesa oscura de borde a borde de la tarjeta (REQ-10.1) */
+/* Encabezado integrado en el vidrio, con una línea de luz debajo */
 .app-header {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  margin: calc(var(--card-pad-y) * -1) calc(var(--card-pad-x) * -1) 0;
-  padding: var(--space-5) var(--card-pad-x);
-  color: var(--header-text);
-  background-color: var(--header-bg);
-  background-image: var(--header-gradient);
-  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+  gap: var(--space-4);
+  padding-bottom: var(--space-5);
+}
+
+.app-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--neon-violet), var(--neon-cyan), transparent);
+  opacity: 0.6;
+}
+
+.logo {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--border-strong), 0 8px 28px -6px var(--primary-glow);
+}
+
+.app-header h1 {
+  font-size: var(--text-xl);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--text-main);
+}
+
+/* Título degradado; sin background-clip queda en color sólido */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .app-header h1 {
+    background: var(--title-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+}
+
+.app-header p {
+  margin-top: 0.25rem;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
 }
 
 .theme-toggle {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   margin-left: auto;
   flex-shrink: 0;
-  color: var(--header-muted);
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  background: var(--panel-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
   cursor: pointer;
-  transition: color 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
+  transition: color 0.15s ease, border-color 0.15s ease, box-shadow 0.2s ease, transform 0.1s ease;
 }
 
 .theme-toggle:hover {
-  color: var(--header-text);
-  border-color: rgba(255, 255, 255, 0.5);
+  color: var(--primary);
+  border-color: var(--primary);
+  box-shadow: 0 0 18px -4px var(--primary-glow);
 }
 
-/* Sobre la franja oscura, un anillo del primario no contrasta lo suficiente */
 .theme-toggle:focus-visible {
-  outline: 2px solid var(--header-text);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -311,27 +435,11 @@ kbd {
   display: none;
 }
 
-.logo {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: 9px;
-}
-
-.app-header h1 {
-  font-size: var(--text-xl);
-  font-weight: 650;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
-}
-
-.app-header p {
-  margin-top: 0.125rem;
-  font-size: var(--text-sm);
-  color: var(--header-muted);
-}
-
 .app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   padding-top: var(--space-4);
   border-top: 1px solid var(--border);
   font-size: var(--text-xs);
@@ -340,32 +448,42 @@ kbd {
   color: var(--text-muted);
 }
 
+.app-footer .icon {
+  width: 14px;
+  height: 14px;
+  color: var(--secondary);
+}
+
 /* ==========================================================================
    Selector de Herramienta (Depo Shot / General)
+   Control segmentado: un indicador degradado se desliza a la pestaña activa.
    ========================================================================== */
 .tool-switcher {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 3px;
-  padding: 3px;
-  background: var(--surface-2);
+  gap: 4px;
+  padding: 4px;
+  background: var(--field-bg);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 16px;
 }
 
 .tool-card {
+  position: relative;
+  z-index: 1;
   display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  padding: var(--space-2) var(--space-3);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
   font-family: inherit;
   text-align: left;
   color: var(--text-muted);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: 12px;
   cursor: pointer;
-  transition: color 0.12s ease, background-color 0.12s ease, border-color 0.12s ease,
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease,
     transform 0.12s ease;
 }
 
@@ -373,21 +491,78 @@ kbd {
   color: var(--text-main);
 }
 
-.tool-card[aria-selected="true"] {
-  color: var(--text-main);
-  background: var(--primary-bg-gradient);
-  border-color: var(--primary-border);
-  box-shadow: var(--card-shadow);
-}
-
 .tool-card:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 1px;
 }
 
+/* Sin :has, la pestaña activa lleva su propio relleno */
+.tool-card[aria-selected="true"] {
+  color: var(--text-main);
+  background: var(--indicator-bg);
+  border-color: var(--primary-border);
+}
+
+@supports selector(:has(*)) {
+  .tool-card[aria-selected="true"] {
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .tool-switcher::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 6px);
+    background: var(--indicator-bg);
+    border: 1px solid var(--primary-border);
+    border-radius: 12px;
+    box-shadow: 0 0 24px -8px var(--primary-glow), inset 0 1px 0 var(--card-highlight);
+    transition: transform 0.3s cubic-bezier(0.3, 0.8, 0.3, 1);
+  }
+
+  .tool-switcher:has(.tool-card:last-child[aria-selected="true"])::before {
+    transform: translateX(calc(100% + 4px));
+  }
+}
+
+.tool-icon-tile {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  color: var(--text-muted);
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: color 0.15s ease, background 0.15s ease, box-shadow 0.2s ease;
+}
+
+.tool-icon-tile .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.tool-card[aria-selected="true"] .tool-icon-tile {
+  color: var(--primary-ink);
+  background: var(--primary-gradient);
+  border-color: transparent;
+  box-shadow: 0 4px 16px -4px var(--primary-glow);
+}
+
+.tool-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
 .tool-name {
   font-size: var(--text-sm);
-  font-weight: 650;
+  font-weight: 700;
 }
 
 .tool-card[aria-selected="true"] .tool-name {
@@ -417,7 +592,7 @@ kbd {
 
 .panel-intro {
   font-size: var(--text-sm);
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--text-muted);
 }
 
@@ -431,20 +606,24 @@ kbd {
 .result-empty {
   display: none;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
-  gap: var(--space-1);
-  min-height: 320px;
+  gap: var(--space-2);
+  min-height: 360px;
   padding: var(--space-6);
   font-size: var(--text-sm);
+  text-align: center;
   color: var(--text-muted);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  background:
+    radial-gradient(60% 50% at 50% 35%, var(--primary-bg), transparent 70%),
+    var(--panel-bg);
+  border: 1px dashed var(--border-strong);
   border-radius: var(--radius-lg);
 }
 
 .result-empty-title {
-  font-size: var(--text-md);
-  font-weight: 650;
+  font-size: var(--text-lg);
+  font-weight: 700;
   color: var(--text-main);
 }
 
@@ -453,9 +632,74 @@ kbd {
   color: var(--text-main);
 }
 
+/* Ilustración: calendario con dos órbitas girando a su alrededor */
+.orbit {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 140px;
+  height: 140px;
+  margin-bottom: var(--space-4);
+}
+
+.orbit-ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  animation: orbit-spin 14s linear infinite;
+}
+
+.orbit-ring + .orbit-ring {
+  inset: 22px;
+  border-style: dashed;
+  animation-duration: 9s;
+  animation-direction: reverse;
+}
+
+.orbit-ring::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  background: var(--neon-cyan);
+  border-radius: 50%;
+  box-shadow: 0 0 12px 2px var(--neon-cyan);
+}
+
+.orbit-ring + .orbit-ring::after {
+  background: var(--neon-magenta);
+  box-shadow: 0 0 12px 2px var(--neon-magenta);
+}
+
+@keyframes orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.orbit-core {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  color: var(--primary-ink);
+  background: var(--primary-gradient);
+  border-radius: 16px;
+  box-shadow: 0 10px 34px -6px var(--primary-glow);
+}
+
+.orbit-core .icon {
+  width: 26px;
+  height: 26px;
+}
+
 @media (min-width: 960px) {
   .app-card {
-    max-width: 1080px;
+    max-width: 1100px;
   }
 
   .tab-panel {
@@ -492,7 +736,7 @@ kbd {
 .input-group {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: 0.4rem;
 }
 
 label,
@@ -509,26 +753,27 @@ label,
 
 .field-input {
   width: 100%;
-  min-height: 44px;
-  padding: 0.625rem 0.75rem;
+  min-height: 52px;
+  padding: 0.75rem 0.9rem;
   font-family: inherit;
   font-size: 1rem; /* 16px evita el zoom automático en iOS */
   font-variant-numeric: tabular-nums;
   color: var(--text-main);
-  background: var(--surface);
+  background: var(--field-bg);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.12);
   outline: none;
-  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+  transition: border-color 0.15s ease, box-shadow 0.2s ease;
 }
 
 .field-input:hover {
-  border-color: var(--text-muted);
+  border-color: var(--primary-border);
 }
 
 .field-input:focus-visible {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--focus-ring);
+  box-shadow: 0 0 0 3px var(--focus-ring), 0 0 28px -6px var(--primary-glow);
 }
 
 .field-input[aria-invalid="true"] {
@@ -536,7 +781,7 @@ label,
 }
 
 .field-input[aria-invalid="true"]:focus-visible {
-  box-shadow: 0 0 0 3px var(--error-bg);
+  box-shadow: 0 0 0 3px var(--error-bg), 0 0 24px -8px var(--error);
 }
 
 .field-input::placeholder {
@@ -550,6 +795,10 @@ select.field-input {
 input[type="date"]::-webkit-calendar-picker-indicator {
   cursor: pointer;
   opacity: 0.6;
+}
+
+:root:not([data-theme="light"]) input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.85) sepia(1) hue-rotate(210deg) saturate(3);
 }
 
 input[type="date"]::-webkit-calendar-picker-indicator:hover {
@@ -568,7 +817,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 
 .field-hint {
   font-size: var(--text-sm);
-  line-height: 1.45;
+  line-height: 1.5;
   color: var(--text-muted);
 }
 
@@ -602,12 +851,13 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 
 /* Frase que repite la consulta mientras se escribe */
 .offset-summary {
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
   font-size: var(--text-sm);
   line-height: 1.45;
   color: var(--text-main);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  background: var(--primary-bg);
+  border: 1px solid var(--primary-border);
+  border-left: 3px solid var(--primary);
   border-radius: var(--radius-md);
 }
 
@@ -616,49 +866,78 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 }
 
 .btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 44px;
-  padding: 0.625rem 1.25rem;
+  min-height: 52px;
+  padding: 0.75rem 1.5rem;
+  overflow: hidden;
   font-family: inherit;
   font-size: var(--text-md);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--primary-ink);
   background: var(--primary-gradient) border-box;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
-  box-shadow: 0 8px 24px -8px var(--primary-glow);
+  box-shadow: 0 10px 30px -10px var(--primary-glow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   cursor: pointer;
-  transition: background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.2s ease,
-    filter 0.12s ease, transform 0.1s ease;
+  transition: border-color 0.15s ease, box-shadow 0.25s ease, filter 0.15s ease, transform 0.1s ease;
 }
 
-/* Un degradado no se transiciona: el hover aclara con filter y crece el brillo */
+/* Destello que cruza el botón en hover */
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  transform: translateX(-110%);
+  pointer-events: none;
+}
+
 .btn:hover {
-  filter: brightness(1.08);
-  box-shadow: 0 12px 28px -8px var(--primary-glow);
+  filter: brightness(1.06);
+  box-shadow: 0 14px 40px -10px var(--primary-glow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.btn:hover::after {
+  transform: translateX(110%);
+  transition: transform 0.7s ease;
+}
+
+.btn .icon {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.2s ease;
+}
+
+.btn:hover .icon {
+  transform: translateX(3px);
 }
 
 .btn:focus-visible {
   outline: 2px solid var(--primary);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 .btn-ghost {
   padding-inline: var(--space-4);
   color: var(--text-main);
-  background: var(--surface);
+  background: var(--panel-bg);
   border-color: var(--border-strong);
   box-shadow: none;
 }
 
+.btn-ghost::after {
+  content: none;
+}
+
 .btn-ghost:hover {
-  background: var(--surface-2);
-  border-color: var(--text-muted);
+  color: var(--primary);
+  border-color: var(--primary);
   filter: none;
-  box-shadow: none;
+  box-shadow: 0 0 18px -6px var(--primary-glow);
 }
 
 /* ==========================================================================
@@ -669,18 +948,34 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   --accent-bg: var(--success-bg);
   --accent-border: var(--success-border);
 
+  position: relative;
   padding: var(--space-5);
   font-size: 0.95rem;
   line-height: 1.55;
-  /* Tinte del estado arriba que se funde en la superficie, y un brillo suave */
-  background: linear-gradient(180deg, var(--accent-bg) 0%, transparent 160px), var(--surface);
+  /* Tinte del estado arriba que se funde en la superficie, y un brillo de neón */
+  background: linear-gradient(180deg, var(--accent-bg) 0%, transparent 200px), var(--surface);
   border: 1px solid var(--accent-border);
   border-radius: var(--radius-lg);
-  box-shadow: 0 10px 28px -18px var(--accent);
+  box-shadow:
+    0 24px 60px -30px color-mix(in srgb, var(--accent) var(--glow-mix), transparent),
+    0 0 40px -18px color-mix(in srgb, var(--accent) var(--glow-mix), transparent);
   scroll-margin-top: var(--space-4);
   /* Los hijos se reemplazan en cada cálculo, pero heredan estos valores animados:
      así el cambio de estado funde los colores en vez de saltar (REQ-10.3) */
   transition: --accent 0.2s ease, --accent-bg 0.2s ease, --accent-border 0.2s ease;
+}
+
+/* Línea de neón del estado en el borde superior */
+.result-box::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 12%;
+  right: 12%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  box-shadow: 0 0 14px 1px color-mix(in srgb, var(--accent) var(--glow-mix), transparent);
+  border-radius: 2px;
 }
 
 /* Registradas para poder animarlas; sin esto un custom property cambia de golpe */
@@ -719,8 +1014,23 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  animation: result-in 0.2s ease-out both;
 }
+
+/* Entrada escalonada: cada sección sube 40 ms después de la anterior */
+.result-content > * {
+  animation: result-in 0.2s ease-out both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+.result-content > :nth-child(2) { --i: 1; }
+.result-content > :nth-child(3) { --i: 2; }
+.result-content > :nth-child(4) { --i: 3; }
+.result-content > :nth-child(5) { --i: 4; }
+.result-content > :nth-child(6) { --i: 5; }
+.result-content > :nth-child(7) { --i: 6; }
+.result-content > :nth-child(8) { --i: 7; }
+.result-content > :nth-child(9) { --i: 8; }
+.result-content > :nth-child(n + 10) { --i: 9; }
 
 @keyframes result-in {
   from {
@@ -731,14 +1041,21 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 
 .result-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-3);
 }
 
 .result-icon {
-  display: flex;
-  padding-top: 0.125rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
   color: var(--accent);
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: 50%;
+  box-shadow: 0 0 22px -4px color-mix(in srgb, var(--accent) var(--glow-mix), transparent);
 }
 
 .result-icon .icon {
@@ -747,22 +1064,46 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 }
 
 .result-header h2 {
-  font-size: 1.125rem;
-  font-weight: 650;
-  line-height: 1.3;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
 }
 
 .status-pill {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   margin-top: var(--space-1);
-  padding: 0.0625rem 0.5rem;
+  padding: 0.125rem 0.6rem;
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: 650;
   white-space: nowrap;
   color: var(--accent);
   background: var(--accent-bg);
   border: 1px solid var(--accent-border);
   border-radius: 999px;
+}
+
+.status-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--accent);
+}
+
+/* La ventana está abierta: el punto late */
+.result-box[data-status="open"] .status-pill::before {
+  animation: dot-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes dot-pulse {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
 }
 
 .result-content > p {
@@ -778,13 +1119,14 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 }
 
 .result-content hr {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
   border: none;
-  border-top: 1px solid var(--border);
 }
 
 .result-content h3 {
   font-size: var(--text-sm);
-  font-weight: 650;
+  font-weight: 700;
   color: var(--secondary);
 }
 
@@ -797,6 +1139,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   background: var(--accent-bg);
   border: 1px solid var(--accent-border);
   border-radius: var(--radius-md);
+  box-shadow: 0 0 24px -10px color-mix(in srgb, var(--accent) var(--glow-mix), transparent);
 }
 
 .result-content > .callout,
@@ -808,13 +1151,13 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 .summary {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: var(--surface-2);
+  background: var(--panel-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
 }
 
 .summary-stat {
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-4);
 }
 
 .summary-stat + .summary-stat {
@@ -822,24 +1165,26 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 }
 
 .summary-value {
-  font-size: 1.75rem;
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
 .summary-main .summary-value {
   color: var(--accent);
+  text-shadow: 0 0 24px color-mix(in srgb, var(--accent) var(--glow-mix), transparent);
 }
 
 .summary-unit {
   font-size: var(--text-sm);
   font-weight: 600;
+  color: var(--text-muted);
 }
 
 .summary-caption {
-  margin-top: 0.125rem;
+  margin-top: 0.375rem;
   font-size: var(--text-xs);
   line-height: 1.4;
   color: var(--text-muted);
@@ -856,7 +1201,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   display: flex;
   flex-direction: column;
   padding: var(--space-3) var(--space-4);
-  background: var(--surface-2);
+  background: var(--panel-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
 }
@@ -865,12 +1210,13 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 .result-box[data-status="upcoming"] .date-tile:first-child,
 .result-box[data-status="open"] .date-tile:last-child {
   background: var(--accent-bg);
-  border-color: var(--accent-border);
+  border-color: var(--accent);
+  box-shadow: 0 0 26px -10px color-mix(in srgb, var(--accent) var(--glow-mix), transparent);
 }
 
 .date-label {
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: 650;
   color: var(--secondary);
 }
 
@@ -886,8 +1232,9 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 }
 
 .date-value {
-  font-size: 1.125rem;
-  font-weight: 650;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
 }
@@ -899,8 +1246,8 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-3);
-  background: var(--surface-2);
+  padding: var(--space-4);
+  background: var(--panel-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
 }
@@ -950,12 +1297,12 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 0.25rem;
+  gap: 0.3rem;
 }
 
 .calendar-weekdays {
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: 650;
   text-align: center;
   color: var(--secondary);
 }
@@ -969,17 +1316,17 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 2.6rem;
+  min-height: 2.75rem;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
   background: var(--accent-bg);
-  border: 1px solid transparent;
+  border: 1px solid var(--accent-border);
   border-radius: var(--radius-sm);
 }
 
 .calendar-month {
   font-size: 0.625rem;
-  font-weight: 600;
+  font-weight: 650;
   color: var(--accent);
 }
 
@@ -989,7 +1336,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 
 .calendar-num {
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 650;
 }
 
 /* Fin de semana: la clínica no agenda, se muestra vacío */
@@ -1002,6 +1349,8 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 .calendar-day[data-edge] {
   color: var(--surface);
   background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 18px -4px color-mix(in srgb, var(--accent) 80%, transparent);
 }
 
 .calendar-day[data-edge] .calendar-month {
@@ -1018,6 +1367,16 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 
 .calendar-day[data-today] {
   box-shadow: 0 0 0 2px var(--text-main);
+  animation: ring-pulse 2s ease-out infinite;
+}
+
+@keyframes ring-pulse {
+  from {
+    box-shadow: 0 0 0 2px var(--text-main), 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 2px var(--text-main), 0 0 0 9px transparent;
+  }
 }
 
 /* ==========================================================================
@@ -1030,14 +1389,14 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   --weeks: 15;
 
   position: relative;
-  margin: 0 7px;
-  padding-top: 1.375rem;
+  margin: 0 8px;
+  padding-top: 1.5rem;
 }
 
 .timeline-track {
   position: relative;
-  height: 6px;
-  background: var(--surface-2);
+  height: 8px;
+  background: var(--field-bg);
   border-radius: 999px;
   box-shadow: inset 0 0 0 1px var(--border);
 }
@@ -1055,7 +1414,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   position: absolute;
   inset: 0 auto 0 0;
   width: calc(var(--today) * 100%);
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 45%, transparent));
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 60%, transparent));
   border-radius: inherit;
 }
 
@@ -1075,21 +1434,45 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   bottom: 0;
   left: calc(var(--window-start) * 100%);
   width: calc((var(--window-end) - var(--window-start)) * 100%);
-  min-width: 6px;
+  min-width: 8px;
   background: var(--accent);
   border-radius: 999px;
+  box-shadow: 0 0 14px 1px color-mix(in srgb, var(--accent) var(--glow-mix), transparent);
 }
 
+/* Hoy: un orbe con un halo que late */
 .timeline-marker {
   position: absolute;
   top: 50%;
   left: calc(var(--today) * 100%);
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   background: var(--text-main);
   border: 3px solid var(--surface);
   border-radius: 50%;
+  box-shadow: 0 0 12px 1px color-mix(in srgb, var(--accent) 70%, transparent);
   translate: -50% -50%;
+}
+
+.timeline-marker::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  animation: halo-pulse 2s ease-out infinite;
+}
+
+@keyframes halo-pulse {
+  from {
+    opacity: 0.8;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.3);
+  }
 }
 
 /* Se desplaza de alineado-izquierda (0%) a alineado-derecha (100%) para no salirse */
@@ -1099,7 +1482,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   left: calc(var(--today) * 100%);
   translate: calc(var(--today) * -100%) 0;
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: 650;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -1125,7 +1508,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 .timeline-window-label {
   left: calc((var(--window-start) + var(--window-end)) / 2 * 100%);
   translate: -50% 0;
-  font-weight: 600;
+  font-weight: 650;
   color: var(--accent);
 }
 
@@ -1143,10 +1526,10 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 /* Pasos numerados con CSS: el texto del protocolo no cambia */
 .instructions-list li {
   position: relative;
-  padding: var(--space-3) var(--space-4) var(--space-3) 2.75rem;
+  padding: var(--space-3) var(--space-4) var(--space-3) 3.25rem;
   color: var(--text-muted);
-  background: var(--secondary-bg);
-  border: 1px solid var(--secondary-border);
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
   counter-increment: step;
 }
@@ -1154,11 +1537,18 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 .instructions-list li::before {
   content: counter(step);
   position: absolute;
-  top: 0.8rem;
-  left: var(--space-4);
-  font-size: var(--text-sm);
-  font-weight: 650;
-  color: var(--secondary);
+  top: 0.7rem;
+  left: var(--space-3);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font-size: var(--text-xs);
+  font-weight: 800;
+  color: var(--primary-ink);
+  background: var(--primary-gradient);
+  border-radius: 50%;
+  box-shadow: 0 0 14px -3px var(--primary-glow);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1196,7 +1586,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 .appt-example summary {
   width: fit-content;
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: 600;
   color: var(--primary);
   cursor: pointer;
 }
@@ -1259,7 +1649,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 
 /* ==========================================================================
    Microinteracciones (REQ-10.3)
-   Solo responden a lo que hace el usuario; reduced-motion las apaga todas.
+   Reduced-motion las apaga todas.
    ========================================================================== */
 .btn:active {
   transform: scale(0.98);
@@ -1325,8 +1715,28 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
     --card-pad-x: var(--space-4);
   }
 
+  .app-header {
+    gap: var(--space-3);
+  }
+
+  .logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+
   .app-header h1 {
-    font-size: 1.25rem;
+    font-size: 1.3rem;
+  }
+
+  .tool-card {
+    gap: var(--space-2);
+    padding: var(--space-2);
+  }
+
+  .tool-icon-tile {
+    width: 30px;
+    height: 30px;
   }
 
   .result-box {
@@ -1338,7 +1748,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   }
 
   .summary-value {
-    font-size: 1.5rem;
+    font-size: 2rem;
   }
 
   .offset-row {
@@ -1350,25 +1760,39 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   }
 
   .calendar-day {
-    min-height: 2.3rem;
+    min-height: 2.4rem;
   }
 
   .calendar-weekdays,
   .calendar-grid {
     gap: 0.1875rem;
   }
+
+  .window-calendar {
+    padding: var(--space-3);
+  }
 }
 
 /* Impresión (REQ-16): solo el resultado activo; script.js pasa a tema claro y abre
-   las capturas antes de imprimir */
+   las capturas antes de imprimir. Sin luz, vidrio, degradados ni movimiento. */
 @media print {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
   body {
     display: block;
     padding: 0;
     background: #ffffff;
   }
 
-  body::before {
+  .backdrop,
+  .app-card::before,
+  .app-header::after,
+  .result-box::before {
     display: none;
   }
 
@@ -1380,14 +1804,17 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     border: none;
-    box-shadow: none;
   }
 
   .app-header {
     margin: 0 0 var(--space-4);
     padding: 0;
+  }
+
+  .app-header h1 {
     color: #0a0a0a;
     background: none;
+    -webkit-text-fill-color: currentColor;
   }
 
   .app-header p {
@@ -1411,11 +1838,19 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
     padding: 0;
     background: none;
     border: none;
-    box-shadow: none;
   }
 
-  .result-content {
-    animation: none;
+  .summary,
+  .date-tile,
+  .window-calendar,
+  .instructions-list li {
+    background: none;
+  }
+
+  .instructions-list li::before {
+    color: #0a0a0a;
+    background: none;
+    border: 1px solid #0a0a0a;
   }
 
   .summary,
